@@ -220,7 +220,7 @@ boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, 
       const dsDaCo = new Set(dsTrungChuKy.map((muc) => Number(muc.ma_danh_muc)));
       const soNganSachMoi = dsMaDanhMuc.filter((id) => !dsDaCo.has(id)).length;
       const toiDa = req.nguoiDung.quyen_han.toi_da_ngan_sach ?? 6;
-      if (Number(demHienTai[0].so_luong) + soNganSachMoi > toiDa) {
+      if (Number(demHienTai.so_luong) + soNganSachMoi > toiDa) {
         return res.status(403).json({
           error: `Gói Cơ bản chỉ hỗ trợ tối đa ${toiDa} ngân sách. Gợi ý 50/30/20 vẫn miễn phí; hãy giảm số danh mục áp dụng hoặc nâng cấp để mở giới hạn.`,
           upgrade_required: true,
