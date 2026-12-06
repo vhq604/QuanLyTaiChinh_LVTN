@@ -23,6 +23,7 @@ import {
   datMaXacThuc,
   dinhDangTienVND,
   goiApi,
+  layKhoangBayNgayGanNhat,
   layKhoangKyLuong,
   layNgayHomNayISO,
 } from './lib/goiApi.js';
@@ -112,7 +113,9 @@ export default function UngDungChinh() {
     async (ngayLuongGhiDe) => {
       setDangTaiChinh(true);
       try {
-        const kyLuong = layKhoangKyLuong(ngayLuongGhiDe ?? nguoiDung?.ngay_chot_luong ?? 1);
+        const kyLuong = nguoiDung?.quyen_han?.la_pro
+          ? layKhoangKyLuong(ngayLuongGhiDe ?? nguoiDung?.ngay_chot_luong ?? 1)
+          : layKhoangBayNgayGanNhat();
         const [kqVi, kqDm, kqXh, kqGd, kqMau] = await Promise.all([
           goiApi('/api/wallets'),
           goiApi('/api/categories'),
@@ -131,7 +134,7 @@ export default function UngDungChinh() {
         setDangTaiChinh(false);
       }
     },
-    [nguoiDung?.ngay_chot_luong]
+    [nguoiDung?.ngay_chot_luong, nguoiDung?.quyen_han?.la_pro]
   );
 
   useEffect(() => {

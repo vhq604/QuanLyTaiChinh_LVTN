@@ -5,8 +5,9 @@ import {
   dinhDangTienVND,
   goiApi,
   laLoiYeuCauNangCap,
-  layKhoangKyLuong,
+  layKhoangBayNgayGanNhat,
   layKhoangThangHienTai,
+  layKhoangQuyHienTai,
   taiBaoCaoCsv,
 } from '../lib/goiApi.js';
 import {
@@ -18,7 +19,12 @@ import {
 
 // Màn hình Thống kê, Báo cáo & Phân tích xu hướng chi tiêu
 export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, khiMoQuangCao }) {
-  const khoangMacDinh = layKhoangKyLuong(ngayChotLuong);
+  const khoangBayNgay = layKhoangBayNgayGanNhat();
+  const khoangThang = layKhoangThangHienTai();
+  const khoangMacDinh = quyenHan.la_pro
+    ? khoangThang
+    : { ngay_bat_dau: khoangBayNgay.ngay_ket_thuc, ngay_ket_thuc: khoangBayNgay.ngay_ket_thuc };
+  const [cheDoKhoang, setCheDoKhoang] = useState(quyenHan.la_pro ? 'month' : 'day');
   const [ngayBatDau, setNgayBatDau] = useState(khoangMacDinh.ngay_bat_dau);
   const [ngayKetThuc, setNgayKetThuc] = useState(khoangMacDinh.ngay_ket_thuc);
   const [maVi, setMaVi] = useState('');
@@ -37,7 +43,11 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
       const ketQua = await goiApi(`/api/analytics/trends?${thamSo.toString()}`);
       setDuLieu(ketQua);
     } catch (err) {
-      setLoi(err instanceof Error ? err.message : 'Không thể tải dữ liệu phân tích.');
+      if (laLoiYeuCauNangCap(err)) {
+        setNhacNangCap(err instanceof Error ? err.message : 'Khoảng thời gian này yêu cầu gói Pro.');
+      } else {
+        setLoi(err instanceof Error ? err.message : 'Không thể tải dữ liệu phân tích.');
+      }
     } finally {
       setDangTai(false);
     }
@@ -77,8 +87,28 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
 
   const tongHanMuc = (duLieu?.du_bao_ngan_sach ?? []).reduce((s, b) => s + b.han_muc, 0);
   const tongDuKien = (duLieu?.du_bao_ngan_sach ?? []).reduce((s, b) => s + b.du_kien_cuoi_ky, 0);
-  const kyLuong = layKhoangKyLuong(ngayChotLuong);
-  const thangDuongLich = layKhoangThangHienTai();
+
+  function chonKhoangNhanh(maKhoang) {
+    if (!quyenHan.la_pro && ['month', 'quarter', 'custom'].includes(maKhoang)) {
+      setNhacNangCap('Xem thống kê theo tháng, quý hoặc khoảng ngày tùy chỉnh là tính năng Pro. Gói thường xem được hôm nay và 7 ngày gần nhất.');
+      return;
+    }
+    setNhacNangCap(null);
+    setCheDoKhoang(maKhoang);
+    const khoang = maKhoang === 'day'
+      ? { ngay_bat_dau: khoangBayNgay.ngay_ket_thuc, ngay_ket_thuc: khoangBayNgay.ngay_ket_thuc }
+      : maKhoang === 'week'
+        ? khoangBayNgay
+        : maKhoang === 'month'
+          ? khoangThang
+          : maKhoang === 'quarter'
+            ? layKhoangQuyHienTai()
+            : null;
+    if (khoang) {
+      setNgayBatDau(khoang.ngay_bat_dau);
+      setNgayKetThuc(khoang.ngay_ket_thuc);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -95,48 +125,46 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setNgayBatDau(kyLuong.ngay_bat_dau);
-              setNgayKetThuc(kyLuong.ngay_ket_thuc);
-            }}
-            className={`rounded-lg border px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
-              ngayBatDau === kyLuong.ngay_bat_dau && ngayKetThuc === kyLuong.ngay_ket_thuc
-                ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-            }`}
-          >
-            Kỳ lương
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setNgayBatDau(thangDuongLich.ngay_bat_dau);
-              setNgayKetThuc(thangDuongLich.ngay_ket_thuc);
-            }}
-            className={`rounded-lg border px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
-              ngayBatDau === thangDuongLich.ngay_bat_dau &&
-              ngayKetThuc === thangDuongLich.ngay_ket_thuc &&
-              ngayChotLuong !== 1
-                ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-            }`}
-          >
-            Tháng dương lịch
-          </button>
-          <input
-            type="date"
-            value={ngayBatDau}
-            onChange={(e) => setNgayBatDau(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
-          />
-          <input
-            type="date"
-            value={ngayKetThuc}
-            onChange={(e) => setNgayKetThuc(e.target.value)}
-            className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
-          />
+          {[
+            ['day', 'Hôm nay'],
+            ['week', '7 ngày'],
+            ['month', 'Tháng dương lịch'],
+            ['quarter', 'Quý này'],
+            ['custom', 'Tùy chỉnh'],
+          ].map(([maKhoang, nhan]) => {
+            const biKhoa = !quyenHan.la_pro && ['month', 'quarter', 'custom'].includes(maKhoang);
+            return (
+              <button
+                key={maKhoang}
+                type="button"
+                onClick={() => chonKhoangNhanh(maKhoang)}
+                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-colors ${
+                  cheDoKhoang === maKhoang
+                    ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                    : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                }`}
+              >
+                {biKhoa && <Lock className="h-3.5 w-3.5 text-amber-500" />}
+                {nhan}
+              </button>
+            );
+          })}
+          {quyenHan.la_pro && cheDoKhoang === 'custom' && (
+            <>
+              <input
+                type="date"
+                value={ngayBatDau}
+                onChange={(e) => setNgayBatDau(e.target.value)}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+              />
+              <input
+                type="date"
+                value={ngayKetThuc}
+                onChange={(e) => setNgayKetThuc(e.target.value)}
+                className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+              />
+            </>
+          )}
           <select
             value={maVi}
             onChange={(e) => setMaVi(e.target.value)}

@@ -2,7 +2,13 @@ import express from 'express';
 import { truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { yeuCauDangNhap } from '../middleware/xacThucJwt.js';
 import { dongBoThuThachNguoiDung, tinhThongKeVaXuHuong } from '../services/phanTichTaiChinh.js';
-import { congTruNgayVN, laNgayHopLe, layKhoangKyLuongVN, layNgayHomNayVN } from '../utils/tienIchNgay.js';
+import {
+  congTruNgayVN,
+  demSoNgayTrongKhoang,
+  laNgayHopLe,
+  layKhoangKyLuongVN,
+  layNgayHomNayVN,
+} from '../utils/tienIchNgay.js';
 
 const boDinhTuyenThongKeVaThuThach = express.Router();
 
@@ -17,13 +23,23 @@ function maHoaOExcelCsv(giaTri) {
 
 boDinhTuyenThongKeVaThuThach.get('/analytics/trends', yeuCauDangNhap, async (req, res, next) => {
   try {
-    const kyMacDinh = layKhoangKyLuongVN(req.nguoiDung.ngay_chot_luong);
+    const kyMacDinh = req.nguoiDung.quyen_han.la_pro
+      ? layKhoangKyLuongVN(req.nguoiDung.ngay_chot_luong)
+      : { ngay_bat_dau: congTruNgayVN(-6), ngay_ket_thuc: layNgayHomNayVN() };
     const ngayBatDau = laNgayHopLe(req.query.startDate) ? req.query.startDate : kyMacDinh.ngay_bat_dau;
     const ngayKetThuc = laNgayHopLe(req.query.endDate) ? req.query.endDate : kyMacDinh.ngay_ket_thuc;
     const maVi = req.query.walletId ? Number(req.query.walletId) : null;
 
     if (ngayKetThuc < ngayBatDau) {
       return res.status(400).json({ error: 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.' });
+    }
+
+    if (!req.nguoiDung.quyen_han.la_pro && demSoNgayTrongKhoang(ngayBatDau, ngayKetThuc) > 7) {
+      return res.status(403).json({
+        error: 'Gói thường chỉ xem thống kê theo ngày hoặc 7 ngày gần nhất. Chọn Pro để xem theo tháng, quý hoặc khoảng tùy chỉnh.',
+        upgrade_required: true,
+        feature: 'analytics_custom_period',
+      });
     }
 
     const duLieu = await tinhThongKeVaXuHuong(req.nguoiDung.id, ngayBatDau, ngayKetThuc, maVi);

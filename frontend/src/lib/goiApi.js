@@ -126,6 +126,33 @@ export function layKhoangThangHienTai(ngay = new Date()) {
   return { ngay_bat_dau: dinhDang(batDau), ngay_ket_thuc: dinhDang(ketThuc) };
 }
 
+// Lấy khoảng từ hôm nay đến hôm nay hoặc 6 ngày trước (7 ngày gồm cả hai mốc).
+export function layKhoangBayNgayGanNhat(ngay = new Date()) {
+  const dinhDang = (d) => {
+    const yy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  };
+  const ketThuc = new Date(ngay.getFullYear(), ngay.getMonth(), ngay.getDate());
+  const batDau = new Date(ketThuc);
+  batDau.setDate(batDau.getDate() - 6);
+  return { ngay_bat_dau: dinhDang(batDau), ngay_ket_thuc: dinhDang(ketThuc) };
+}
+
+// Lấy quý dương lịch hiện tại từ ngày đầu quý đến hôm nay.
+export function layKhoangQuyHienTai(ngay = new Date()) {
+  const thangBatDau = Math.floor(ngay.getMonth() / 3) * 3;
+  const batDau = new Date(ngay.getFullYear(), thangBatDau, 1);
+  const dinhDang = (d) => {
+    const yy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yy}-${mm}-${dd}`;
+  };
+  return { ngay_bat_dau: dinhDang(batDau), ngay_ket_thuc: dinhDang(ngay) };
+}
+
 // Lấy khoảng ngày của kỳ lương dựa trên ngày chốt lương (1 - 28)
 export function layKhoangKyLuong(ngayChotLuong = 1, ngay = new Date()) {
   const ngayAnToan = Math.min(28, Math.max(1, Math.round(ngayChotLuong || 1)));
