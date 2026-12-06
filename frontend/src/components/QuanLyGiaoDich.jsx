@@ -1,22 +1,30 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Pencil, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, Lock, Pencil, PlayCircle, Plus, Search, Trash2, X } from 'lucide-react';
 import {
   dinhDangNgayVN,
   dinhDangTienVND,
   goiApi,
-  layKhoangKyLuong,
+  laLoiYeuCauNangCap,
+  layKhoangBayNgayGanNhat,
   layKhoangThangHienTai,
+  layKhoangQuyHienTai,
   layNgayHomNayISO,
 } from '../lib/goiApi.js';
 
 // Màn hình Quản lý Giao dịch Thu nhập & Chi tiêu
-export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLieuThayDoi }) {
-  const khoangMacDinh = layKhoangKyLuong(ngayChotLuong);
+export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, quyenHan, khiDuLieuThayDoi, khiMoNangCap, khiMoQuangCao }) {
+  const khoangBayNgay = layKhoangBayNgayGanNhat();
+  const khoangThang = layKhoangThangHienTai();
+  const khoangMacDinh = quyenHan.la_pro
+    ? khoangThang
+    : { ngay_bat_dau: khoangBayNgay.ngay_ket_thuc, ngay_ket_thuc: khoangBayNgay.ngay_ket_thuc };
+  const [cheDoKhoang, setCheDoKhoang] = useState(quyenHan.la_pro ? 'month' : 'day');
   const [dsGiaoDich, setDsGiaoDich] = useState([]);
   const [phanTrang, setPhanTrang] = useState({ trang: 1, gioi_han: 20, tong_so: 0, tong_so_trang: 1 });
   const [tongHop, setTongHop] = useState({ tong_thu: 0, tong_chi: 0 });
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState(null);
+  const [nhacNangCap, setNhacNangCap] = useState(null);
 
   // Bộ lọc & Phân trang
   const [tuKhoa, setTuKhoa] = useState('');
@@ -47,8 +55,11 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
     setLoi(null);
     try {
       const thamSo = new URLSearchParams();
-      if (ngayBatDau) thamSo.set('startDate', ngayBatDau);
-      if (ngayKetThuc) thamSo.set('endDate', ngayKetThuc);
+      if (cheDoKhoang === 'all') thamSo.set('allTime', '1');
+      else {
+        if (ngayBatDau) thamSo.set('startDate', ngayBatDau);
+        if (ngayKetThuc) thamSo.set('endDate', ngayKetThuc);
+      }
       if (locLoai !== 'all') thamSo.set('type', locLoai);
       if (locVi) thamSo.set('walletId', locVi);
       if (locDanhMuc) thamSo.set('categoryId', locDanhMuc);
@@ -61,11 +72,15 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
       setPhanTrang(ketQua.phan_trang);
       setTongHop(ketQua.tong_hop);
     } catch (err) {
-      setLoi(err instanceof Error ? err.message : 'Không thể tải danh sách giao dịch.');
+      if (laLoiYeuCauNangCap(err)) {
+        setNhacNangCap(err instanceof Error ? err.message : 'Khoảng thời gian này yêu cầu gói Pro.');
+      } else {
+        setLoi(err instanceof Error ? err.message : 'Không thể tải danh sách giao dịch.');
+      }
     } finally {
       setDangTai(false);
     }
-  }, [ngayBatDau, ngayKetThuc, locLoai, locVi, locDanhMuc, tuKhoa, trang, gioiHan]);
+  }, [ngayBatDau, ngayKetThuc, locLoai, locVi, locDanhMuc, tuKhoa, trang, gioiHan, cheDoKhoang]);
 
   useEffect(() => {
     void taiDanhSachGiaoDich();
@@ -188,8 +203,29 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
   }
 
   const danhMucLoc = dsDanhMuc.filter((c) => c.loai_danh_muc === loaiGd);
-  const kyLuong = layKhoangKyLuong(ngayChotLuong);
-  const thangDuongLich = layKhoangThangHienTai();
+
+  function chonKhoangNhanh(maKhoang) {
+    if (!quyenHan.la_pro && ['month', 'quarter', 'custom', 'all'].includes(maKhoang)) {
+      setNhacNangCap('Xem giao dịch theo tháng, quý, toàn bộ lịch sử hoặc khoảng ngày tùy chỉnh là tính năng Pro. Gói thường xem được hôm nay và 7 ngày gần nhất.');
+      return;
+    }
+    setNhacNangCap(null);
+    setCheDoKhoang(maKhoang);
+    setTrang(1);
+    const khoang = maKhoang === 'day'
+      ? { ngay_bat_dau: khoangBayNgay.ngay_ket_thuc, ngay_ket_thuc: khoangBayNgay.ngay_ket_thuc }
+      : maKhoang === 'week'
+        ? khoangBayNgay
+        : maKhoang === 'month'
+          ? khoangThang
+          : maKhoang === 'quarter'
+            ? layKhoangQuyHienTai()
+            : null;
+    if (khoang) {
+      setNgayBatDau(khoang.ngay_bat_dau);
+      setNgayKetThuc(khoang.ngay_ket_thuc);
+    }
+  }
 
   return (
     <div className="space-y-6">
@@ -199,7 +235,7 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
               {[
-                { id: 'all', nhan: 'Tất cả' },
+                { id: 'all', nhan: 'Tất cả loại' },
                 { id: 'expense', nhan: 'Chi tiêu' },
                 { id: 'income', nhan: 'Thu nhập' },
               ].map((t) => (
@@ -221,38 +257,31 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={() => {
-                setNgayBatDau(kyLuong.ngay_bat_dau);
-                setNgayKetThuc(kyLuong.ngay_ket_thuc);
-                setTrang(1);
-              }}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                ngayBatDau === kyLuong.ngay_bat_dau && ngayKetThuc === kyLuong.ngay_ket_thuc
-                  ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              Kỳ lương
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setNgayBatDau(thangDuongLich.ngay_bat_dau);
-                setNgayKetThuc(thangDuongLich.ngay_ket_thuc);
-                setTrang(1);
-              }}
-              className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
-                ngayBatDau === thangDuongLich.ngay_bat_dau &&
-                ngayKetThuc === thangDuongLich.ngay_ket_thuc &&
-                ngayChotLuong !== 1
-                  ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
-                  : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-              }`}
-            >
-              Tháng dương lịch
-            </button>
+            {[
+              ['day', 'Hôm nay'],
+              ['week', '7 ngày'],
+              ['month', 'Tháng dương lịch'],
+              ['quarter', 'Quý này'],
+              ['custom', 'Tùy chỉnh'],
+              ['all', 'Tất cả'],
+            ].map(([maKhoang, nhan]) => {
+              const biKhoa = !quyenHan.la_pro && ['month', 'quarter', 'custom', 'all'].includes(maKhoang);
+              return (
+                <button
+                  key={maKhoang}
+                  type="button"
+                  onClick={() => chonKhoangNhanh(maKhoang)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                    cheDoKhoang === maKhoang
+                      ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                      : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
+                  }`}
+                >
+                  {biKhoa && <Lock className="h-3.5 w-3.5 text-amber-500" />}
+                  {nhan}
+                </button>
+              );
+            })}
           </div>
 
           <button
@@ -280,25 +309,28 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
             />
           </div>
 
-          <input
-            type="date"
-            value={ngayBatDau}
-            onChange={(e) => {
-              setNgayBatDau(e.target.value);
-              setTrang(1);
-            }}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
-          />
-
-          <input
-            type="date"
-            value={ngayKetThuc}
-            onChange={(e) => {
-              setNgayKetThuc(e.target.value);
-              setTrang(1);
-            }}
-            className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
-          />
+          {quyenHan.la_pro && cheDoKhoang === 'custom' && (
+            <>
+              <input
+                type="date"
+                value={ngayBatDau}
+                onChange={(e) => {
+                  setNgayBatDau(e.target.value);
+                  setTrang(1);
+                }}
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+              />
+              <input
+                type="date"
+                value={ngayKetThuc}
+                onChange={(e) => {
+                  setNgayKetThuc(e.target.value);
+                  setTrang(1);
+                }}
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+              />
+            </>
+          )}
 
           <select
             value={locVi}
@@ -354,6 +386,30 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, ngayChotLuong, khiDuLie
           </span>
         </div>
       </div>
+
+      {nhacNangCap && (
+        <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="text-xs sm:text-sm text-amber-900 dark:text-amber-200 font-medium">{nhacNangCap}</div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={khiMoQuangCao}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-50"
+            >
+              <PlayCircle className="h-3.5 w-3.5" />
+              Xem QC mở Pro 24h
+            </button>
+            <button
+              type="button"
+              onClick={khiMoNangCap}
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-3 py-1.5 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-800"
+            >
+              <Crown className="h-3.5 w-3.5" />
+              Nâng cấp Pro
+            </button>
+          </div>
+        </div>
+      )}
 
       {loi && (
         <div className="rounded-lg border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/60 px-4 py-3 text-sm text-rose-700 dark:text-rose-300">

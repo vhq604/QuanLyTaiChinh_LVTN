@@ -491,8 +491,10 @@ export default function UngDungChinh() {
               dsVi={dsVi}
               dsDanhMuc={dsDanhMuc}
               dsMau={dsMau}
-              ngayChotLuong={nguoiDung.ngay_chot_luong}
+              quyenHan={nguoiDung.quyen_han}
               khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
+              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
           )}
           {tabHienTai === 'vi-va-danh-muc' && (

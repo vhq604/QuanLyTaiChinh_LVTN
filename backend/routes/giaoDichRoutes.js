@@ -2,7 +2,13 @@ import express from 'express';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { yeuCauDangNhap } from '../middleware/xacThucJwt.js';
 import { dongBoThuThachNguoiDung } from '../services/phanTichTaiChinh.js';
-import { LoiHttp, laNgayHopLe } from '../utils/tienIchNgay.js';
+import {
+  congTruNgayVN,
+  demSoNgayTrongKhoang,
+  layNgayHomNayVN,
+  LoiHttp,
+  laNgayHopLe,
+} from '../utils/tienIchNgay.js';
 
 const boDinhTuyenGiaoDich = express.Router();
 
@@ -95,7 +101,41 @@ boDinhTuyenGiaoDich.delete('/transaction-templates/:id', yeuCauDangNhap, async (
 
 boDinhTuyenGiaoDich.get('/transactions', yeuCauDangNhap, async (req, res, next) => {
   try {
-    const { startDate, endDate, type, walletId, categoryId, search, page, limit } = req.query;
+    const { type, walletId, categoryId, search, page, limit } = req.query;
+    const xemTatCa = req.query.allTime === '1';
+    if (xemTatCa && !req.nguoiDung.quyen_han.la_pro) {
+      return res.status(403).json({
+        error: 'Xem toàn bộ lịch sử giao dịch là tính năng Pro.',
+        upgrade_required: true,
+        feature: 'transactions_all_time',
+      });
+    }
+
+    let startDate = laNgayHopLe(req.query.startDate) ? req.query.startDate : null;
+    let endDate = laNgayHopLe(req.query.endDate) ? req.query.endDate : null;
+    if (xemTatCa) {
+      startDate = null;
+      endDate = null;
+    } else if (!req.nguoiDung.quyen_han.la_pro) {
+      if (!startDate && !endDate) {
+        endDate = layNgayHomNayVN();
+        startDate = congTruNgayVN(-6, endDate);
+      } else if (!startDate || !endDate) {
+        return res.status(400).json({ error: 'Vui lòng cung cấp cả ngày bắt đầu và ngày kết thúc.' });
+      }
+
+      if (demSoNgayTrongKhoang(startDate, endDate) > 7) {
+        return res.status(403).json({
+          error: 'Gói thường chỉ xem giao dịch theo ngày hoặc 7 ngày gần nhất. Chọn Pro để xem theo tháng, quý hoặc khoảng tùy chỉnh.',
+          upgrade_required: true,
+          feature: 'transactions_custom_period',
+        });
+      }
+    }
+
+    if (startDate && endDate && endDate < startDate) {
+      return res.status(400).json({ error: 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.' });
+    }
     let dieuKienWhere = ` WHERE gd.ma_nguoi_dung = ?`;
     const thamSo = [req.nguoiDung.id];
 
