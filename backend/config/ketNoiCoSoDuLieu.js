@@ -12,6 +12,8 @@ const CAU_HINH_MYSQL = {
   user: process.env.DB_USER || 'root',
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'quan_ly_tai_chinh_ca_nhan',
+  // TiDB Cloud yêu cầu TLS trên public endpoint; Node sẽ xác thực chứng chỉ máy chủ.
+  ...(process.env.DB_SSL === 'true' ? { ssl: { minVersion: 'TLSv1.2' } } : {}),
   waitForConnections: true,
   // Giữ pool nhỏ để tránh nhân số kết nối theo từng Vercel Function instance.
   connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 5),
