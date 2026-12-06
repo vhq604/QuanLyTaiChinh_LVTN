@@ -4,41 +4,45 @@ import { goiApi } from '../lib/goiApi.js';
 
 const QUANG_CAO_TAI_TRO = [
   {
-    nhaTaiTro: 'Đối tác Tài chính An Tâm',
-    tieuDe: 'Tiết kiệm tích lũy trực tuyến linh hoạt — Lãi suất 5,8%/năm',
-    noiDung:
-      'Tự động trích 10% thu nhập hàng tháng vào quỹ dự phòng khẩn cấp, rút gốc linh hoạt bất cứ lúc nào không mất lãi.',
-    nhanNut: 'Sản phẩm minh họa tài trợ',
+    nhaTaiTro: 'Thương hiệu minh họa A',
+    tieuDe: 'Lập kế hoạch tiết kiệm theo mục tiêu cá nhân',
+    noiDung: 'Gợi ý chia thu nhập theo mục tiêu, theo dõi tiến độ và chủ động điều chỉnh kế hoạch.',
+    nhanNut: 'Nội dung giả lập cho mục đích trình diễn',
   },
   {
-    nhaTaiTro: 'Ngân hàng Số Thế Hệ Mới',
-    tieuDe: 'Hoàn tiền 5% cho chi tiêu Siêu thị & Hóa đơn điện nước',
-    noiDung: 'Quản lý mọi giao dịch thẻ và đồng bộ hạn mức chi tiêu theo tháng giúp kiểm soát ngân sách gia đình hiệu quả.',
-    nhanNut: 'Ưu đãi đối tác tài trợ',
+    nhaTaiTro: 'Thương hiệu minh họa B',
+    tieuDe: 'Theo dõi chi tiêu và ưu đãi trên một giao diện',
+    noiDung: 'Một giao diện minh họa cách xem giao dịch và hạn mức chi tiêu trong tháng.',
+    nhanNut: 'Nội dung giả lập cho mục đích trình diễn',
   },
   {
-    nhaTaiTro: 'Quỹ Đầu Tư Chỉ Số VN30',
-    tieuDe: 'Đầu tư định kỳ chỉ từ 100.000đ mỗi tuần',
-    noiDung: 'Xây dựng thói quen tích sản dài hạn song hành cùng quy tắc 6 chiếc lọ (JARS) cho mục tiêu tự do tài chính.',
-    nhanNut: 'Thông tin tài trợ giáo dục tài chính',
+    nhaTaiTro: 'Thương hiệu minh họa C',
+    tieuDe: 'Bắt đầu xây dựng thói quen tiết kiệm đều đặn',
+    noiDung: 'Đặt mục tiêu tiết kiệm và quan sát số tiền tích lũy theo thời gian.',
+    nhanNut: 'Nội dung giả lập cho mục đích trình diễn',
   },
 ];
 
 const THOI_LUONG_QUANG_CAO_GIAY = 10;
 
-// Hộp thoại xem quảng cáo 10 giây để nhận 24h dùng thử gói Pro
+// Hộp thoại video quảng cáo minh họa để nhận 6 giờ dùng thử gói Pro
 export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
   const [soGiayConLai, setSoGiayConLai] = useState(THOI_LUONG_QUANG_CAO_GIAY);
   const [dangNhanThuong, setDangNhanThuong] = useState(false);
   const [loi, setLoi] = useState(null);
   const [chiSoQuangCao, setChiSoQuangCao] = useState(0);
+  const [soLuotConLaiHomNay, setSoLuotConLaiHomNay] = useState(null);
 
   useEffect(() => {
     if (!dangMo) return;
     setSoGiayConLai(THOI_LUONG_QUANG_CAO_GIAY);
     setDangNhanThuong(false);
     setLoi(null);
+    setSoLuotConLaiHomNay(null);
     setChiSoQuangCao((truoc) => (truoc + 1) % QUANG_CAO_TAI_TRO.length);
+    void goiApi('/api/subscription/status')
+      .then((ketQua) => setSoLuotConLaiHomNay(ketQua.quang_cao_hom_nay?.so_luot_con_lai ?? 0))
+      .catch(() => setSoLuotConLaiHomNay(null));
   }, [dangMo]);
 
   useEffect(() => {
@@ -52,6 +56,7 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
   if (!dangMo) return null;
 
   const quangCaoHienTai = QUANG_CAO_TAI_TRO[chiSoQuangCao];
+  const hetLuotHomNay = soLuotConLaiHomNay === 0;
   const phanTramTienDo = Math.round(((THOI_LUONG_QUANG_CAO_GIAY - soGiayConLai) / THOI_LUONG_QUANG_CAO_GIAY) * 100);
   const sanSangNhan = soGiayConLai === 0;
 
@@ -83,10 +88,10 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
             </div>
             <div>
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Xem quảng cáo nhận 24 giờ Pro miễn phí
+                Xem video minh họa nhận 6 giờ Pro
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Mở khóa không giới hạn ví, ngân sách, quy tắc 6 chiếc lọ & xuất CSV trong 24 giờ.
+                Mở khóa tính năng Pro trong 6 giờ. Tối đa 3 lượt mỗi ngày.
               </p>
             </div>
           </div>
@@ -102,7 +107,7 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-5 space-y-3">
           <div className="flex items-center justify-between text-[11px] font-medium text-slate-500 dark:text-slate-400 uppercase tracking-wide">
-            <span>Nội dung tài trợ · {quangCaoHienTai.nhaTaiTro}</span>
+            <span>Video quảng cáo minh họa · không phải quảng cáo thật</span>
             <span className="font-mono-num">{sanSangNhan ? 'Đã hoàn tất' : `Còn ${soGiayConLai}s`}</span>
           </div>
           <h4 className="text-base font-bold text-slate-900 dark:text-slate-100 leading-snug">{quangCaoHienTai.tieuDe}</h4>
@@ -116,7 +121,7 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
               {sanSangNhan ? (
                 <>
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-                  <span>Đã đủ thời lượng xem! Bạn có thể nhận thưởng ngay.</span>
+                  <span>{hetLuotHomNay ? 'Bạn đã hết lượt hôm nay.' : 'Đã hết thời lượng minh họa! Có thể nhận thưởng.'}</span>
                 </>
               ) : (
                 <>
@@ -126,6 +131,9 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
               )}
             </span>
             <span className="font-mono-num font-semibold text-slate-900 dark:text-slate-100">{phanTramTienDo}%</span>
+          </div>
+          <div className="text-right text-xs text-slate-500 dark:text-slate-400">
+            {soLuotConLaiHomNay === null ? 'Đang tải số lượt còn lại...' : `Hôm nay còn ${soLuotConLaiHomNay}/3 lượt xem`}
           </div>
           <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
             <div
@@ -151,15 +159,17 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
           </button>
           <button
             type="button"
-            disabled={!sanSangNhan || dangNhanThuong}
+            disabled={!sanSangNhan || dangNhanThuong || hetLuotHomNay || soLuotConLaiHomNay === null}
             onClick={xuLyNhanThuong}
             className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-xs sm:text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-50 disabled:cursor-not-allowed"
           >
             <Sparkles className="h-4 w-4" />
             {dangNhanThuong
               ? 'Đang kích hoạt...'
+              : hetLuotHomNay
+              ? 'Đã hết lượt hôm nay'
               : sanSangNhan
-              ? 'Nhận 24 giờ dùng thử Pro'
+              ? 'Nhận 6 giờ Pro'
               : `Chờ ${soGiayConLai}s...`}
           </button>
         </div>

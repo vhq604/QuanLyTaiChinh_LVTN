@@ -2,9 +2,20 @@ import crypto from 'crypto';
 import express from 'express';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { layQuyenHanNguoiDung, yeuCauDangNhap } from '../middleware/xacThucJwt.js';
-import { chuyenSangDatetimeMySQL, docThoiGianMySQL } from '../utils/tienIchNgay.js';
+import { chuyenSangDatetimeMySQL, docThoiGianMySQL, layNgayHomNayVN, LoiHttp } from '../utils/tienIchNgay.js';
 
 const boDinhTuyenGoiDichVu = express.Router();
+const SO_LUOT_QUANG_CAO_TOI_DA_MOI_NGAY = 3;
+const SO_GIO_THUONG_MOI_LUOT = 6;
+
+function layKhoangNgayHienTaiVN() {
+  const [nam, thang, ngay] = layNgayHomNayVN().split('-').map(Number);
+  const batDauMs = Date.UTC(nam, thang - 1, ngay) - 7 * 60 * 60 * 1000;
+  return {
+    batDauGiay: batDauMs / 1000,
+    ketThucGiay: (batDauMs + 24 * 60 * 60 * 1000) / 1000,
+  };
+}
 
 const DANH_SACH_GOI = [
   {
@@ -64,6 +75,12 @@ boDinhTuyenGoiDichVu.get('/status', yeuCauDangNhap, async (req, res, next) => {
        FROM lich_su_quang_cao WHERE ma_nguoi_dung = ? ORDER BY id DESC LIMIT 20`,
       [req.nguoiDung.id]
     );
+    const khoangNgay = layKhoangNgayHienTaiVN();
+    const [thongKeQuangCaoHomNay] = await truyVan(
+      `SELECT COUNT(*) AS so_luot FROM lich_su_quang_cao
+       WHERE ma_nguoi_dung = ? AND UNIX_TIMESTAMP(ngay_nhan_thuong) >= ? AND UNIX_TIMESTAMP(ngay_nhan_thuong) < ?`,
+      [req.nguoiDung.id, khoangNgay.batDauGiay, khoangNgay.ketThucGiay]
+    );
     const kqVi = await truyVan(`SELECT COUNT(*) AS so_luong FROM vi_tien WHERE ma_nguoi_dung = ?`, [req.nguoiDung.id]);
     const kqNs = await truyVan(`SELECT COUNT(*) AS so_luong FROM ngan_sach WHERE ma_nguoi_dung = ?`, [req.nguoiDung.id]);
 
@@ -71,6 +88,11 @@ boDinhTuyenGoiDichVu.get('/status', yeuCauDangNhap, async (req, res, next) => {
       quyen_han: quyenHan,
       ds_don_hang: dsDonHang,
       ds_quang_cao: dsQuangCao,
+      quang_cao_hom_nay: {
+        so_luot_da_dung: Number(thongKeQuangCaoHomNay.so_luot),
+        so_luot_con_lai: Math.max(0, SO_LUOT_QUANG_CAO_TOI_DA_MOI_NGAY - Number(thongKeQuangCaoHomNay.so_luot)),
+        gio_thuong_moi_luot: SO_GIO_THUONG_MOI_LUOT,
+      },
       ds_goi: DANH_SACH_GOI,
       thong_ke_su_dung: {
         so_vi: Number(kqVi[0].so_luong),
@@ -149,13 +171,22 @@ boDinhTuyenGoiDichVu.post('/ad-reward', yeuCauDangNhap, async (req, res, next) =
     const tieuDeQuangCao =
       typeof tieuDeGoc === 'string' && tieuDeGoc.trim()
         ? tieuDeGoc.trim().slice(0, 120)
-        : 'Quảng cáo tài trợ đối tác tài chính';
-    const soGioThuong = 24;
+        : 'Video quảng cáo minh họa';
+    const soGioThuong = SO_GIO_THUONG_MOI_LUOT;
 
     await thucThiTrongGiaoTac(async (ketNoi) => {
-      const [dsUser] = await ketNoi.query(`SELECT ngay_het_han_quang_cao FROM nguoi_dung WHERE id = ? FOR UPDATE`, [
+      const [dsUser] = await ketNoi.query(`SELECT id, ngay_het_han_quang_cao FROM nguoi_dung WHERE id = ? FOR UPDATE`, [
         req.nguoiDung.id,
       ]);
+      const khoangNgay = layKhoangNgayHienTaiVN();
+      const [thongKeQuangCaoHomNay] = await ketNoi.query(
+        `SELECT COUNT(*) AS so_luot FROM lich_su_quang_cao
+         WHERE ma_nguoi_dung = ? AND UNIX_TIMESTAMP(ngay_nhan_thuong) >= ? AND UNIX_TIMESTAMP(ngay_nhan_thuong) < ?`,
+        [req.nguoiDung.id, khoangNgay.batDauGiay, khoangNgay.ketThucGiay]
+      );
+      if (Number(thongKeQuangCaoHomNay[0].so_luot) >= SO_LUOT_QUANG_CAO_TOI_DA_MOI_NGAY) {
+        throw new LoiHttp(429, 'Bạn đã dùng hết 3 lượt xem video minh họa hôm nay. Hãy quay lại vào ngày mai.');
+      }
       const hienTaiMs = Date.now();
       const hanCuMs = docThoiGianMySQL(dsUser[0].ngay_het_han_quang_cao);
       const mocTinhMs = hanCuMs > hienTaiMs ? hanCuMs : hienTaiMs;
@@ -177,7 +208,7 @@ boDinhTuyenGoiDichVu.post('/ad-reward', yeuCauDangNhap, async (req, res, next) =
     const quyenHan = await layQuyenHanNguoiDung(req.nguoiDung.id);
     res.status(201).json({
       quyen_han: quyenHan,
-      message: 'Cảm ơn bạn đã xem quảng cáo! Bạn đã nhận được 24 giờ sử dụng tính năng Pro.',
+      message: 'Cảm ơn bạn đã xem video minh họa! Bạn đã nhận được 6 giờ sử dụng tính năng Pro.',
     });
   } catch (loi) {
     next(loi);

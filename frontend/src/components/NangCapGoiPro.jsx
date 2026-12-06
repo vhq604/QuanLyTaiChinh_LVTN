@@ -110,7 +110,7 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
             <p className="text-xs text-slate-500 dark:text-slate-400">
               {quyenHan.la_pro
                 ? `Hiệu lực đến: ${dinhDangNgayGioVN(hanHieuLuc)} · Đã mở khóa toàn bộ tính năng Pro và tắt quảng cáo.`
-                : 'Bạn đang dùng gói miễn phí. Nâng cấp Pro hoặc xem quảng cáo 10 giây để mở khóa toàn bộ tính năng trong 24 giờ.'}
+                : 'Bạn đang dùng gói miễn phí. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).'}
             </p>
           </div>
 
@@ -120,7 +120,7 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
             className="inline-flex items-center gap-2 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-4 py-2.5 text-xs sm:text-sm font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors whitespace-nowrap shrink-0"
           >
             <PlayCircle className="h-4 w-4" />
-            Xem quảng cáo 10s (Nhận 24h Pro miễn phí)
+            Xem video minh họa (Nhận 6h Pro)
           </button>
         </div>
 
@@ -141,7 +141,7 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
             <div>
               <div className="text-slate-500 dark:text-slate-400">Số lần nhận thưởng quảng cáo</div>
               <div className="font-mono-num mt-1 text-base font-bold text-slate-900 dark:text-slate-100">
-                {quyenHan.so_lan_xem_quang_cao} lần
+                {duLieuTrangThai?.quang_cao_hom_nay?.so_luot_da_dung ?? 0} / 3 lượt hôm nay
               </div>
             </div>
           </div>
@@ -241,7 +241,7 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800">
           <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">So sánh quyền lợi Cơ bản & Pro</h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Bạn có thể mở khóa toàn bộ quyền lợi Pro thông qua đăng ký gói hoặc xem quảng cáo tài trợ 10 giây.
+            Bạn có thể mở khóa toàn bộ quyền lợi Pro thông qua đăng ký gói hoặc xem video minh họa (6 giờ/lượt, tối đa 3 lượt/ngày).
           </p>
         </div>
         <div className="overflow-x-auto">
@@ -250,7 +250,7 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
               <tr>
                 <th className="px-6 py-3">Tính năng</th>
                 <th className="px-6 py-3">Gói Cơ bản (Miễn phí)</th>
-                <th className="px-6 py-3">Thành viên Pro / Vé 24h</th>
+                <th className="px-6 py-3">Thành viên Pro / Vé 6h</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">

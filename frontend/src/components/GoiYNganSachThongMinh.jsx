@@ -45,7 +45,7 @@ export function GoiYNganSachThongMinh({
   async function tinhToanGoiY(ppMucTieu = phuongPhap, thuNhapMucTieu = nhapThuNhap) {
     if (ppMucTieu === '6_jars' && !quyenHan.la_pro) {
       setNhacNangCap(
-        'Phương pháp 6 chiếc lọ (JARS) là tính năng Pro. Xem quảng cáo 10s để mở khóa 24h hoặc nâng cấp gói Pro.'
+        'Phương pháp 6 chiếc lọ (JARS) là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp gói Pro.'
       );
       return;
     }
@@ -108,7 +108,7 @@ export function GoiYNganSachThongMinh({
   async function xuLyApDungVaoNganSach() {
     if (phuongPhap === '6_jars' && !quyenHan.la_pro) {
       setNhacNangCap(
-        'Áp dụng gợi ý theo quy tắc 6 chiếc lọ là tính năng Pro. Xem quảng cáo 10s để mở khóa 24h hoặc nâng cấp Pro.'
+        'Áp dụng gợi ý theo quy tắc 6 chiếc lọ là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp Pro.'
       );
       return;
     }
@@ -221,7 +221,7 @@ export function GoiYNganSachThongMinh({
               onClick={() => {
                 if (!quyenHan.la_pro) {
                   setNhacNangCap(
-                    'Quy tắc 6 chiếc lọ (JARS) là tính năng Pro. Xem quảng cáo 10s để mở khóa 24h hoặc nâng cấp gói Pro.'
+                    'Quy tắc 6 chiếc lọ (JARS) là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp gói Pro.'
                   );
                   return;
                 }
@@ -287,7 +287,7 @@ export function GoiYNganSachThongMinh({
                 className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-50"
               >
                 <PlayCircle className="h-3.5 w-3.5" />
-                Xem QC mở Pro 24h
+                Xem video mở Pro 6h
               </button>
               <button
                 type="button"

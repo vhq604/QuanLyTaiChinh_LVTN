@@ -34,7 +34,7 @@ export function giaiMaJwt(token) {
   }
 }
 
-// Tính toán quyền lợi gói dịch vụ hiện tại của người dùng (Cơ bản / Pro / Vé 24h)
+// Tính toán quyền lợi gói dịch vụ hiện tại của người dùng (Cơ bản / Pro / Vé quảng cáo 6h)
 export async function layQuyenHanNguoiDung(maNguoiDung) {
   const cacDong = await truyVan(
     `SELECT goi_dich_vu, ngay_het_han_goi, ngay_het_han_quang_cao, so_lan_xem_quang_cao
@@ -72,7 +72,7 @@ export async function layQuyenHanNguoiDung(maNguoiDung) {
     tenGoi = dong.goi_dich_vu === 'pro_yearly' ? 'Gói Pro Năm' : 'Gói Pro Tháng';
   } else if (veQuangCaoConHan) {
     nguonQuyen = 'ad_pass';
-    tenGoi = 'Dùng thử Pro 24h (Quảng cáo)';
+    tenGoi = 'Dùng thử Pro 6h (Video minh họa)';
   }
 
   return {

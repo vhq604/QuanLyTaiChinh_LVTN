@@ -137,7 +137,7 @@ export function CaiDatTaiKhoan({
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {nguoiDung.quyen_han.la_pro
               ? `Hiệu lực đến ${dinhDangHanVN(hanHieuLuc)} · Không giới hạn ví, ngân sách, 6 chiếc lọ, xuất CSV và tắt quảng cáo.`
-              : 'Giới hạn 3 ví tiền, 6 ngân sách. Nâng cấp Pro hoặc xem quảng cáo 10 giây để mở khóa toàn bộ tính năng.'}
+              : 'Giới hạn 3 ví tiền, 6 ngân sách. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).'}
           </p>
         </div>
 
@@ -148,7 +148,7 @@ export function CaiDatTaiKhoan({
             className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 whitespace-nowrap"
           >
             <PlayCircle className="h-3.5 w-3.5" />
-            Xem QC mở Pro 24h
+            Xem video mở Pro 6h
           </button>
           <button
             type="button"

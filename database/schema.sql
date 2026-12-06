@@ -248,12 +248,12 @@ CREATE TABLE IF NOT EXISTS don_hang_goi_pro (
     FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- 17. Bảng lưu lịch sử xem quảng cáo nhận thưởng 24h Pro
+-- 17. Bảng lịch sử xem video minh họa nhận thưởng 6h Pro (tối đa 3 lượt/ngày, giới hạn ở backend)
 CREATE TABLE IF NOT EXISTS lich_su_quang_cao (
     id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     ma_nguoi_dung BIGINT UNSIGNED NOT NULL,
     tieu_de_quang_cao VARCHAR(255) NOT NULL,
-    so_gio_thuong INT NOT NULL DEFAULT 24,
+    so_gio_thuong INT NOT NULL DEFAULT 6,
     ngay_nhan_thuong TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

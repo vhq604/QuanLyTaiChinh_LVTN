@@ -158,7 +158,7 @@ export function QuanLyViVaDanhMuc({
   function moTaoViMoi() {
     if (daChamGioiHanVi) {
       setNhacNangCap(
-        `Gói Cơ bản giới hạn tối đa ${toiDaVi} ví tiền. Nâng cấp Pro hoặc xem quảng cáo 10s để tạo thêm ví không giới hạn.`
+        `Gói Cơ bản giới hạn tối đa ${toiDaVi} ví tiền. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).`
       );
       return;
     }
@@ -309,7 +309,7 @@ export function QuanLyViVaDanhMuc({
               className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 px-3 py-1.5 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-50"
             >
               <PlayCircle className="h-3.5 w-3.5" />
-              Xem QC mở Pro 24h
+              Xem video mở Pro 6h
             </button>
             <button
               type="button"

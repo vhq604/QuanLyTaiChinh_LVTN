@@ -144,7 +144,7 @@ boDinhTuyenNganSach.post('/suggest', yeuCauDangNhap, async (req, res, next) => {
 
     if (phuongPhapChon === '6_jars' && !req.nguoiDung.quyen_han.la_pro) {
       return res.status(403).json({
-        error: 'Phương pháp 6 chiếc lọ (JARS) là tính năng dành cho thành viên Pro. Nâng cấp gói hoặc xem quảng cáo để mở khóa 24h.',
+        error: 'Phương pháp 6 chiếc lọ (JARS) là tính năng dành cho thành viên Pro. Nâng cấp gói hoặc xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày).',
         upgrade_required: true,
         feature: '6_jars',
       });
@@ -185,7 +185,7 @@ boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, 
     const phuongPhap = req.body?.phuong_phap === '6_jars' ? '6_jars' : '50_30_20';
     if (phuongPhap === '6_jars' && !req.nguoiDung.quyen_han.la_pro) {
       return res.status(403).json({
-        error: 'Áp dụng gợi ý theo quy tắc 6 chiếc lọ là tính năng Pro. Nâng cấp gói hoặc xem quảng cáo để mở khóa 24h.',
+        error: 'Áp dụng gợi ý theo quy tắc 6 chiếc lọ là tính năng Pro. Nâng cấp gói hoặc xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày).',
         upgrade_required: true,
         feature: '6_jars',
       });

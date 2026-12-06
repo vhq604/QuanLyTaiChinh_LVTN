@@ -19,7 +19,7 @@ Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho 
 14. `tham_gia_thu_thach`: Tiến độ tham gia thử thách của người dùng.
 15. `huy_hieu_nguoi_dung`: Các huy hiệu người dùng đã mở khóa.
 16. `don_hang_goi_pro`: Lịch sử nâng cấp gói Pro.
-17. `lich_su_quang_cao`: Lịch sử xem quảng cáo nhận 24h dùng thử Pro.
+17. `lich_su_quang_cao`: Lịch sử xem video minh họa nhận 6h dùng thử Pro; backend giới hạn 3 lượt mỗi ngày.
 
 ## Cách khởi tạo nhanh
 - **Cách 1 (Tự động):** Khi chạy Backend (`npm run dev`), hệ thống tự động kết nối MySQL, tạo database `quan_ly_tai_chinh_ca_nhan`, tạo toàn bộ 17 bảng từ file `schema.sql` và nạp dữ liệu mẫu.

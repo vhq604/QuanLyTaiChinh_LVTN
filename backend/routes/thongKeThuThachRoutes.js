@@ -73,7 +73,7 @@ boDinhTuyenThongKeVaThuThach.get('/analytics/export-csv', yeuCauDangNhap, async 
   try {
     if (!req.nguoiDung.quyen_han.la_pro) {
       return res.status(403).json({
-        error: 'Xuất báo cáo giao dịch CSV là tính năng Pro. Hãy nâng cấp gói hoặc xem quảng cáo để mở khóa 24h.',
+        error: 'Xuất báo cáo giao dịch CSV là tính năng Pro. Hãy nâng cấp gói hoặc xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày).',
         upgrade_required: true,
         feature: 'export_csv',
       });

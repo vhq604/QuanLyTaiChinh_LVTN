@@ -585,10 +585,10 @@ export default function UngDungChinh() {
                   Quảng cáo tài trợ · Tài khoản Cơ bản
                 </div>
                 <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Tiết kiệm tự động 5,8%/năm — Mở khóa Pro 24h miễn phí hoặc nâng cấp để bỏ quảng cáo
+                  Video quảng cáo minh họa — Mở khóa Pro 6h miễn phí hoặc nâng cấp để bỏ quảng cáo
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Xem 10 giây quảng cáo đối tác để dùng ngay 6 chiếc lọ, xuất CSV và tạo không giới hạn ví/ngân sách.
+                  Xem video minh họa để mở khóa tính năng Pro 6 giờ. Tối đa 3 lượt mỗi ngày.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -598,7 +598,7 @@ export default function UngDungChinh() {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 whitespace-nowrap"
                 >
                   <PlayCircle className="h-3.5 w-3.5" />
-                  Xem QC mở Pro 24h
+                  Xem video mở Pro 6h
                 </button>
                 <button
                   type="button"
