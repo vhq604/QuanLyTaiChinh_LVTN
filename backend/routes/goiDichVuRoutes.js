@@ -17,6 +17,28 @@ function layKhoangNgayHienTaiVN() {
   };
 }
 
+async function chuyenGioThuongConHanSangGoiTraPhi(maNguoiDung) {
+  await thucThiTrongGiaoTac(async (ketNoi) => {
+    const [dsUser] = await ketNoi.query(
+      `SELECT goi_dich_vu, ngay_het_han_goi, ngay_het_han_quang_cao
+       FROM nguoi_dung WHERE id = ? FOR UPDATE`,
+      [maNguoiDung]
+    );
+    if (!dsUser[0]) return;
+
+    const hienTaiMs = Date.now();
+    const hanGoiMs = docThoiGianMySQL(dsUser[0].ngay_het_han_goi);
+    const hanQuangCaoMs = docThoiGianMySQL(dsUser[0].ngay_het_han_quang_cao);
+    if (dsUser[0].goi_dich_vu === 'free' || hanGoiMs <= hienTaiMs || hanQuangCaoMs <= hienTaiMs) return;
+
+    const hanGoiMoi = chuyenSangDatetimeMySQL(new Date(hanGoiMs + hanQuangCaoMs - hienTaiMs));
+    await ketNoi.query(
+      `UPDATE nguoi_dung SET ngay_het_han_goi = ?, ngay_het_han_quang_cao = NULL WHERE id = ?`,
+      [hanGoiMoi, maNguoiDung]
+    );
+  });
+}
+
 const DANH_SACH_GOI = [
   {
     ma_goi: 'free',
@@ -64,6 +86,7 @@ const DANH_SACH_GOI = [
 
 boDinhTuyenGoiDichVu.get('/status', yeuCauDangNhap, async (req, res, next) => {
   try {
+    await chuyenGioThuongConHanSangGoiTraPhi(req.nguoiDung.id);
     const quyenHan = await layQuyenHanNguoiDung(req.nguoiDung.id);
     const dsDonHang = await truyVan(
       `SELECT id, ma_don_hang, ma_goi, so_tien, phuong_thuc_thanh_toan, so_ngay_hieu_luc, trang_thai, ngay_tao
@@ -124,14 +147,19 @@ boDinhTuyenGoiDichVu.post('/purchase', yeuCauDangNhap, async (req, res, next) =>
     const maDonHang = `PRO-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
 
     const donHangMoi = await thucThiTrongGiaoTac(async (ketNoi) => {
-      const [dsUser] = await ketNoi.query(`SELECT ngay_het_han_goi FROM nguoi_dung WHERE id = ? FOR UPDATE`, [
-        req.nguoiDung.id,
-      ]);
+      const [dsUser] = await ketNoi.query(
+        `SELECT ngay_het_han_goi, ngay_het_han_quang_cao FROM nguoi_dung WHERE id = ? FOR UPDATE`,
+        [
+          req.nguoiDung.id,
+        ]
+      );
       const hienTaiMs = Date.now();
       const hanCuMs = docThoiGianMySQL(dsUser[0].ngay_het_han_goi);
       const mocTinhMs = hanCuMs > hienTaiMs ? hanCuMs : hienTaiMs;
+      const hanQuangCaoMs = docThoiGianMySQL(dsUser[0].ngay_het_han_quang_cao);
+      const gioThuongConLaiMs = Math.max(0, hanQuangCaoMs - hienTaiMs);
       const hanMoiDatetime = chuyenSangDatetimeMySQL(
-        new Date(mocTinhMs + goiChon.so_ngay_hieu_luc * 24 * 60 * 60 * 1000)
+        new Date(mocTinhMs + gioThuongConLaiMs + goiChon.so_ngay_hieu_luc * 24 * 60 * 60 * 1000)
       );
 
       const [kq] = await ketNoi.query(
@@ -140,11 +168,14 @@ boDinhTuyenGoiDichVu.post('/purchase', yeuCauDangNhap, async (req, res, next) =>
         [req.nguoiDung.id, maDonHang, goiChon.ma_goi, goiChon.gia_tien, phuongThuc, goiChon.so_ngay_hieu_luc]
       );
 
-      await ketNoi.query(`UPDATE nguoi_dung SET goi_dich_vu = ?, ngay_het_han_goi = ? WHERE id = ?`, [
-        goiChon.ma_goi,
-        hanMoiDatetime,
-        req.nguoiDung.id,
-      ]);
+      await ketNoi.query(
+        `UPDATE nguoi_dung SET goi_dich_vu = ?, ngay_het_han_goi = ?, ngay_het_han_quang_cao = NULL WHERE id = ?`,
+        [
+          goiChon.ma_goi,
+          hanMoiDatetime,
+          req.nguoiDung.id,
+        ]
+      );
 
       const [dsDon] = await ketNoi.query(
         `SELECT id, ma_don_hang, ma_goi, so_tien, phuong_thuc_thanh_toan, so_ngay_hieu_luc, trang_thai, ngay_tao
@@ -174,10 +205,15 @@ boDinhTuyenGoiDichVu.post('/ad-reward', yeuCauDangNhap, async (req, res, next) =
         : 'Video quảng cáo minh họa';
     const soGioThuong = SO_GIO_THUONG_MOI_LUOT;
 
-    await thucThiTrongGiaoTac(async (ketNoi) => {
-      const [dsUser] = await ketNoi.query(`SELECT id, ngay_het_han_quang_cao FROM nguoi_dung WHERE id = ? FOR UPDATE`, [
-        req.nguoiDung.id,
-      ]);
+    // Nếu tài khoản đang có Pro trả phí, chuyển phần thưởng còn hạn trước khi xét quota.
+    await chuyenGioThuongConHanSangGoiTraPhi(req.nguoiDung.id);
+
+    const congDonVaoGoiTraPhi = await thucThiTrongGiaoTac(async (ketNoi) => {
+      const [dsUser] = await ketNoi.query(
+        `SELECT id, goi_dich_vu, ngay_het_han_goi, ngay_het_han_quang_cao
+         FROM nguoi_dung WHERE id = ? FOR UPDATE`,
+        [req.nguoiDung.id]
+      );
       const khoangNgay = layKhoangNgayHienTaiVN();
       const [thongKeQuangCaoHomNay] = await ketNoi.query(
         `SELECT COUNT(*) AS so_luot FROM lich_su_quang_cao
@@ -188,27 +224,49 @@ boDinhTuyenGoiDichVu.post('/ad-reward', yeuCauDangNhap, async (req, res, next) =
         throw new LoiHttp(429, 'Bạn đã dùng hết 3 lượt xem video minh họa hôm nay. Hãy quay lại vào ngày mai.');
       }
       const hienTaiMs = Date.now();
-      const hanCuMs = docThoiGianMySQL(dsUser[0].ngay_het_han_quang_cao);
-      const mocTinhMs = hanCuMs > hienTaiMs ? hanCuMs : hienTaiMs;
-      const hanMoiDatetime = chuyenSangDatetimeMySQL(new Date(mocTinhMs + soGioThuong * 60 * 60 * 1000));
+      const user = dsUser[0];
+      const hanGoiMs = docThoiGianMySQL(user.ngay_het_han_goi);
+      const hanQuangCaoMs = docThoiGianMySQL(user.ngay_het_han_quang_cao);
+      const goiTraPhiConHan = user.goi_dich_vu !== 'free' && hanGoiMs > hienTaiMs;
 
-      await ketNoi.query(
-        `UPDATE nguoi_dung
-         SET ngay_het_han_quang_cao = ?, so_lan_xem_quang_cao = COALESCE(so_lan_xem_quang_cao, 0) + 1
-         WHERE id = ?`,
-        [hanMoiDatetime, req.nguoiDung.id]
-      );
+      if (goiTraPhiConHan) {
+        // Chuyển số giờ thưởng còn hạn ở mốc quảng cáo cũ sang gói trả phí,
+        // sau đó cộng lượt mới để người dùng không mất phần đã nhận trước đó.
+        const gioThuongConLaiMs = Math.max(0, hanQuangCaoMs - hienTaiMs);
+        const hanGoiMoiMs = hanGoiMs + gioThuongConLaiMs + soGioThuong * 60 * 60 * 1000;
+        await ketNoi.query(
+          `UPDATE nguoi_dung
+           SET ngay_het_han_goi = ?, ngay_het_han_quang_cao = NULL,
+               so_lan_xem_quang_cao = COALESCE(so_lan_xem_quang_cao, 0) + 1
+           WHERE id = ?`,
+          [chuyenSangDatetimeMySQL(new Date(hanGoiMoiMs)), req.nguoiDung.id]
+        );
+      } else {
+        const mocTinhMs = hanQuangCaoMs > hienTaiMs ? hanQuangCaoMs : hienTaiMs;
+        const hanQuangCaoMoi = chuyenSangDatetimeMySQL(
+          new Date(mocTinhMs + soGioThuong * 60 * 60 * 1000)
+        );
+        await ketNoi.query(
+          `UPDATE nguoi_dung
+           SET ngay_het_han_quang_cao = ?, so_lan_xem_quang_cao = COALESCE(so_lan_xem_quang_cao, 0) + 1
+           WHERE id = ?`,
+          [hanQuangCaoMoi, req.nguoiDung.id]
+        );
+      }
 
       await ketNoi.query(
         `INSERT INTO lich_su_quang_cao (ma_nguoi_dung, tieu_de_quang_cao, so_gio_thuong) VALUES (?, ?, ?)`,
         [req.nguoiDung.id, tieuDeQuangCao, soGioThuong]
       );
+      return goiTraPhiConHan;
     });
 
     const quyenHan = await layQuyenHanNguoiDung(req.nguoiDung.id);
     res.status(201).json({
       quyen_han: quyenHan,
-      message: 'Cảm ơn bạn đã xem video minh họa! Bạn đã nhận được 6 giờ sử dụng tính năng Pro.',
+      message: congDonVaoGoiTraPhi
+        ? 'Cảm ơn bạn đã xem video minh họa! 6 giờ Pro đã được cộng vào thời hạn gói trả phí.'
+        : 'Cảm ơn bạn đã xem video minh họa! Bạn đã nhận được 6 giờ sử dụng tính năng Pro.',
     });
   } catch (loi) {
     next(loi);

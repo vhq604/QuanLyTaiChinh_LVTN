@@ -176,10 +176,10 @@ export default function UngDungChinh() {
     if (thongDiep) hienThongBao(thongDiep);
   }
 
-  function xuLyCapNhatQuyenHan(quyenMoi, thongDiep) {
+  const xuLyCapNhatQuyenHan = useCallback((quyenMoi, thongDiep) => {
     setNguoiDung((truoc) => (truoc ? { ...truoc, quyen_han: quyenMoi } : truoc));
     if (thongDiep) hienThongBao(thongDiep);
-  }
+  }, [hienThongBao]);
 
   function xuLyDangXuat() {
     datMaXacThuc(null);

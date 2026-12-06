@@ -56,12 +56,13 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
     try {
       const ketQua = await goiApi('/api/subscription/status');
       setDuLieuTrangThai(ketQua);
+      if (ketQua.quyen_han) khiCapNhatQuyenHan(ketQua.quyen_han);
     } catch (err) {
       setLoi(err instanceof Error ? err.message : 'Không thể tải thông tin gói dịch vụ.');
     } finally {
       setDangTai(false);
     }
-  }, []);
+  }, [khiCapNhatQuyenHan]);
 
   useEffect(() => {
     void taiTrangThaiGoi();
