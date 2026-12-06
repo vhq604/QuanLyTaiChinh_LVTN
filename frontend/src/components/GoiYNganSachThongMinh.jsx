@@ -19,7 +19,6 @@ export function GoiYNganSachThongMinh({
   const [nhapThuNhap, setNhapThuNhap] = useState(thuNhapMacDinh > 0 ? String(thuNhapMacDinh) : '4500000');
   const [dsNhom, setDsNhom] = useState([]);
   const [dsMucTieu, setDsMucTieu] = useState([]);
-  const [anhXaChiTieu, setAnhXaChiTieu] = useState({});
   const [phanBoDanhMuc, setPhanBoDanhMuc] = useState({});
   const [dichTietKiem, setDichTietKiem] = useState({});
   const [soTienTuyChinh, setSoTienTuyChinh] = useState({});
@@ -64,7 +63,6 @@ export function GoiYNganSachThongMinh({
       setDsNhom(ketQua.ds_nhom);
 
       const tienMoi = {};
-      const anhXaMoi = {};
       const tietKiemMoi = {};
       const phanBoDanhMucMoi = {};
 
@@ -74,14 +72,7 @@ export function GoiYNganSachThongMinh({
           tietKiemMoi[nhom.ma_nhom] = 'new';
         } else {
           const khopDanhMuc = danhMucChi.filter((c) => nhom.danh_muc_goi_y.includes(c.ten_danh_muc)).map((c) => c.id);
-          if (khopDanhMuc.length > 0) {
-            anhXaMoi[nhom.ma_nhom] = khopDanhMuc;
-          } else if (danhMucChi[0]) {
-            anhXaMoi[nhom.ma_nhom] = [danhMucChi[0].id];
-          } else {
-            anhXaMoi[nhom.ma_nhom] = [];
-          }
-          const dsDm = anhXaMoi[nhom.ma_nhom];
+          const dsDm = khopDanhMuc.length > 0 ? khopDanhMuc : danhMucChi[0] ? [danhMucChi[0].id] : [];
           const chiaDeu = dsDm.length > 0 ? Math.floor(nhom.so_tien / dsDm.length) : 0;
           const phanDu = nhom.so_tien - chiaDeu * dsDm.length;
           phanBoDanhMucMoi[nhom.ma_nhom] = dsDm.map((maDanhMuc, index) => ({
@@ -91,7 +82,6 @@ export function GoiYNganSachThongMinh({
         }
       }
       setSoTienTuyChinh(tienMoi);
-      setAnhXaChiTieu(anhXaMoi);
       setPhanBoDanhMuc(phanBoDanhMucMoi);
       setDichTietKiem(tietKiemMoi);
     } catch (err) {
@@ -113,17 +103,6 @@ export function GoiYNganSachThongMinh({
   function xuLyTinhToan(suKien) {
     suKien.preventDefault();
     void tinhToanGoiY(phuongPhap, nhapThuNhap);
-  }
-
-  function batTatDanhMucChoNhom(maNhom, maDm) {
-    setAnhXaChiTieu((truoc) => {
-      const hienTai = truoc[maNhom] ?? [];
-      const daChon = hienTai.includes(maDm);
-      return {
-        ...truoc,
-        [maNhom]: daChon ? hienTai.filter((id) => id !== maDm) : [...hienTai, maDm],
-      };
-    });
   }
 
   async function xuLyApDungVaoNganSach() {
@@ -156,32 +135,10 @@ export function GoiYNganSachThongMinh({
           continue;
         }
 
-        if (phuongPhap === '50_30_20') {
-          for (const muc of phanBoDanhMuc[nhom.ma_nhom] ?? []) {
-            const maDm = Number(muc.ma_danh_muc);
-            const hanMuc = Number(muc.so_tien);
-            if (!maDm || !Number.isFinite(hanMuc) || hanMuc <= 0) continue;
-            const dmObj = danhMucChi.find((c) => c.id === maDm);
-            const tinhChat = dmObj && DANH_MUC_CO_DINH.has(dmObj.ten_danh_muc)
-              ? 'fixed'
-              : nhom.tinh_chat_mac_dinh || 'variable';
-            const truoc = gopTheoDanhMuc.get(maDm);
-            gopTheoDanhMuc.set(maDm, {
-              han_muc: (truoc?.han_muc ?? 0) + hanMuc,
-              tinh_chat: truoc?.tinh_chat === 'fixed' || tinhChat === 'fixed' ? 'fixed' : 'variable',
-            });
-          }
-          continue;
-        }
-
-        const dsIdChon = anhXaChiTieu[nhom.ma_nhom] ?? [];
-        if (dsIdChon.length === 0) continue;
-
-        const chiaDeu = Math.floor(soTien / dsIdChon.length);
-        const phanDu = soTien - chiaDeu * dsIdChon.length;
-        dsIdChon.forEach((maDm, chiSo) => {
-          const phanNho = chiaDeu + (chiSo === 0 ? phanDu : 0);
-          if (phanNho <= 0) return;
+        for (const muc of phanBoDanhMuc[nhom.ma_nhom] ?? []) {
+          const maDm = Number(muc.ma_danh_muc);
+          const phanNho = Number(muc.so_tien);
+          if (!maDm || !Number.isFinite(phanNho) || phanNho <= 0) continue;
           const dmObj = danhMucChi.find((c) => c.id === maDm);
           const tinhChatSuyDien =
             dmObj && DANH_MUC_CO_DINH.has(dmObj.ten_danh_muc) ? 'fixed' : nhom.tinh_chat_mac_dinh || 'variable';
@@ -190,7 +147,7 @@ export function GoiYNganSachThongMinh({
             han_muc: (truoc?.han_muc ?? 0) + phanNho,
             tinh_chat: truoc?.tinh_chat === 'fixed' || tinhChatSuyDien === 'fixed' ? 'fixed' : 'variable',
           });
-        });
+        }
       }
 
       const phanBoChi = Array.from(gopTheoDanhMuc.entries()).map(([ma_danh_muc, thongTin]) => ({
@@ -388,17 +345,13 @@ export function GoiYNganSachThongMinh({
                   Điều chỉnh & Áp dụng theo đúng bản chất dòng tiền
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {phuongPhap === '50_30_20'
-                    ? 'Thêm các danh mục con trong từng nhóm và tùy chỉnh hạn mức riêng cho mỗi danh mục.'
-                    : 'Chọn danh mục cho mỗi nhóm chi tiêu hoặc chọn Mục tiêu tiết kiệm cho phần tích lũy.'}
+                  Thêm danh mục con trong từng nhóm và tùy chỉnh hạn mức riêng cho mỗi danh mục; với nhóm tích lũy, chọn mục tiêu tiết kiệm tương ứng.
                 </p>
               </div>
 
               <div className="divide-y divide-slate-100 dark:divide-slate-800">
                 {dsNhom.map((g) => {
                   const tienNhom = Number(soTienTuyChinh[g.ma_nhom] ?? g.so_tien);
-                  const dsIdChon = anhXaChiTieu[g.ma_nhom] ?? [];
-                  const tienMoiDanhMuc = dsIdChon.length > 0 ? Math.round(tienNhom / dsIdChon.length) : 0;
 
                   return (
                     <div key={g.ma_nhom} className="py-4 first:pt-0 last:pb-0 space-y-2.5">
@@ -455,7 +408,7 @@ export function GoiYNganSachThongMinh({
                               <option value="">Bỏ qua (không trích lập tự động)</option>
                             </select>
                           </div>
-                        ) : phuongPhap === '50_30_20' ? (
+                        ) : (
                           <div className="sm:col-span-8 space-y-2">
                             <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
                               <span>Danh mục con và hạn mức riêng</span>
@@ -518,36 +471,6 @@ export function GoiYNganSachThongMinh({
                                 <option key={c.id} value={c.id}>{c.ten_danh_muc}</option>
                               ))}
                             </select>
-                          </div>
-                        ) : (
-                          <div className="sm:col-span-8">
-                            <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 mb-1">
-                              <span>Gắn danh mục chi tiêu (chọn 1 hoặc nhiều)</span>
-                              {dsIdChon.length > 0 && (
-                                <span className="font-mono-num text-slate-700 dark:text-slate-300">
-                                  ~{dinhDangTienVND(tienMoiDanhMuc)} / danh mục
-                                </span>
-                              )}
-                            </div>
-                            <div className="flex flex-wrap gap-1.5">
-                              {danhMucChi.map((c) => {
-                                const daChon = dsIdChon.includes(c.id);
-                                return (
-                                  <button
-                                    key={c.id}
-                                    type="button"
-                                    onClick={() => batTatDanhMucChoNhom(g.ma_nhom, c.id)}
-                                    className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
-                                      daChon
-                                        ? 'border-slate-900 dark:border-slate-200 bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 font-medium'
-                                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'
-                                    }`}
-                                  >
-                                    {c.ten_danh_muc}
-                                  </button>
-                                );
-                              })}
-                            </div>
                           </div>
                         )}
                       </div>
