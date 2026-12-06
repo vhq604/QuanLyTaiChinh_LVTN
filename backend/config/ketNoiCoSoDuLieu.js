@@ -13,7 +13,8 @@ const CAU_HINH_MYSQL = {
   password: process.env.DB_PASSWORD || '',
   database: process.env.DB_NAME || 'quan_ly_tai_chinh_ca_nhan',
   waitForConnections: true,
-  connectionLimit: 10,
+  // Giữ pool nhỏ để tránh nhân số kết nối theo từng Vercel Function instance.
+  connectionLimit: Number(process.env.DB_CONNECTION_LIMIT || 5),
   queueLimit: 0,
   // Bật decimalNumbers để MySQL trả kiểu DECIMAL về số JS thay vì chuỗi
   decimalNumbers: true,
@@ -51,6 +52,12 @@ export async function thucThiTrongGiaoTac(hamXuLy) {
 // 1. Tạo Database nếu chưa có
 // 2. Chạy toàn bộ câu lệnh tạo bảng từ file database/schema.sql
 export async function khoiTaoCoSoDuLieu() {
+  // Trên Vercel, schema cần được áp dụng trước vào MySQL đã host sẵn; function chỉ kiểm tra kết nối.
+  if (process.env.VERCEL || process.env.DB_SKIP_SCHEMA_INIT === 'true') {
+    await beKetNoi.query('SELECT 1');
+    return;
+  }
+
   const ketNoiTam = await mysql.createConnection({
     host: CAU_HINH_MYSQL.host,
     port: CAU_HINH_MYSQL.port,
