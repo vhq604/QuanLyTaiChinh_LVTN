@@ -38,7 +38,12 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
     setDangTai(true);
     setLoi(null);
     try {
-      const thamSo = new URLSearchParams({ startDate: ngayBatDau, endDate: ngayKetThuc });
+      const thamSo = new URLSearchParams();
+      if (cheDoKhoang === 'all') thamSo.set('allTime', '1');
+      else {
+        thamSo.set('startDate', ngayBatDau);
+        thamSo.set('endDate', ngayKetThuc);
+      }
       if (maVi) thamSo.set('walletId', maVi);
       const ketQua = await goiApi(`/api/analytics/trends?${thamSo.toString()}`);
       setDuLieu(ketQua);
@@ -55,7 +60,7 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
 
   useEffect(() => {
     void taiThongKe();
-  }, [ngayBatDau, ngayKetThuc, maVi]);
+  }, [ngayBatDau, ngayKetThuc, maVi, cheDoKhoang]);
 
   async function xuLyXuatCsv() {
     if (!quyenHan.la_pro) {
@@ -68,11 +73,18 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
     setLoi(null);
     setNhacNangCap(null);
     try {
-      const thamSo = new URLSearchParams({ startDate: ngayBatDau, endDate: ngayKetThuc });
+      const thamSo = new URLSearchParams();
+      if (cheDoKhoang === 'all') thamSo.set('allTime', '1');
+      else {
+        thamSo.set('startDate', ngayBatDau);
+        thamSo.set('endDate', ngayKetThuc);
+      }
       if (maVi) thamSo.set('walletId', maVi);
       await taiBaoCaoCsv(
         `/api/analytics/export-csv?${thamSo.toString()}`,
-        `bao-cao-giao-dich-${ngayBatDau}-${ngayKetThuc}.csv`
+        cheDoKhoang === 'all'
+          ? 'bao-cao-giao-dich-toan-bo.csv'
+          : `bao-cao-giao-dich-${ngayBatDau}-${ngayKetThuc}.csv`
       );
     } catch (err) {
       if (laLoiYeuCauNangCap(err)) {
@@ -89,8 +101,8 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
   const tongDuKien = (duLieu?.du_bao_ngan_sach ?? []).reduce((s, b) => s + b.du_kien_cuoi_ky, 0);
 
   function chonKhoangNhanh(maKhoang) {
-    if (!quyenHan.la_pro && ['month', 'quarter', 'custom'].includes(maKhoang)) {
-      setNhacNangCap('Xem thống kê theo tháng, quý hoặc khoảng ngày tùy chỉnh là tính năng Pro. Gói thường xem được hôm nay và 7 ngày gần nhất.');
+    if (!quyenHan.la_pro && ['month', 'quarter', 'custom', 'all'].includes(maKhoang)) {
+      setNhacNangCap('Xem thống kê theo tháng, quý, toàn bộ lịch sử hoặc khoảng ngày tùy chỉnh là tính năng Pro. Gói thường xem được hôm nay và 7 ngày gần nhất.');
       return;
     }
     setNhacNangCap(null);
@@ -118,7 +130,9 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
             Báo cáo thống kê & Phân tích xu hướng
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-            Đối chiếu kỳ hiện tại ({dinhDangNgayVN(ngayBatDau)} – {dinhDangNgayVN(ngayKetThuc)}) với kỳ trước liền kề (
+            Đối chiếu kỳ hiện tại (
+            {dinhDangNgayVN(duLieu?.ky_thong_ke?.ngay_bat_dau ?? ngayBatDau)} –{' '}
+            {dinhDangNgayVN(duLieu?.ky_thong_ke?.ngay_ket_thuc ?? ngayKetThuc)}) với kỳ trước liền kề (
             {dinhDangNgayVN(duLieu?.ky_thong_ke?.ky_truoc_bat_dau)} –{' '}
             {dinhDangNgayVN(duLieu?.ky_thong_ke?.ky_truoc_ket_thuc)})
           </p>
@@ -131,8 +145,9 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
             ['month', 'Tháng dương lịch'],
             ['quarter', 'Quý này'],
             ['custom', 'Tùy chỉnh'],
+            ['all', 'Tất cả'],
           ].map(([maKhoang, nhan]) => {
-            const biKhoa = !quyenHan.la_pro && ['month', 'quarter', 'custom'].includes(maKhoang);
+            const biKhoa = !quyenHan.la_pro && ['month', 'quarter', 'custom', 'all'].includes(maKhoang);
             return (
               <button
                 key={maKhoang}

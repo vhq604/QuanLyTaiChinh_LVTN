@@ -251,23 +251,48 @@ export async function tinhThongKeVaXuHuong(maNguoiDung, ngayBatDau, ngayKetThuc,
   const banDoNgay = new Map(dongTheoNgay.map((d) => [d.ngay, { thu: Number(d.thu), chi: Number(d.chi) }]));
   const chuoiTheoNgay = [];
   let chiLuyKe = 0;
-  const conTro = phanTichNgayUTC(ngayBatDau);
   const mocCuoi = phanTichNgayUTC(ngayKetThuc);
-  let demAnToan = 0;
+  if (soNgayKy <= 370) {
+    const conTro = phanTichNgayUTC(ngayBatDau);
+    while (conTro.getTime() <= mocCuoi.getTime()) {
+      const ngayStr = dinhDangNgayUTC(conTro);
+      const giaTri = banDoNgay.get(ngayStr) || { thu: 0, chi: 0 };
+      chiLuyKe += giaTri.chi;
+      chuoiTheoNgay.push({
+        ngay: ngayStr,
+        nhan: `${ngayStr.slice(8, 10)}/${ngayStr.slice(5, 7)}`,
+        thu: giaTri.thu,
+        chi: giaTri.chi,
+        chi_luy_ke: chiLuyKe,
+      });
+      conTro.setUTCDate(conTro.getUTCDate() + 1);
+    }
+  } else {
+    // Với kỳ dài hơn một năm, gom biểu đồ theo tháng để thể hiện trọn khoảng thời gian.
+    const banDoThang = new Map();
+    for (const dong of dongTheoNgay) {
+      const thang = String(dong.ngay).slice(0, 7);
+      const giaTri = banDoThang.get(thang) || { thu: 0, chi: 0 };
+      giaTri.thu += Number(dong.thu);
+      giaTri.chi += Number(dong.chi);
+      banDoThang.set(thang, giaTri);
+    }
 
-  while (conTro.getTime() <= mocCuoi.getTime() && demAnToan < 370) {
-    const ngayStr = dinhDangNgayUTC(conTro);
-    const giaTri = banDoNgay.get(ngayStr) || { thu: 0, chi: 0 };
-    chiLuyKe += giaTri.chi;
-    chuoiTheoNgay.push({
-      ngay: ngayStr,
-      nhan: `${ngayStr.slice(8, 10)}/${ngayStr.slice(5, 7)}`,
-      thu: giaTri.thu,
-      chi: giaTri.chi,
-      chi_luy_ke: chiLuyKe,
-    });
-    conTro.setUTCDate(conTro.getUTCDate() + 1);
-    demAnToan++;
+    const conTro = phanTichNgayUTC(ngayBatDau);
+    conTro.setUTCDate(1);
+    while (conTro.getTime() <= mocCuoi.getTime()) {
+      const thang = dinhDangNgayUTC(conTro).slice(0, 7);
+      const giaTri = banDoThang.get(thang) || { thu: 0, chi: 0 };
+      chiLuyKe += giaTri.chi;
+      chuoiTheoNgay.push({
+        ngay: `${thang}-01`,
+        nhan: `${thang.slice(5, 7)}/${thang.slice(0, 4)}`,
+        thu: giaTri.thu,
+        chi: giaTri.chi,
+        chi_luy_ke: chiLuyKe,
+      });
+      conTro.setUTCMonth(conTro.getUTCMonth() + 1);
+    }
   }
 
   const phanTramBienDongChi =

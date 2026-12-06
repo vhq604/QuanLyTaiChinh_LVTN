@@ -23,12 +23,32 @@ function maHoaOExcelCsv(giaTri) {
 
 boDinhTuyenThongKeVaThuThach.get('/analytics/trends', yeuCauDangNhap, async (req, res, next) => {
   try {
+    const maVi = req.query.walletId ? Number(req.query.walletId) : null;
+    const xemTatCa = req.query.allTime === '1';
+    if (xemTatCa && !req.nguoiDung.quyen_han.la_pro) {
+      return res.status(403).json({
+        error: 'Xem thống kê toàn bộ lịch sử là tính năng Pro.',
+        upgrade_required: true,
+        feature: 'analytics_all_time',
+      });
+    }
+
     const kyMacDinh = req.nguoiDung.quyen_han.la_pro
       ? layKhoangKyLuongVN(req.nguoiDung.ngay_chot_luong)
       : { ngay_bat_dau: congTruNgayVN(-6), ngay_ket_thuc: layNgayHomNayVN() };
-    const ngayBatDau = laNgayHopLe(req.query.startDate) ? req.query.startDate : kyMacDinh.ngay_bat_dau;
-    const ngayKetThuc = laNgayHopLe(req.query.endDate) ? req.query.endDate : kyMacDinh.ngay_ket_thuc;
-    const maVi = req.query.walletId ? Number(req.query.walletId) : null;
+    let ngayBatDau = laNgayHopLe(req.query.startDate) ? req.query.startDate : kyMacDinh.ngay_bat_dau;
+    let ngayKetThuc = laNgayHopLe(req.query.endDate) ? req.query.endDate : kyMacDinh.ngay_ket_thuc;
+
+    if (xemTatCa) {
+      const dieuKienVi = maVi ? ' AND ma_vi = ?' : '';
+      const thamSo = maVi ? [req.nguoiDung.id, maVi] : [req.nguoiDung.id];
+      const dsNgayDau = await truyVan(
+        `SELECT MIN(ngay_giao_dich) AS ngay_dau FROM giao_dich WHERE ma_nguoi_dung = ?${dieuKienVi}`,
+        thamSo
+      );
+      ngayBatDau = dsNgayDau[0].ngay_dau || layNgayHomNayVN();
+      ngayKetThuc = layNgayHomNayVN();
+    }
 
     if (ngayKetThuc < ngayBatDau) {
       return res.status(400).json({ error: 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.' });
@@ -59,10 +79,21 @@ boDinhTuyenThongKeVaThuThach.get('/analytics/export-csv', yeuCauDangNhap, async 
       });
     }
 
-    const kyMacDinh = layKhoangKyLuongVN(req.nguoiDung.ngay_chot_luong);
-    const ngayBatDau = laNgayHopLe(req.query.startDate) ? req.query.startDate : kyMacDinh.ngay_bat_dau;
-    const ngayKetThuc = laNgayHopLe(req.query.endDate) ? req.query.endDate : kyMacDinh.ngay_ket_thuc;
     const maVi = req.query.walletId ? Number(req.query.walletId) : null;
+    const xemTatCa = req.query.allTime === '1';
+    const kyMacDinh = layKhoangKyLuongVN(req.nguoiDung.ngay_chot_luong);
+    let ngayBatDau = laNgayHopLe(req.query.startDate) ? req.query.startDate : kyMacDinh.ngay_bat_dau;
+    let ngayKetThuc = laNgayHopLe(req.query.endDate) ? req.query.endDate : kyMacDinh.ngay_ket_thuc;
+    if (xemTatCa) {
+      const dieuKienVi = maVi ? ' AND ma_vi = ?' : '';
+      const thamSoNgayDau = maVi ? [req.nguoiDung.id, maVi] : [req.nguoiDung.id];
+      const dsNgayDau = await truyVan(
+        `SELECT MIN(ngay_giao_dich) AS ngay_dau FROM giao_dich WHERE ma_nguoi_dung = ?${dieuKienVi}`,
+        thamSoNgayDau
+      );
+      ngayBatDau = dsNgayDau[0].ngay_dau || layNgayHomNayVN();
+      ngayKetThuc = layNgayHomNayVN();
+    }
 
     let sql = `
       SELECT gd.ngay_giao_dich, gd.loai_giao_dich, v.ten_vi, dm.ten_danh_muc, gd.so_tien, gd.ghi_chu
