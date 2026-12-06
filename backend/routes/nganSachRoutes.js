@@ -182,11 +182,12 @@ boDinhTuyenNganSach.post('/suggest', yeuCauDangNhap, async (req, res, next) => {
 // API Áp dụng hàng loạt gợi ý vào Ngân sách chi tiêu & Mục tiêu tiết kiệm
 boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, next) => {
   try {
-    if (!req.nguoiDung.quyen_han.la_pro) {
+    const phuongPhap = req.body?.phuong_phap === '6_jars' ? '6_jars' : '50_30_20';
+    if (phuongPhap === '6_jars' && !req.nguoiDung.quyen_han.la_pro) {
       return res.status(403).json({
-        error: 'Tự động áp dụng gợi ý tạo hàng loạt ngân sách là tính năng Pro. Nâng cấp gói hoặc xem quảng cáo để mở khóa 24h.',
+        error: 'Áp dụng gợi ý theo quy tắc 6 chiếc lọ là tính năng Pro. Nâng cấp gói hoặc xem quảng cáo để mở khóa 24h.',
         upgrade_required: true,
-        feature: 'apply_suggestions',
+        feature: '6_jars',
       });
     }
 
@@ -199,6 +200,33 @@ boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, 
     }
     if (!laNgayHopLe(ngay_bat_dau) || !laNgayHopLe(ngay_ket_thuc) || ngay_ket_thuc < ngay_bat_dau) {
       return res.status(400).json({ error: 'Khoảng thời gian áp dụng không hợp lệ.' });
+    }
+
+    // Gợi ý 50/30/20 dùng được ở gói Cơ bản, nhưng vẫn tuân theo giới hạn số ngân sách của gói.
+    if (phuongPhap === '50_30_20' && !req.nguoiDung.quyen_han.la_pro && Array.isArray(phan_bo_chi)) {
+      const dsMaDanhMuc = [...new Set(phan_bo_chi.map((muc) => Number(muc.ma_danh_muc)).filter((id) => id > 0))];
+      const [demHienTai] = await truyVan(
+        `SELECT COUNT(*) AS so_luong FROM ngan_sach WHERE ma_nguoi_dung = ?`,
+        [req.nguoiDung.id]
+      );
+      const dsTrungChuKy = dsMaDanhMuc.length
+        ? await truyVan(
+            `SELECT DISTINCT ma_danh_muc FROM ngan_sach
+             WHERE ma_nguoi_dung = ? AND ma_danh_muc IN (?)
+               AND NOT (ngay_ket_thuc < ? OR ngay_bat_dau > ?)`,
+            [req.nguoiDung.id, dsMaDanhMuc, ngay_bat_dau, ngay_ket_thuc]
+          )
+        : [];
+      const dsDaCo = new Set(dsTrungChuKy.map((muc) => Number(muc.ma_danh_muc)));
+      const soNganSachMoi = dsMaDanhMuc.filter((id) => !dsDaCo.has(id)).length;
+      const toiDa = req.nguoiDung.quyen_han.toi_da_ngan_sach ?? 6;
+      if (Number(demHienTai[0].so_luong) + soNganSachMoi > toiDa) {
+        return res.status(403).json({
+          error: `Gói Cơ bản chỉ hỗ trợ tối đa ${toiDa} ngân sách. Gợi ý 50/30/20 vẫn miễn phí; hãy giảm số danh mục áp dụng hoặc nâng cấp để mở giới hạn.`,
+          upgrade_required: true,
+          feature: 'unlimited_budgets',
+        });
+      }
     }
 
     let soNganSachApDung = 0;
