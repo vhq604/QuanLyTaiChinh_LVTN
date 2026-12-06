@@ -1,12 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   Check,
-  CreditCard,
   Crown,
   PlayCircle,
   QrCode,
   ShieldCheck,
-  Smartphone,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -14,8 +12,6 @@ import { dinhDangNgayVN, dinhDangTienVND, goiApi } from '../lib/goiApi.js';
 
 const NHAN_PHUONG_THUC = {
   vnpay: 'Cổng VNPay QR',
-  momo: 'Ví điện tử MoMo',
-  bank_qr: 'Chuyển khoản VietQR 24/7',
 };
 
 const BANG_SO_SANH = [
@@ -46,7 +42,7 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
   const [loi, setLoi] = useState(null);
 
   const [goiThanhToan, setGoiThanhToan] = useState(null);
-  const [phuongThuc, setPhuongThuc] = useState('vnpay');
+  const phuongThuc = 'vnpay';
   const [dangThanhToan, setDangThanhToan] = useState(false);
   const [loiThanhToan, setLoiThanhToan] = useState(null);
 
@@ -70,6 +66,11 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
 
   async function xuLyXacNhanThanhToan() {
     if (!goiThanhToan || dangThanhToan) return;
+    const cuaSoThanhToan = window.open('about:blank', '_blank');
+    if (!cuaSoThanhToan) {
+      setLoiThanhToan('Trình duyệt đang chặn cửa sổ thanh toán. Hãy cho phép cửa sổ bật lên rồi thử lại.');
+      return;
+    }
     setDangThanhToan(true);
     setLoiThanhToan(null);
     try {
@@ -80,10 +81,35 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
           phuong_thuc_thanh_toan: phuongThuc,
         }),
       });
+      cuaSoThanhToan.location.href = ketQua.payment_url;
+      const maDonHang = ketQua.don_hang.ma_don_hang;
+      const batDauCho = Date.now();
+      const kiemTraThanhToan = async () => {
+        try {
+          const trangThai = await goiApi('/api/subscription/status');
+          setDuLieuTrangThai(trangThai);
+          if (trangThai.quyen_han) khiCapNhatQuyenHan(trangThai.quyen_han);
+          const donHang = trangThai.ds_don_hang.find((don) => don.ma_don_hang === maDonHang);
+          if (donHang?.trang_thai === 'paid') {
+            setGoiThanhToan(null);
+            khiCapNhatQuyenHan(trangThai.quyen_han, 'Thanh toán thành công. Gói Pro đã được kích hoạt.');
+            return;
+          }
+          if (donHang?.trang_thai === 'payment_failed') {
+            khiCapNhatQuyenHan(trangThai.quyen_han, 'Giao dịch chưa thành công. Bạn có thể thử thanh toán lại.');
+            return;
+          }
+          if (Date.now() - batDauCho < 15 * 60 * 1000) setTimeout(kiemTraThanhToan, 3000);
+        } catch {
+          if (Date.now() - batDauCho < 15 * 60 * 1000) setTimeout(kiemTraThanhToan, 5000);
+        }
+      };
       setGoiThanhToan(null);
-      khiCapNhatQuyenHan(ketQua.quyen_han, ketQua.message);
-      await taiTrangThaiGoi();
+      setLoiThanhToan(null);
+      khiCapNhatQuyenHan(quyenHan, 'Đã mở VNPay ở cửa sổ mới. Gói Pro sẽ cập nhật sau khi thanh toán được xác nhận.');
+      setTimeout(kiemTraThanhToan, 3000);
     } catch (err) {
+      cuaSoThanhToan.close();
       setLoiThanhToan(err instanceof Error ? err.message : 'Thanh toán thất bại. Vui lòng thử lại.');
     } finally {
       setDangThanhToan(false);
@@ -289,8 +315,13 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
                         {don.ma_don_hang} · {NHAN_PHUONG_THUC[don.phuong_thuc_thanh_toan]} · {dinhDangNgayGioVN(don.ngay_tao)}
                       </div>
                     </div>
-                    <div className="font-mono-num font-bold text-slate-900 dark:text-slate-100 shrink-0">
-                      {dinhDangTienVND(don.so_tien)}
+                    <div className="text-right shrink-0">
+                      <div className="font-mono-num font-bold text-slate-900 dark:text-slate-100">
+                        {dinhDangTienVND(don.so_tien)}
+                      </div>
+                      <div className={`mt-1 ${don.trang_thai === 'paid' ? 'text-emerald-600 dark:text-emerald-400' : don.trang_thai === 'pending' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                        {don.trang_thai === 'paid' ? 'Đã thanh toán' : don.trang_thai === 'pending' ? 'Đang chờ thanh toán' : 'Thanh toán thất bại'}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -356,42 +387,16 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
               </div>
             </div>
 
-            <div className="space-y-2.5">
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
-                Chọn phương thức thanh toán
-              </label>
-              {[
-                { id: 'vnpay', nhan: 'Cổng thanh toán VNPay QR', bieuTuong: QrCode },
-                { id: 'momo', nhan: 'Ví điện tử MoMo', bieuTuong: Smartphone },
-                { id: 'bank_qr', nhan: 'Chuyển khoản nhanh VietQR 24/7', bieuTuong: CreditCard },
-              ].map((m) => {
-                const BieuTuong = m.bieuTuong;
-                const daChon = phuongThuc === m.id;
-                return (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setPhuongThuc(m.id)}
-                    className={`w-full flex items-center justify-between rounded-lg border px-4 py-3 text-sm transition-colors ${
-                      daChon
-                        ? 'border-slate-900 dark:border-slate-200 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white font-medium'
-                        : 'border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800/50'
-                    }`}
-                  >
-                    <span className="flex items-center gap-2.5">
-                      <BieuTuong className="h-4 w-4" />
-                      <span>{m.nhan}</span>
-                    </span>
-                    {daChon && <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />}
-                  </button>
-                );
-              })}
+            <div className="flex items-center gap-3 rounded-lg border border-slate-900 dark:border-slate-200 bg-slate-50 dark:bg-slate-800 px-4 py-3 text-sm font-medium text-slate-900 dark:text-white">
+              <QrCode className="h-4 w-4" />
+              <span>Cổng thanh toán VNPay</span>
+              <Check className="ml-auto h-4 w-4 text-emerald-600 dark:text-emerald-400" />
             </div>
 
             <div className="flex items-start gap-2 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900/60 px-3.5 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
               <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
               <span>
-                Môi trường mô phỏng thanh toán tức thì: gói Pro sẽ được kích hoạt ngay sau khi bạn xác nhận đơn hàng.
+                Bạn sẽ được chuyển đến VNPay để thanh toán an toàn. Gói Pro chỉ kích hoạt sau khi máy chủ xác nhận giao dịch thành công.
               </span>
             </div>
 
