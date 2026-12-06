@@ -49,24 +49,6 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
     }
   }
 
-  // Đăng nhập nhanh bằng tài khoản mẫu có sẵn dữ liệu giao dịch
-  async function xuLyDangNhapMau() {
-    setLoi(null);
-    setDangTai(true);
-    try {
-      const ketQua = await goiApi('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email: 'demo@taichinh.vn', mat_khau: 'Demo@123' }),
-      });
-      datMaXacThuc(ketQua.token);
-      khiThanhCong(ketQua.nguoi_dung);
-    } catch (err) {
-      setLoi(err instanceof Error ? err.message : 'Không thể đăng nhập tài khoản mẫu.');
-    } finally {
-      setDangTai(false);
-    }
-  }
-
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col lg:flex-row transition-colors">
       {/* Cột trái: Giới thiệu tổng quan hệ thống */}
@@ -248,19 +230,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
           </form>
 
           <div className="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
-            <p className="text-xs text-slate-500 dark:text-slate-400 mb-3">
-              Muốn trải nghiệm nhanh với dữ liệu giao dịch, ngân sách và thử thách có sẵn?
-            </p>
-            <button
-              type="button"
-              disabled={dangTai}
-              onClick={xuLyDangNhapMau}
-              className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2.5 text-sm font-medium text-slate-800 dark:text-slate-100 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0"
-            >
-              Dùng thử tài khoản mẫu (demo@taichinh.vn)
-            </button>
-
-            <div className="mt-4">
+            <div>
               <button
                 type="button"
                 onClick={() => setHienHuongDanNhanh((prev) => !prev)}
@@ -276,7 +246,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
               {hienHuongDanNhanh && (
                 <ol className="mt-2 space-y-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 p-3.5 text-xs text-slate-600 dark:text-slate-300">
                   <li>
-                    <strong className="text-slate-900 dark:text-slate-100">1. Đăng ký hoặc dùng thử:</strong> Tạo tài khoản riêng hoặc nhấn nút dùng thử để vào ngay dữ liệu mẫu.
+                    <strong className="text-slate-900 dark:text-slate-100">1. Tạo tài khoản:</strong> Đăng ký tài khoản cá nhân để bắt đầu sử dụng ứng dụng.
                   </li>
                   <li>
                     <strong className="text-slate-900 dark:text-slate-100">2. Thiết lập ví & ghi thu chi:</strong> Khai báo số dư ví và ghi nhận giao dịch để tự động đồng bộ.
