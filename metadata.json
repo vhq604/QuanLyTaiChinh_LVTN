@@ -1,6 +1,0 @@
-{
-  "name": "Sổ Tài Chính Cá Nhân",
-  "description": "Ứng dụng web quản lý tài chính cá nhân tích hợp thuật toán phân tích xu hướng chi tiêu, dự báo vượt ngân sách và gợi ý lập ngân sách thông minh theo phương pháp 50/30/20 và 6 chiếc lọ.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}

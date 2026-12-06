@@ -1,0 +1,820 @@
+import { useCallback, useEffect, useState } from 'react';
+import {
+  ArrowLeftRight,
+  BarChart3,
+  BookOpen,
+  Crown,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Moon,
+  PiggyBank,
+  PlayCircle,
+  Plus,
+  Settings,
+  Sparkles,
+  Sun,
+  Target,
+  Trophy,
+  Wallet as WalletIcon,
+  X,
+} from 'lucide-react';
+import {
+  datMaXacThuc,
+  dinhDangTienVND,
+  goiApi,
+  layKhoangKyLuong,
+  layNgayHomNayISO,
+} from './lib/goiApi.js';
+import { DangNhapDangKy } from './components/DangNhapDangKy.jsx';
+import { TongQuanTrangChu } from './components/TongQuanTrangChu.jsx';
+import { QuanLyGiaoDich } from './components/QuanLyGiaoDich.jsx';
+import { QuanLyViVaDanhMuc } from './components/QuanLyViVaDanhMuc.jsx';
+import { QuanLyNganSach } from './components/QuanLyNganSach.jsx';
+import { GoiYNganSachThongMinh } from './components/GoiYNganSachThongMinh.jsx';
+import { TietKiemVaVayNo } from './components/TietKiemVaVayNo.jsx';
+import { ThongKeVaXuHuong } from './components/ThongKeVaXuHuong.jsx';
+import { ThuThachVaHuyHieu } from './components/ThuThachVaHuyHieu.jsx';
+import { CaiDatTaiKhoan } from './components/CaiDatTaiKhoan.jsx';
+import { HuongDanSuDung } from './components/HuongDanSuDung.jsx';
+import { NangCapGoiPro } from './components/NangCapGoiPro.jsx';
+import { HopThoaiQuangCao } from './components/HopThoaiQuangCao.jsx';
+
+const MUC_DIEU_HUONG = [
+  { id: 'tong-quan', nhan: 'Tổng quan', bieuTuong: LayoutDashboard },
+  { id: 'giao-dich', nhan: 'Giao dịch', bieuTuong: ArrowLeftRight },
+  { id: 'vi-va-danh-muc', nhan: 'Ví & Danh mục', bieuTuong: WalletIcon },
+  { id: 'ngan-sach', nhan: 'Ngân sách', bieuTuong: Target },
+  { id: 'goi-y-thong-minh', nhan: 'Gợi ý thông minh', bieuTuong: Sparkles },
+  { id: 'tiet-kiem-vay-no', nhan: 'Tiết kiệm & Vay nợ', bieuTuong: PiggyBank },
+  { id: 'thong-ke-xu-huong', nhan: 'Thống kê & Xu hướng', bieuTuong: BarChart3 },
+  { id: 'thu-thach-huy-hieu', nhan: 'Thử thách & Huy hiệu', bieuTuong: Trophy },
+  { id: 'huong-dan', nhan: 'Hướng dẫn sử dụng', bieuTuong: BookOpen },
+  { id: 'cai-dat', nhan: 'Cài đặt', bieuTuong: Settings },
+];
+
+// Component gốc điều phối toàn bộ giao diện ứng dụng
+export default function UngDungChinh() {
+  const [cheDoToi, setCheDoToi] = useState(() => {
+    try {
+      return localStorage.getItem('theme') === 'dark';
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('dark', cheDoToi);
+    try {
+      localStorage.setItem('theme', cheDoToi ? 'dark' : 'light');
+    } catch {
+      // Bỏ qua lỗi lưu trữ nếu trình duyệt hạn chế
+    }
+  }, [cheDoToi]);
+
+  const [nguoiDung, setNguoiDung] = useState(null);
+  const [tabHienTai, setTabHienTai] = useState('tong-quan');
+  const [moMenuDienThoai, setMoMenuDienThoai] = useState(false);
+  const [daAnHuongDanMoi, setDaAnHuongDanMoi] = useState(false);
+
+  const [dsVi, setDsVi] = useState([]);
+  const [dsDanhMuc, setDsDanhMuc] = useState([]);
+  const [xuHuong, setXuHuong] = useState(null);
+  const [giaoDichGanDay, setGiaoDichGanDay] = useState([]);
+  const [dsMau, setDsMau] = useState([]);
+  const [dangTaiChinh, setDangTaiChinh] = useState(false);
+
+  const [thongBaoNoi, setThongBaoNoi] = useState(null);
+  const [moHopThoaiQuangCao, setMoHopThoaiQuangCao] = useState(false);
+
+  // Trạng thái hộp thoại Ghi nhanh giao dịch toàn cục
+  const [moThemNhanh, setMoThemNhanh] = useState(false);
+  const [loaiNhanh, setLoaiNhanh] = useState('expense');
+  const [viNhanh, setViNhanh] = useState(0);
+  const [danhMucNhanh, setDanhMucNhanh] = useState(0);
+  const [soTienNhanh, setSoTienNhanh] = useState('');
+  const [ngayNhanh, setNgayNhanh] = useState(layNgayHomNayISO());
+  const [ghiChuNhanh, setGhiChuNhanh] = useState('');
+  const [luuMauNhanh, setLuuMauNhanh] = useState(false);
+  const [tenMauNhanh, setTenMauNhanh] = useState('');
+  const [loiNhanh, setLoiNhanh] = useState(null);
+  const [dangGuiNhanh, setDangGuiNhanh] = useState(false);
+
+  const hienThongBao = useCallback((thongDiep) => {
+    if (!thongDiep) return;
+    setThongBaoNoi(thongDiep);
+    setTimeout(() => {
+      setThongBaoNoi((truoc) => (truoc === thongDiep ? null : truoc));
+    }, 4000);
+  }, []);
+
+  const taiLaiDuLieuChinh = useCallback(
+    async (ngayLuongGhiDe) => {
+      setDangTaiChinh(true);
+      try {
+        const kyLuong = layKhoangKyLuong(ngayLuongGhiDe ?? nguoiDung?.ngay_chot_luong ?? 1);
+        const [kqVi, kqDm, kqXh, kqGd, kqMau] = await Promise.all([
+          goiApi('/api/wallets'),
+          goiApi('/api/categories'),
+          goiApi(`/api/analytics/trends?startDate=${kyLuong.ngay_bat_dau}&endDate=${kyLuong.ngay_ket_thuc}`),
+          goiApi('/api/transactions?page=1&limit=8'),
+          goiApi('/api/transaction-templates'),
+        ]);
+        setDsVi(kqVi.ds_vi);
+        setDsDanhMuc(kqDm.ds_danh_muc);
+        setXuHuong(kqXh);
+        setGiaoDichGanDay(kqGd.ds_giao_dich);
+        setDsMau(kqMau.ds_mau);
+      } catch {
+        // Lỗi chi tiết sẽ do từng màn hình xử lý
+      } finally {
+        setDangTaiChinh(false);
+      }
+    },
+    [nguoiDung?.ngay_chot_luong]
+  );
+
+  useEffect(() => {
+    if (nguoiDung) {
+      try {
+        setDaAnHuongDanMoi(localStorage.getItem(`onboarding_dismissed_${nguoiDung.id}`) === 'true');
+      } catch {
+        setDaAnHuongDanMoi(false);
+      }
+      void taiLaiDuLieuChinh(nguoiDung.ngay_chot_luong);
+    }
+  }, [nguoiDung, taiLaiDuLieuChinh]);
+
+  function xuLyAnHuongDanMoi() {
+    setDaAnHuongDanMoi(true);
+    if (nguoiDung) {
+      try {
+        localStorage.setItem(`onboarding_dismissed_${nguoiDung.id}`, 'true');
+      } catch {
+        // Bỏ qua lỗi bộ nhớ
+      }
+    }
+  }
+
+  function xuLyKhoiPhucHuongDanMoi() {
+    setDaAnHuongDanMoi(false);
+    if (nguoiDung) {
+      try {
+        localStorage.removeItem(`onboarding_dismissed_${nguoiDung.id}`);
+      } catch {
+        // Bỏ qua lỗi bộ nhớ
+      }
+    }
+    setTabHienTai('tong-quan');
+  }
+
+  function xuLyKhiDuLieuThayDoi(thongDiep) {
+    void taiLaiDuLieuChinh();
+    if (thongDiep) hienThongBao(thongDiep);
+  }
+
+  function xuLyCapNhatQuyenHan(quyenMoi, thongDiep) {
+    setNguoiDung((truoc) => (truoc ? { ...truoc, quyen_han: quyenMoi } : truoc));
+    if (thongDiep) hienThongBao(thongDiep);
+  }
+
+  function xuLyDangXuat() {
+    datMaXacThuc(null);
+    setNguoiDung(null);
+    setDsVi([]);
+    setDsDanhMuc([]);
+    setXuHuong(null);
+    setGiaoDichGanDay([]);
+    setDsMau([]);
+    setTabHienTai('tong-quan');
+  }
+
+  function moHopThoaiThemNhanh() {
+    setLoaiNhanh('expense');
+    setViNhanh(dsVi[0]?.id ?? 0);
+    const dmChiDau = dsDanhMuc.find((c) => c.loai_danh_muc === 'expense');
+    setDanhMucNhanh(dmChiDau?.id ?? 0);
+    setSoTienNhanh('');
+    setNgayNhanh(layNgayHomNayISO());
+    setGhiChuNhanh('');
+    setLuuMauNhanh(false);
+    setTenMauNhanh('');
+    setLoiNhanh(null);
+    setMoThemNhanh(true);
+  }
+
+  function apDungMauNhanh(mau) {
+    setLoaiNhanh(mau.loai_giao_dich);
+    setViNhanh(mau.ma_vi);
+    setDanhMucNhanh(mau.ma_danh_muc);
+    setSoTienNhanh(String(mau.so_tien));
+    setGhiChuNhanh(mau.ghi_chu || mau.ten_mau);
+    setLoiNhanh(null);
+  }
+
+  async function xuLyXoaMauNhanh(maMau) {
+    try {
+      await goiApi(`/api/transaction-templates/${maMau}`, { method: 'DELETE' });
+      setDsMau((truoc) => truoc.filter((t) => t.id !== maMau));
+    } catch {
+      // Bỏ qua nếu xóa thất bại
+    }
+  }
+
+  async function xuLyLuuNhanh(suKien) {
+    suKien.preventDefault();
+    setLoiNhanh(null);
+    const soTienSo = Number(soTienNhanh);
+    if (!Number.isFinite(soTienSo) || soTienSo <= 0) {
+      setLoiNhanh('Số tiền phải lớn hơn 0.');
+      return;
+    }
+    if (luuMauNhanh && !tenMauNhanh.trim()) {
+      setLoiNhanh('Vui lòng nhập tên gợi nhớ cho mẫu ghi nhanh.');
+      return;
+    }
+    setDangGuiNhanh(true);
+    try {
+      const ketQua = await goiApi('/api/transactions', {
+        method: 'POST',
+        body: JSON.stringify({
+          ma_vi: viNhanh,
+          ma_danh_muc: danhMucNhanh,
+          loai_giao_dich: loaiNhanh,
+          so_tien: soTienSo,
+          ngay_giao_dich: ngayNhanh,
+          ghi_chu: ghiChuNhanh,
+        }),
+      });
+      if (luuMauNhanh && tenMauNhanh.trim()) {
+        await goiApi('/api/transaction-templates', {
+          method: 'POST',
+          body: JSON.stringify({
+            ten_mau: tenMauNhanh.trim(),
+            ma_vi: viNhanh,
+            ma_danh_muc: danhMucNhanh,
+            loai_giao_dich: loaiNhanh,
+            so_tien: soTienSo,
+            ghi_chu: ghiChuNhanh,
+          }),
+        });
+      }
+      setMoThemNhanh(false);
+      await taiLaiDuLieuChinh();
+      if (ketQua.huy_hieu_moi_mo && ketQua.huy_hieu_moi_mo.length > 0) {
+        hienThongBao(`Chúc mừng! Bạn đã mở khóa huy hiệu "${ketQua.huy_hieu_moi_mo[0].ten_huy_hieu}".`);
+      } else {
+        hienThongBao(luuMauNhanh ? 'Đã lưu giao dịch và tạo mẫu ghi nhanh.' : 'Đã ghi nhận giao dịch mới.');
+      }
+    } catch (err) {
+      setLoiNhanh(err instanceof Error ? err.message : 'Không thể lưu giao dịch.');
+    } finally {
+      setDangGuiNhanh(false);
+    }
+  }
+
+  if (!nguoiDung) {
+    return (
+      <DangNhapDangKy
+        khiThanhCong={(taiKhoan) => setNguoiDung(taiKhoan)}
+        cheDoToi={cheDoToi}
+        khiDoiCheDoToi={() => setCheDoToi((truoc) => !truoc)}
+      />
+    );
+  }
+
+  const tieuDeTrang =
+    tabHienTai === 'nang-cap'
+      ? 'Gói dịch vụ & Nâng cấp Pro'
+      : (MUC_DIEU_HUONG.find((n) => n.id === tabHienTai) || MUC_DIEU_HUONG[0]).nhan;
+  const danhMucLocNhanh = dsDanhMuc.filter((c) => c.loai_danh_muc === loaiNhanh);
+
+  return (
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex transition-colors">
+      {/* Thanh điều hướng bên trái (Desktop) */}
+      <aside className="hidden lg:flex lg:w-64 lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors">
+        <div className="flex h-16 items-center px-6 border-b border-slate-200 dark:border-slate-800">
+          <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+            Sổ Tài Chính Cá Nhân
+          </span>
+        </div>
+
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+          {MUC_DIEU_HUONG.map((muc) => {
+            const BieuTuong = muc.bieuTuong;
+            const dangChon = tabHienTai === muc.id;
+            return (
+              <button
+                key={muc.id}
+                type="button"
+                onClick={() => setTabHienTai(muc.id)}
+                className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
+                  dangChon
+                    ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                    : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <BieuTuong className="h-4 w-4 shrink-0" />
+                <span className="truncate">{muc.nhan}</span>
+              </button>
+            );
+          })}
+        </nav>
+
+        <div className="border-t border-slate-200 dark:border-slate-800 p-4 space-y-3">
+          <div>
+            <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{nguoiDung.ho_ten}</div>
+            <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{nguoiDung.email}</div>
+          </div>
+          <button
+            type="button"
+            onClick={xuLyDangXuat}
+            className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Đăng xuất
+          </button>
+        </div>
+      </aside>
+
+      {/* Menu trượt cho màn hình điện thoại */}
+      {moMenuDienThoai && (
+        <div className="fixed inset-0 z-50 lg:hidden flex">
+          <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/70" onClick={() => setMoMenuDienThoai(false)} />
+          <div className="relative z-10 flex w-64 flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
+            <div className="flex h-16 items-center justify-between px-5 border-b border-slate-200 dark:border-slate-800">
+              <span className="text-base font-bold text-slate-900 dark:text-white">Sổ Tài Chính</span>
+              <button
+                type="button"
+                onClick={() => setMoMenuDienThoai(false)}
+                className="text-slate-500 dark:text-slate-400"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
+              {MUC_DIEU_HUONG.map((muc) => {
+                const BieuTuong = muc.bieuTuong;
+                const dangChon = tabHienTai === muc.id;
+                return (
+                  <button
+                    key={muc.id}
+                    type="button"
+                    onClick={() => {
+                      setTabHienTai(muc.id);
+                      setMoMenuDienThoai(false);
+                    }}
+                    className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
+                      dangChon
+                        ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
+                        : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+                    }`}
+                  >
+                    <BieuTuong className="h-4 w-4 shrink-0" />
+                    <span>{muc.nhan}</span>
+                  </button>
+                );
+              })}
+            </nav>
+            <div className="border-t border-slate-200 dark:border-slate-800 p-4 space-y-3">
+              <div>
+                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100 truncate">{nguoiDung.ho_ten}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400 truncate">{nguoiDung.email}</div>
+              </div>
+              <button
+                type="button"
+                onClick={xuLyDangXuat}
+                className="w-full inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                Đăng xuất
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Khu vực nội dung chính */}
+      <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
+        <header className="sticky top-0 z-30 h-16 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-8 flex items-center justify-between gap-4 transition-colors">
+          <div className="flex items-center gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMoMenuDienThoai(true)}
+              className="lg:hidden rounded-lg p-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+              aria-label="Mở menu"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <div className="text-sm text-slate-500 dark:text-slate-400 hidden sm:block whitespace-nowrap">
+              Tài chính cá nhân /
+            </div>
+            <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{tieuDeTrang}</h1>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCheDoToi((truoc) => !truoc)}
+              aria-label={cheDoToi ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              title={cheDoToi ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'}
+              className="h-10 w-10 inline-flex items-center justify-center rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0"
+            >
+              {cheDoToi ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setTabHienTai('nang-cap')}
+              aria-label={
+                nguoiDung.quyen_han.la_pro
+                  ? `${nguoiDung.quyen_han.ten_goi} - Quản lý gói`
+                  : 'Gói dịch vụ & Nâng cấp Pro'
+              }
+              title={
+                nguoiDung.quyen_han.la_pro
+                  ? `${nguoiDung.quyen_han.ten_goi} (Quản lý gói)`
+                  : 'Gói dịch vụ & Nâng cấp Pro'
+              }
+              className={`h-10 w-10 inline-flex items-center justify-center rounded-lg border transition-colors shrink-0 ${
+                tabHienTai === 'nang-cap' || nguoiDung.quyen_han.la_pro
+                  ? 'border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 hover:bg-amber-100 dark:hover:bg-amber-900/60'
+                  : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-amber-600 dark:hover:text-amber-400'
+              }`}
+            >
+              <Crown className="h-4 w-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={moHopThoaiThemNhanh}
+              className="h-10 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 text-xs sm:text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
+            >
+              <Plus className="h-4 w-4" />
+              Thêm giao dịch
+            </button>
+          </div>
+        </header>
+
+        {thongBaoNoi && (
+          <div className="mx-4 sm:mx-8 mt-4 rounded-lg border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/60 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center justify-between">
+            <span>{thongBaoNoi}</span>
+            <button
+              type="button"
+              onClick={() => setThongBaoNoi(null)}
+              className="text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-emerald-100"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
+        )}
+
+        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
+          {tabHienTai === 'tong-quan' && (
+            <TongQuanTrangChu
+              dsVi={dsVi}
+              xuHuong={xuHuong}
+              giaoDichGanDay={giaoDichGanDay}
+              dangTai={dangTaiChinh}
+              ngayChotLuong={nguoiDung.ngay_chot_luong}
+              hienHuongDanMoi={!daAnHuongDanMoi}
+              khiAnHuongDanMoi={xuLyAnHuongDanMoi}
+              khiMoThemNhanh={moHopThoaiThemNhanh}
+              khiChuyenTrang={setTabHienTai}
+            />
+          )}
+          {tabHienTai === 'giao-dich' && (
+            <QuanLyGiaoDich
+              dsVi={dsVi}
+              dsDanhMuc={dsDanhMuc}
+              dsMau={dsMau}
+              ngayChotLuong={nguoiDung.ngay_chot_luong}
+              khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
+            />
+          )}
+          {tabHienTai === 'vi-va-danh-muc' && (
+            <QuanLyViVaDanhMuc
+              dsVi={dsVi}
+              dsDanhMuc={dsDanhMuc}
+              quyenHan={nguoiDung.quyen_han}
+              khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
+              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
+            />
+          )}
+          {tabHienTai === 'ngan-sach' && (
+            <QuanLyNganSach
+              dsDanhMuc={dsDanhMuc}
+              quyenHan={nguoiDung.quyen_han}
+              ngayChotLuong={nguoiDung.ngay_chot_luong}
+              khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
+              khiMoGoiYThongMinh={() => setTabHienTai('goi-y-thong-minh')}
+              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
+            />
+          )}
+          {tabHienTai === 'goi-y-thong-minh' && (
+            <GoiYNganSachThongMinh
+              dsDanhMuc={dsDanhMuc}
+              thuNhapMacDinh={xuHuong?.tong_hop?.tong_thu ?? 0}
+              ngayChotLuong={nguoiDung.ngay_chot_luong}
+              quyenHan={nguoiDung.quyen_han}
+              khiApDungThanhCong={(thongDiep) => {
+                xuLyKhiDuLieuThayDoi(thongDiep);
+                setTabHienTai('ngan-sach');
+              }}
+              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
+            />
+          )}
+          {tabHienTai === 'tiet-kiem-vay-no' && (
+            <TietKiemVaVayNo dsVi={dsVi} khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi} />
+          )}
+          {tabHienTai === 'thong-ke-xu-huong' && (
+            <ThongKeVaXuHuong
+              dsVi={dsVi}
+              ngayChotLuong={nguoiDung.ngay_chot_luong}
+              quyenHan={nguoiDung.quyen_han}
+              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
+            />
+          )}
+          {tabHienTai === 'thu-thach-huy-hieu' && <ThuThachVaHuyHieu khiHienThongBao={hienThongBao} />}
+          {tabHienTai === 'nang-cap' && (
+            <NangCapGoiPro
+              quyenHan={nguoiDung.quyen_han}
+              khiCapNhatQuyenHan={xuLyCapNhatQuyenHan}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
+            />
+          )}
+          {tabHienTai === 'huong-dan' && (
+            <HuongDanSuDung
+              daCoViCoSoDu={dsVi.some((w) => w.so_du_hien_tai > 0) || dsVi.length > 1}
+              daCoGiaoDich={giaoDichGanDay.length > 0}
+              daCoNganSach={(xuHuong?.du_bao_ngan_sach?.length ?? 0) > 0}
+              daAnHuongDanMoi={daAnHuongDanMoi}
+              khiKhoiPhucHuongDanMoi={xuLyKhoiPhucHuongDanMoi}
+              khiChuyenTrang={setTabHienTai}
+              khiMoThemNhanh={moHopThoaiThemNhanh}
+            />
+          )}
+          {tabHienTai === 'cai-dat' && (
+            <CaiDatTaiKhoan
+              nguoiDung={nguoiDung}
+              cheDoToi={cheDoToi}
+              khiDoiCheDoToi={(toiMoi) => setCheDoToi(toiMoi)}
+              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
+              khiCapNhatNguoiDung={(taiKhoanMoi, thongDiep) => {
+                setNguoiDung(taiKhoanMoi);
+                hienThongBao(thongDiep);
+              }}
+            />
+          )}
+
+          {/* Banner quảng cáo tài trợ cho người dùng gói Cơ bản */}
+          {!nguoiDung.quyen_han.la_pro && tabHienTai !== 'nang-cap' && (
+            <section className="mt-8 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4">
+              <div className="space-y-1 min-w-0">
+                <div className="text-[11px] font-medium uppercase tracking-wide text-slate-400 dark:text-slate-500">
+                  Quảng cáo tài trợ · Tài khoản Cơ bản
+                </div>
+                <div className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Tiết kiệm tự động 5,8%/năm — Mở khóa Pro 24h miễn phí hoặc nâng cấp để bỏ quảng cáo
+                </div>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  Xem 10 giây quảng cáo đối tác để dùng ngay 6 chiếc lọ, xuất CSV và tạo không giới hạn ví/ngân sách.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setMoHopThoaiQuangCao(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/60 whitespace-nowrap"
+                >
+                  <PlayCircle className="h-3.5 w-3.5" />
+                  Xem QC mở Pro 24h
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTabHienTai('nang-cap')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-2 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap"
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                  Tắt quảng cáo (Nâng cấp Pro)
+                </button>
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
+
+      <HopThoaiQuangCao
+        dangMo={moHopThoaiQuangCao}
+        khiDong={() => setMoHopThoaiQuangCao(false)}
+        khiMoKhoaThanhCong={(quyenMoi, thongDiep) => {
+          xuLyCapNhatQuyenHan(quyenMoi, thongDiep);
+        }}
+      />
+
+      {/* Hộp thoại Ghi nhận giao dịch nhanh toàn cục */}
+      {moThemNhanh && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/70 p-4">
+          <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Ghi nhận giao dịch nhanh</h3>
+              <button
+                type="button"
+                onClick={() => setMoThemNhanh(false)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+
+            {loiNhanh && (
+              <div className="mb-4 rounded-lg border border-rose-200 dark:border-rose-800/70 bg-rose-50 dark:bg-rose-950/60 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-300">
+                {loiNhanh}
+              </div>
+            )}
+
+            <form onSubmit={xuLyLuuNhanh} className="space-y-4">
+              {dsMau.length > 0 && (
+                <div>
+                  <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mb-1.5">
+                    Mẫu ghi nhanh 1 chạm
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {dsMau.slice(0, 6).map((mau) => (
+                      <div
+                        key={mau.id}
+                        className="inline-flex items-center rounded-md border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/70 text-xs"
+                      >
+                        <button
+                          type="button"
+                          onClick={() => apDungMauNhanh(mau)}
+                          className="px-2.5 py-1 text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white font-medium"
+                        >
+                          {mau.ten_mau} · <span className="font-mono-num">{dinhDangTienVND(mau.so_tien)}</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => xuLyXoaMauNhanh(mau.id)}
+                          title="Xóa mẫu"
+                          className="pr-1.5 pl-0.5 text-slate-400 hover:text-rose-600"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoaiNhanh('expense');
+                    const c = dsDanhMuc.find((item) => item.loai_danh_muc === 'expense');
+                    setDanhMucNhanh(c?.id ?? 0);
+                  }}
+                  className={`flex-1 py-2 text-xs font-medium rounded-md ${
+                    loaiNhanh === 'expense'
+                      ? 'bg-white dark:bg-slate-900 text-rose-700 dark:text-rose-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Chi tiêu
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLoaiNhanh('income');
+                    const c = dsDanhMuc.find((item) => item.loai_danh_muc === 'income');
+                    setDanhMucNhanh(c?.id ?? 0);
+                  }}
+                  className={`flex-1 py-2 text-xs font-medium rounded-md ${
+                    loaiNhanh === 'income'
+                      ? 'bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-400 shadow-xs'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  Thu nhập
+                </button>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền (VNĐ)</label>
+                <input
+                  type="number"
+                  required
+                  min={1}
+                  step="any"
+                  value={soTienNhanh}
+                  onChange={(e) => setSoTienNhanh(e.target.value)}
+                  placeholder="Ví dụ: 120000"
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví tiền</label>
+                  <select
+                    required
+                    value={viNhanh}
+                    onChange={(e) => setViNhanh(Number(e.target.value))}
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                  >
+                    {dsVi.map((v) => (
+                      <option key={v.id} value={v.id}>
+                        {v.ten_vi} ({dinhDangTienVND(v.so_du_hien_tai)})
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Danh mục</label>
+                  <select
+                    required
+                    value={danhMucNhanh}
+                    onChange={(e) => setDanhMucNhanh(Number(e.target.value))}
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                  >
+                    {danhMucLocNhanh.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.ten_danh_muc}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ngày giao dịch</label>
+                <input
+                  type="date"
+                  required
+                  value={ngayNhanh}
+                  onChange={(e) => setNgayNhanh(e.target.value)}
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ghi chú</label>
+                <input
+                  type="text"
+                  value={ghiChuNhanh}
+                  onChange={(e) => setGhiChuNhanh(e.target.value)}
+                  placeholder="Mô tả ngắn..."
+                  className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                />
+              </div>
+
+              <div className="space-y-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-3">
+                <label className="flex items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={luuMauNhanh}
+                    onChange={(e) => setLuuMauNhanh(e.target.checked)}
+                    className="rounded border-slate-300 dark:border-slate-700"
+                  />
+                  Lưu thành mẫu ghi nhanh cho lần sau
+                </label>
+                {luuMauNhanh && (
+                  <input
+                    type="text"
+                    required
+                    value={tenMauNhanh}
+                    onChange={(e) => setTenMauNhanh(e.target.value)}
+                    placeholder="Tên mẫu (VD: Trà sữa chiều, Gửi xe...)"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-xs text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                  />
+                )}
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setMoThemNhanh(false)}
+                  className="rounded-lg border border-slate-300 dark:border-slate-700 px-4 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800"
+                >
+                  Hủy
+                </button>
+                <button
+                  type="submit"
+                  disabled={dangGuiNhanh}
+                  className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-60"
+                >
+                  {dangGuiNhanh ? 'Đang lưu...' : 'Lưu giao dịch'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
