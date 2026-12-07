@@ -27,6 +27,6 @@ Frontend và API chạy cùng domain. Không đưa mật khẩu DB hoặc `JWT_S
 
 ## Thanh toán gói Pro qua VNPay
 
-Checkout dùng VNPay; hệ thống chỉ kích hoạt Pro sau khi nhận IPN hợp lệ từ VNPay. Trên local cần đặt `APP_BASE_URL` là URL công khai có thể truy cập từ VNPay (dùng tunnel HTTPS khi phát triển), cùng `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` do merchant VNPay cấp. Mặc định `VNPAY_PAYMENT_URL` trỏ tới sandbox. Trên Vercel, đặt các biến này trong Project Settings → Environment Variables và đặt `APP_BASE_URL` bằng domain HTTPS của ứng dụng.
+Checkout dùng VNPay; hệ thống chỉ kích hoạt Pro sau khi nhận IPN hợp lệ từ VNPay. Trên local cần đặt `APP_BASE_URL` là URL công khai có thể truy cập từ VNPay (dùng tunnel HTTPS khi phát triển), cùng `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` do merchant VNPay cấp. Mặc định `VNPAY_PAYMENT_URL` trỏ tới sandbox `https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html` theo thông tin merchant test. Trên Vercel, đặt các biến này trong Project Settings → Environment Variables và đặt `APP_BASE_URL` bằng domain HTTPS của ứng dụng.
 
 Trong cấu hình merchant VNPay, khai báo IPN URL là `${APP_BASE_URL}/api/subscription/vnpay/ipn`. URL return là `${APP_BASE_URL}/api/subscription/vnpay/return`. Chạy sandbox trước; khi chuyển production, dùng payment URL production do VNPay cấp và cấu hình IPN production theo hướng dẫn merchant. Không dùng khóa sandbox cho giao dịch thật.

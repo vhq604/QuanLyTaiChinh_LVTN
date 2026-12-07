@@ -69,7 +69,7 @@ function taoUrlThanhToanVnpay({ donHang, diaChiIp }) {
   const query = Object.keys(thamSo).sort().map((khoa) =>
     `${encodeURIComponent(khoa)}=${encodeURIComponent(thamSo[khoa]).replace(/%20/g, '+')}`
   ).join('&');
-  return `${process.env.VNPAY_PAYMENT_URL || 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html'}?${query}`;
+  return `${process.env.VNPAY_PAYMENT_URL || 'https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html'}?${query}`;
 }
 
 async function xuLyIpnVnpay(query) {
