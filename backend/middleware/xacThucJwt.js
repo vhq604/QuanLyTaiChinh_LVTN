@@ -34,6 +34,13 @@ export function giaiMaJwt(token) {
   }
 }
 
+function layJwtTuCookie(req) {
+  const cookie = req.headers.cookie;
+  if (typeof cookie !== 'string') return null;
+  const muc = cookie.split(';').map((phan) => phan.trim()).find((phan) => phan.startsWith('sid='));
+  return muc ? decodeURIComponent(muc.slice(4)) : null;
+}
+
 // Tính toán quyền lợi gói dịch vụ hiện tại của người dùng (Cơ bản / Pro / Vé quảng cáo 6h)
 export async function layQuyenHanNguoiDung(maNguoiDung) {
   const cacDong = await truyVan(
@@ -92,12 +99,13 @@ export async function layQuyenHanNguoiDung(maNguoiDung) {
 export async function yeuCauDangNhap(req, res, next) {
   try {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    const token = authHeader?.startsWith('Bearer ')
+      ? authHeader.slice(7).trim()
+      : layJwtTuCookie(req);
+    if (!token) {
       res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.' });
       return;
     }
-
-    const token = authHeader.slice(7).trim();
     const duLieuToken = giaiMaJwt(token);
     if (!duLieuToken) {
       res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ.' });

@@ -10,6 +10,18 @@ import {
 import { taoDanhMucMacDinhChoNguoiDung, taoMauGhiNhanhMacDinh } from '../services/duLieuMau.js';
 
 const boDinhTuyenXacThuc = express.Router();
+const TEN_COOKIE_PHien = 'sid';
+const TUAN_MS = 7 * 24 * 60 * 60 * 1000;
+
+function datCookiePhien(res, token) {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${TEN_COOKIE_PHien}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TUAN_MS / 1000)}${secure}`);
+}
+
+function xoaCookiePhien(res) {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${TEN_COOKIE_PHien}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+}
 
 // API Đăng ký tài khoản mới
 boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
@@ -58,8 +70,8 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
     const nguoiDung = dsNguoiDung[0];
     const token = taoMaJwt(nguoiDung.id, nguoiDung.email);
 
+    datCookiePhien(res, token);
     res.status(201).json({
-      token,
       nguoi_dung: { ...nguoiDung, quyen_han: await layQuyenHanNguoiDung(nguoiDung.id) },
     });
   } catch (loi) {
@@ -88,8 +100,8 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
     }
 
     const token = taoMaJwt(dong.id, dong.email);
+    datCookiePhien(res, token);
     res.json({
-      token,
       nguoi_dung: {
         id: dong.id,
         ho_ten: dong.ho_ten,
@@ -102,6 +114,11 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
   } catch (loi) {
     next(loi);
   }
+});
+
+boDinhTuyenXacThuc.post('/logout', (_req, res) => {
+  xoaCookiePhien(res);
+  res.json({ message: 'Đã đăng xuất.' });
 });
 
 // API Lấy thông tin tài khoản đang đăng nhập

@@ -1,4 +1,4 @@
-// Lưu mã JWT trong bộ nhớ RAM (không lưu localStorage để tăng tính bảo mật)
+// JWT được backend lưu trong cookie HttpOnly; biến RAM này chỉ dành cho tương thích API cũ.
 let maXacThucTrongRam = null;
 
 export function datMaXacThuc(token) {

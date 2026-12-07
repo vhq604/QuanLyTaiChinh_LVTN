@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Moon, PieChart, ShieldCheck, Sun, TrendingUp } from 'lucide-react';
-import { datMaXacThuc, goiApi } from '../lib/goiApi.js';
+import { goiApi } from '../lib/goiApi.js';
 
 // Màn hình Đăng nhập & Đăng ký tài khoản
 export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
@@ -40,7 +40,6 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
         method: 'POST',
         body: JSON.stringify(duLieuGui),
       });
-      datMaXacThuc(ketQua.token);
       khiThanhCong(ketQua.nguoi_dung);
     } catch (err) {
       setLoi(err instanceof Error ? err.message : 'Đã xảy ra lỗi xác thực.');

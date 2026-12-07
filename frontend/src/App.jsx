@@ -74,6 +74,7 @@ export default function UngDungChinh() {
   }, [cheDoToi]);
 
   const [nguoiDung, setNguoiDung] = useState(null);
+  const [dangKhoiTaoPhien, setDangKhoiTaoPhien] = useState(true);
   const [tabHienTai, setTabHienTai] = useState('tong-quan');
   const [moMenuDienThoai, setMoMenuDienThoai] = useState(false);
   const [daAnHuongDanMoi, setDaAnHuongDanMoi] = useState(false);
@@ -87,6 +88,23 @@ export default function UngDungChinh() {
 
   const [thongBaoNoi, setThongBaoNoi] = useState(null);
   const [moHopThoaiQuangCao, setMoHopThoaiQuangCao] = useState(false);
+
+  useEffect(() => {
+    let conHoatDong = true;
+    goiApi('/api/auth/me')
+      .then((ketQua) => {
+        if (conHoatDong) setNguoiDung(ketQua.nguoi_dung);
+      })
+      .catch(() => {
+        datMaXacThuc(null);
+      })
+      .finally(() => {
+        if (conHoatDong) setDangKhoiTaoPhien(false);
+      });
+    return () => {
+      conHoatDong = false;
+    };
+  }, []);
 
   // Trạng thái hộp thoại Ghi nhanh giao dịch toàn cục
   const [moThemNhanh, setMoThemNhanh] = useState(false);
@@ -182,6 +200,7 @@ export default function UngDungChinh() {
   }, [hienThongBao]);
 
   function xuLyDangXuat() {
+    void goiApi('/api/auth/logout', { method: 'POST' }).catch(() => {});
     datMaXacThuc(null);
     setNguoiDung(null);
     setDsVi([]);
@@ -274,6 +293,17 @@ export default function UngDungChinh() {
     } finally {
       setDangGuiNhanh(false);
     }
+  }
+
+  if (dangKhoiTaoPhien) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950 text-slate-500 dark:text-slate-400">
+        <div className="flex items-center gap-3 text-sm">
+          <span className="h-5 w-5 animate-spin rounded-full border-2 border-slate-300 border-t-slate-700 dark:border-slate-700 dark:border-t-slate-200" />
+          Đang khôi phục phiên đăng nhập...
+        </div>
+      </div>
+    );
   }
 
   if (!nguoiDung) {
