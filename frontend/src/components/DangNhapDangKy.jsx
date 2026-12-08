@@ -108,7 +108,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
         </div>
 
         <div className="mt-10 text-xs text-slate-400">
-          Hệ thống quản lý tài chính cá nhân · Bảo mật phiên làm việc bằng mã xác thực JWT
+          Hệ thống quản lý tài chính cá nhân · Phiên đăng nhập được bảo vệ an toàn
         </div>
       </div>
 

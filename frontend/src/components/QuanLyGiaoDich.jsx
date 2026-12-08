@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, Crown, Lock, Pencil, PlayCircle, Plus, Search, Trash2, X } from 'lucide-react';
 import {
   dinhDangNgayVN,
+  docSoTienVND,
+  dinhDangSoNhapVND,
   dinhDangTienVND,
   goiApi,
   laLoiYeuCauNangCap,
@@ -86,6 +88,22 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
     if (dangHoatDong) void taiDanhSachGiaoDich();
   }, [taiDanhSachGiaoDich, dangHoatDong]);
 
+  useEffect(() => {
+    if (!dangHoatDong) return undefined;
+    function xuLyPhimTatTimKiem(suKien) {
+      const phanTu = suKien.target;
+      const dangNhapLieu =
+        phanTu instanceof HTMLElement &&
+        (phanTu.matches('input, textarea, select') || phanTu.isContentEditable);
+      if (suKien.key === '/' && !dangNhapLieu && !suKien.ctrlKey && !suKien.metaKey && !suKien.altKey) {
+        suKien.preventDefault();
+        document.getElementById('tim-kiem-giao-dich')?.focus();
+      }
+    }
+    window.addEventListener('keydown', xuLyPhimTatTimKiem);
+    return () => window.removeEventListener('keydown', xuLyPhimTatTimKiem);
+  }, [dangHoatDong]);
+
   function moHopThoaiThem() {
     setGiaoDichDangSua(null);
     setLoaiGd('expense');
@@ -133,7 +151,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
   async function xuLyLuuGiaoDich(suKien) {
     suKien.preventDefault();
     setLoiForm(null);
-    const soTienSo = Number(soTien);
+    const soTienSo = docSoTienVND(soTien);
     if (!Number.isFinite(soTienSo) || soTienSo <= 0) {
       setLoiForm('Số tiền phải lớn hơn 0.');
       return;
@@ -192,9 +210,10 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
     }
   }
 
-  async function xuLyXoaGiaoDich(maGd) {
+  async function xuLyXoaGiaoDich(gd) {
+    if (!window.confirm(`Xóa giao dịch ${gd.ten_danh_muc || ''} trị giá ${dinhDangTienVND(gd.so_tien)}? Số dư ví sẽ được cập nhật lại.`)) return;
     try {
-      await goiApi(`/api/transactions/${maGd}`, { method: 'DELETE' });
+      await goiApi(`/api/transactions/${gd.id}`, { method: 'DELETE' });
       await taiDanhSachGiaoDich();
       khiDuLieuThayDoi('Đã xóa giao dịch và hoàn trả số dư ví.');
     } catch (err) {
@@ -290,7 +309,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
             className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            Thêm giao dịch
+              Ghi giao dịch
           </button>
         </div>
 
@@ -298,6 +317,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <input
+                id="tim-kiem-giao-dich"
               type="text"
               value={tuKhoa}
               onChange={(e) => {
@@ -485,7 +505,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
                           </button>
                           <button
                             type="button"
-                            onClick={() => xuLyXoaGiaoDich(gd.id)}
+                            onClick={() => xuLyXoaGiaoDich(gd)}
                             title="Xóa"
                             className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                           >
@@ -616,14 +636,16 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền (VNĐ)</label>
+                <label htmlFor="so-tien-giao-dich" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền (VNĐ)</label>
                 <input
-                  type="number"
+                  id="so-tien-giao-dich"
+                  type="text"
+                  inputMode="numeric"
                   required
-                  min={1}
-                  step="any"
                   value={soTien}
                   onChange={(e) => setSoTien(e.target.value)}
+                  onFocus={() => setSoTien(String(docSoTienVND(soTien) || ''))}
+                  onBlur={() => setSoTien(dinhDangSoNhapVND(soTien))}
                   placeholder="Ví dụ: 150000"
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />

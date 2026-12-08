@@ -112,9 +112,10 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
     }
   }
 
-  async function xuLyXoaMucTieu(maMt) {
+  async function xuLyXoaMucTieu(mucTieu) {
+    if (!window.confirm(`Xóa mục tiêu “${mucTieu.ten_muc_tieu}”? Thao tác này có thể xóa cả lịch sử đóng góp liên quan.`)) return;
     try {
-      await goiApi(`/api/savings-goals/${maMt}`, { method: 'DELETE' });
+      await goiApi(`/api/savings-goals/${mucTieu.id}`, { method: 'DELETE' });
       await taiDuLieu();
       khiDuLieuThayDoi('Đã xóa mục tiêu tiết kiệm.');
     } catch (err) {
@@ -174,9 +175,10 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
     }
   }
 
-  async function xuLyXoaKhoanVayNo(maKhoan) {
+  async function xuLyXoaKhoanVayNo(khoanVay) {
+    if (!window.confirm(`Xóa khoản ${khoanVay.loai_khoan === 'lend' ? 'cho vay' : 'đi vay'} với “${khoanVay.ten_doi_tuong}”? Lịch sử thanh toán liên quan cũng sẽ bị xóa.`)) return;
     try {
-      await goiApi(`/api/loans/${maKhoan}`, { method: 'DELETE' });
+      await goiApi(`/api/loans/${khoanVay.id}`, { method: 'DELETE' });
       await taiDuLieu();
       khiDuLieuThayDoi('Đã xóa khoản vay nợ.');
     } catch (err) {
@@ -259,7 +261,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                     </div>
                     <button
                       type="button"
-                      onClick={() => xuLyXoaMucTieu(g.id)}
+                      onClick={() => xuLyXoaMucTieu(g)}
                       className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                       title="Xóa mục tiêu"
                     >
@@ -378,7 +380,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                       </div>
                       <button
                         type="button"
-                        onClick={() => xuLyXoaKhoanVayNo(l.id)}
+                        onClick={() => xuLyXoaKhoanVayNo(l)}
                         className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                         title="Xóa"
                       >

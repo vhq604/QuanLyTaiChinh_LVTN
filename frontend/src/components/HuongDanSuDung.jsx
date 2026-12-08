@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react';
 import {
   ArrowRight,
   BarChart3,
@@ -6,6 +7,7 @@ import {
   Circle,
   PiggyBank,
   RotateCcw,
+  Search,
   Sparkles,
   Target,
   Trophy,
@@ -25,7 +27,7 @@ const CAC_BUOC_HUONG_DAN = [
   {
     soThuTu: '02',
     tieuDe: 'Ghi nhận giao dịch thu nhập và chi tiêu hàng ngày',
-    moTa: 'Sử dụng nút "Thêm giao dịch" ở góc trên bên phải ở bất kỳ màn hình nào, hoặc vào mục Giao dịch để ghi lại khoản thu/chi, chọn ví, danh mục, ngày phát sinh và ghi chú. Bạn có thể lọc và tìm kiếm giao dịch theo thời gian.',
+    moTa: 'Sử dụng nút "Ghi giao dịch" ở góc trên bên phải ở bất kỳ màn hình nào, hoặc vào mục Giao dịch để ghi lại khoản thu/chi, chọn ví, danh mục, ngày phát sinh và ghi chú. Bạn có thể lọc và tìm kiếm giao dịch theo thời gian.',
     meoSuDung: 'Khi xóa hoặc sửa số tiền giao dịch, hệ thống tự động hoàn trả và tính lại số dư ví chính xác.',
     nhanNut: 'Đi tới Giao dịch',
     trangDich: 'giao-dich',
@@ -78,7 +80,17 @@ export function HuongDanSuDung({
   khiKhoiPhucHuongDanMoi,
   khiChuyenTrang,
   khiMoThemNhanh,
+  chuDeHienTai,
 }) {
+  const [tuKhoa, setTuKhoa] = useState('');
+  const cacBuocHienThi = useMemo(() => {
+    const tuKhoaChuanHoa = tuKhoa.trim().toLocaleLowerCase('vi');
+    return [...CAC_BUOC_HUONG_DAN]
+      .filter((buoc) =>
+        `${buoc.tieuDe} ${buoc.moTa} ${buoc.meoSuDung}`.toLocaleLowerCase('vi').includes(tuKhoaChuanHoa)
+      )
+      .sort((a, b) => Number(b.trangDich === chuDeHienTai) - Number(a.trangDich === chuDeHienTai));
+  }, [tuKhoa, chuDeHienTai]);
   const cacCotMoc = [
     { nhan: 'Tạo ví tiền hoặc cập nhật số dư ban đầu', hoanThanh: daCoViCoSoDu, tab: 'vi-va-danh-muc' },
     { nhan: 'Ghi nhận giao dịch thu nhập / chi tiêu đầu tiên', hoanThanh: daCoGiaoDich, tab: 'giao-dich' },
@@ -122,6 +134,27 @@ export function HuongDanSuDung({
         </div>
 
         <div className="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
+          <div className="mb-4">
+            <label htmlFor="tim-chu-de-huong-dan" className="mb-1.5 block text-xs font-medium text-slate-700 dark:text-slate-300">
+              Tìm theo chủ đề
+            </label>
+            <div className="relative max-w-xl">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
+              <input
+                id="tim-chu-de-huong-dan"
+                type="search"
+                value={tuKhoa}
+                onChange={(e) => setTuKhoa(e.target.value)}
+                placeholder="Ví dụ: ngân sách, giao dịch, tiết kiệm"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+              />
+            </div>
+            {chuDeHienTai && (
+              <p className="mt-2 text-xs text-slate-600 dark:text-slate-300">
+                Đã ưu tiên hướng dẫn liên quan đến mục bạn vừa mở.
+              </p>
+            )}
+          </div>
           <div className="flex items-center justify-between text-xs mb-3">
             <span className="font-medium text-slate-700 dark:text-slate-300">Tiến độ khởi đầu của bạn</span>
             <span className="font-mono-num font-semibold text-slate-900 dark:text-slate-100">
@@ -155,12 +188,12 @@ export function HuongDanSuDung({
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        {CAC_BUOC_HUONG_DAN.map((buoc) => {
+        {cacBuocHienThi.map((buoc) => {
           const BieuTuong = buoc.bieuTuong;
           return (
             <div
               key={buoc.soThuTu}
-              className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4"
+              className={`rounded-xl border ${buoc.trangDich === chuDeHienTai ? 'border-teal-500 dark:border-teal-400 ring-1 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4`}
             >
               <div>
                 <div className="flex items-center justify-between gap-3">
@@ -191,6 +224,11 @@ export function HuongDanSuDung({
             </div>
           );
         })}
+        {cacBuocHienThi.length === 0 && (
+          <div role="status" className="md:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-600 dark:text-slate-300">
+            Không tìm thấy hướng dẫn phù hợp. Thử từ khóa ngắn hơn, như “ngân sách” hoặc “ví”.
+          </div>
+        )}
       </div>
 
       <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 space-y-4">

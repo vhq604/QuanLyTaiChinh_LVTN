@@ -130,9 +130,10 @@ export function QuanLyNganSach({
     }
   }
 
-  async function xuLyXoaNganSach(maNs) {
+  async function xuLyXoaNganSach(nganSach) {
+    if (!window.confirm(`Xóa ngân sách “${nganSach.ten_danh_muc}”? Các giao dịch hiện có vẫn được giữ.`)) return;
     try {
-      await goiApi(`/api/budgets/${maNs}`, { method: 'DELETE' });
+      await goiApi(`/api/budgets/${nganSach.id}`, { method: 'DELETE' });
       await taiDanhSachNganSach();
       khiDuLieuThayDoi('Đã xóa ngân sách.');
     } catch (err) {
@@ -252,7 +253,7 @@ export function QuanLyNganSach({
                   </button>
                   <button
                     type="button"
-                    onClick={() => xuLyXoaNganSach(b.id)}
+                    onClick={() => xuLyXoaNganSach(b)}
                     className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                     title="Xóa"
                   >

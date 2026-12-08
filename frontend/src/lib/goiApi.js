@@ -9,6 +9,16 @@ export function layMaXacThuc() {
   return maXacThucTrongRam;
 }
 
+export function docSoTienVND(giaTri) {
+  const chuSo = String(giaTri ?? '').replace(/\D/g, '');
+  return chuSo ? Number(chuSo) : 0;
+}
+
+export function dinhDangSoNhapVND(giaTri) {
+  const soTien = docSoTienVND(giaTri);
+  return soTien ? new Intl.NumberFormat('vi-VN').format(soTien) : '';
+}
+
 // Lớp lỗi API chứa mã HTTP và dữ liệu chi tiết từ Backend
 export class LoiApi extends Error {
   constructor(thongBao, maTrangThai, duLieu = {}) {

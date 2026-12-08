@@ -217,10 +217,11 @@ export function QuanLyViVaDanhMuc({
     }
   }
 
-  async function xuLyXoaVi(maVi) {
+  async function xuLyXoaVi(vi) {
+    if (!window.confirm(`Xóa ví “${vi.ten_vi}”? Chỉ xóa được ví không có giao dịch hoặc chuyển khoản liên kết.`)) return;
     setLoi(null);
     try {
-      await goiApi(`/api/wallets/${maVi}`, { method: 'DELETE' });
+      await goiApi(`/api/wallets/${vi.id}`, { method: 'DELETE' });
       khiDuLieuThayDoi('Đã xóa ví tiền.');
     } catch (err) {
       setLoi(err instanceof Error ? err.message : 'Không thể xóa ví tiền.');
@@ -278,10 +279,11 @@ export function QuanLyViVaDanhMuc({
     }
   }
 
-  async function xuLyXoaDanhMuc(maDm) {
+  async function xuLyXoaDanhMuc(danhMuc) {
+    if (!window.confirm(`Xóa danh mục “${danhMuc.ten_danh_muc}”? Nếu đang được giao dịch hoặc ngân sách sử dụng, hệ thống sẽ từ chối.`)) return;
     setLoi(null);
     try {
-      await goiApi(`/api/categories/${maDm}`, { method: 'DELETE' });
+      await goiApi(`/api/categories/${danhMuc.id}`, { method: 'DELETE' });
       khiDuLieuThayDoi('Đã xóa danh mục.');
     } catch (err) {
       setLoi(err instanceof Error ? err.message : 'Không thể xóa danh mục.');
@@ -383,7 +385,7 @@ export function QuanLyViVaDanhMuc({
                     </button>
                     <button
                       type="button"
-                      onClick={() => xuLyXoaVi(v.id)}
+                      onClick={() => xuLyXoaVi(v)}
                       className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                       title="Xóa ví"
                     >
@@ -546,7 +548,7 @@ export function QuanLyViVaDanhMuc({
                 </button>
                 <button
                   type="button"
-                  onClick={() => xuLyXoaDanhMuc(dm.id)}
+                  onClick={() => xuLyXoaDanhMuc(dm)}
                   className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                   title="Xóa danh mục"
                 >
