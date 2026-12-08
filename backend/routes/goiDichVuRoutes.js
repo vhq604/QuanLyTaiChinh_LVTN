@@ -105,7 +105,7 @@ async function xuLyIpnVnpay(query) {
       Math.max(hanGoiMs, hienTaiMs) + Math.max(0, hanQuangCaoMs - hienTaiMs) + Number(don.so_ngay_hieu_luc) * 86400000
     ));
     await ketNoi.query(
-      `UPDATE nguoi_dung SET goi_dich_vu = ?, ngay_het_han_goi = ?, ngay_het_han_quang_cao = NULL WHERE id = ?`,
+      `UPDATE nguoi_dung SET goi_dich_vu = ?, nguon_goi_dich_vu = 'paid', ngay_het_han_goi = ?, ngay_het_han_quang_cao = NULL WHERE id = ?`,
       [don.ma_goi, hanMoi, don.ma_nguoi_dung]
     );
     await ketNoi.query(`UPDATE don_hang_goi_pro SET trang_thai = 'paid' WHERE id = ?`, [don.id]);

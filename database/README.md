@@ -2,7 +2,7 @@
 
 Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho ứng dụng **Quản lý Tài chính Cá nhân**.
 
-## Danh sách 17 bảng (Tên tiếng Việt không dấu)
+## Danh sách 18 bảng (Tên tiếng Việt không dấu)
 1. `nguoi_dung`: Tài khoản người dùng, thông tin đăng nhập, chu kỳ lương và gói dịch vụ.
 2. `vi_tien`: Các ví tiền (tiền mặt, ngân hàng, ví điện tử) và số dư hiện tại.
 3. `chuyen_tien_vi`: Lịch sử chuyển tiền nội bộ giữa các ví.
@@ -20,7 +20,14 @@ Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho 
 15. `huy_hieu_nguoi_dung`: Các huy hiệu người dùng đã mở khóa.
 16. `don_hang_goi_pro`: Lịch sử nâng cấp gói Pro.
 17. `lich_su_quang_cao`: Lịch sử xem video minh họa nhận 6h dùng thử Pro; backend giới hạn 3 lượt mỗi ngày.
+18. `nhat_ky_quan_tri_goi`: Lịch sử admin điều chỉnh gói, người thực hiện và lý do.
 
 ## Cách khởi tạo nhanh
 - **Cách 1 (Tự động):** Khi chạy Backend (`npm run dev`), hệ thống tự động kết nối MySQL, tạo database `quan_ly_tai_chinh_ca_nhan`, tạo toàn bộ 17 bảng từ file `schema.sql` và nạp dữ liệu mẫu.
 - **Cách 2 (Thủ công):** Mở **MySQL Workbench** hoặc **phpMyAdmin**, chọn Import / Run SQL Script và chọn file `database/schema.sql`.
+
+## Cập nhật database đã tồn tại cho khu vực quản trị
+- Trên môi trường local, backend thêm cột nguồn gói và bảng nhật ký quản trị khi khởi tạo schema.
+- Với database triển khai sẵn (ví dụ Vercel/TiDB), chạy một lần `database/migrations/001_quan_tri_goi_dich_vu.sql` trước khi cập nhật backend. Tệp này chỉ dành cho database chưa có cột `nguon_goi_dich_vu`.
+- Đặt `ADMIN_EMAILS` trong môi trường backend thành danh sách email tài khoản admin, phân tách bằng dấu phẩy. Không dùng email này ở frontend để cấp quyền; API luôn xác minh ở backend.
+- Gói Pro được admin cấp là quyền thủ công 30/365 ngày, không tạo đơn hàng hay ghi nhận thanh toán. Mọi lần điều chỉnh cần có lý do và được lưu trong `nhat_ky_quan_tri_goi`.

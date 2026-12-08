@@ -11,6 +11,7 @@ import {
   PiggyBank,
   Plus,
   Settings,
+  ShieldCheck,
   Sparkles,
   Sun,
   Target,
@@ -41,6 +42,7 @@ import { CaiDatTaiKhoan } from './components/CaiDatTaiKhoan.jsx';
 import { HuongDanSuDung } from './components/HuongDanSuDung.jsx';
 import { NangCapGoiPro } from './components/NangCapGoiPro.jsx';
 import { HopThoaiQuangCao } from './components/HopThoaiQuangCao.jsx';
+import { QuanTriTaiKhoan } from './components/QuanTriTaiKhoan.jsx';
 
 const MUC_DIEU_HUONG = [
   { id: 'tong-quan', nhan: 'Tổng quan', bieuTuong: LayoutDashboard },
@@ -450,9 +452,14 @@ export default function UngDungChinh() {
   }
 
   const tieuDeTrang =
-    tabHienTai === 'nang-cap'
+    tabHienTai === 'quan-tri'
+      ? 'Quản trị tài khoản & gói'
+      : tabHienTai === 'nang-cap'
       ? 'Gói dịch vụ & Nâng cấp Pro'
       : (MUC_DIEU_HUONG.find((n) => n.id === tabHienTai) || MUC_DIEU_HUONG[0]).nhan;
+  const cacMucDieuHuong = nguoiDung.la_quan_tri
+    ? [...MUC_DIEU_HUONG, { id: 'quan-tri', nhan: 'Quản trị tài khoản', bieuTuong: ShieldCheck }]
+    : MUC_DIEU_HUONG;
   const danhMucLocNhanh = dsDanhMuc.filter((c) => c.loai_danh_muc === loaiNhanh);
 
   return (
@@ -466,7 +473,7 @@ export default function UngDungChinh() {
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-          {MUC_DIEU_HUONG.map((muc) => {
+          {cacMucDieuHuong.map((muc) => {
             const BieuTuong = muc.bieuTuong;
             const dangChon = tabHienTai === muc.id;
             return (
@@ -519,7 +526,7 @@ export default function UngDungChinh() {
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
-              {MUC_DIEU_HUONG.map((muc) => {
+              {cacMucDieuHuong.map((muc) => {
                 const BieuTuong = muc.bieuTuong;
                 const dangChon = tabHienTai === muc.id;
                 return (
@@ -788,6 +795,9 @@ export default function UngDungChinh() {
                 hienThongBao(thongDiep);
               }}
             />
+          </section>}
+          {nguoiDung.la_quan_tri && cacTrangDaMo.has('quan-tri') && <section hidden={tabHienTai !== 'quan-tri'}>
+            <QuanTriTaiKhoan />
           </section>}
 
         </main>

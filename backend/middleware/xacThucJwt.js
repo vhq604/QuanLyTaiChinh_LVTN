@@ -7,6 +7,14 @@ import { docThoiGianMySQL } from '../utils/tienIchNgay.js';
 const KHOA_BI_MAT_JWT = process.env.JWT_SECRET || 'khoa_bi_mat_quan_ly_tai_chinh_2026';
 const THOI_HAN_TOKEN = '7d';
 
+export function laTaiKhoanQuanTri(email) {
+  const dsEmailQuanTri = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((giaTri) => giaTri.trim().toLowerCase())
+    .filter(Boolean);
+  return dsEmailQuanTri.includes(String(email || '').trim().toLowerCase());
+}
+
 // Mã hóa mật khẩu bằng thuật toán bcrypt trước khi lưu vào MySQL
 export function maHoaMatKhau(matKhau) {
   const muoi = bcrypt.genSaltSync(10);
@@ -44,7 +52,7 @@ function layJwtTuCookie(req) {
 // Tính toán quyền lợi gói dịch vụ hiện tại của người dùng (Cơ bản / Pro / Vé quảng cáo 6h)
 export async function layQuyenHanNguoiDung(maNguoiDung) {
   const cacDong = await truyVan(
-    `SELECT goi_dich_vu, ngay_het_han_goi, ngay_het_han_quang_cao, so_lan_xem_quang_cao
+    `SELECT goi_dich_vu, nguon_goi_dich_vu, ngay_het_han_goi, ngay_het_han_quang_cao, so_lan_xem_quang_cao
      FROM nguoi_dung WHERE id = ?`,
     [maNguoiDung]
   );
@@ -75,7 +83,7 @@ export async function layQuyenHanNguoiDung(maNguoiDung) {
   let tenGoi = 'Gói Cơ bản (Miễn phí)';
   let nguonQuyen = 'free';
   if (daMuaGoiConHan) {
-    nguonQuyen = 'paid';
+    nguonQuyen = dong.nguon_goi_dich_vu === 'admin' ? 'admin' : 'paid';
     tenGoi = dong.goi_dich_vu === 'pro_yearly' ? 'Gói Pro Năm' : 'Gói Pro Tháng';
   } else if (veQuangCaoConHan) {
     nguonQuyen = 'ad_pass';
@@ -126,10 +134,19 @@ export async function yeuCauDangNhap(req, res, next) {
     // Gắn thông tin người dùng và quyền hạn gói Pro vào request để các route sử dụng
     req.nguoiDung = {
       ...nguoiDung,
+      la_quan_tri: laTaiKhoanQuanTri(nguoiDung.email),
       quyen_han: await layQuyenHanNguoiDung(nguoiDung.id),
     };
     next();
   } catch (loi) {
     next(loi);
   }
+}
+
+export function yeuCauQuanTri(req, res, next) {
+  if (!req.nguoiDung?.la_quan_tri) {
+    res.status(403).json({ error: 'Bạn không có quyền truy cập khu vực quản trị.' });
+    return;
+  }
+  next();
 }

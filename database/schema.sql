@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS nguoi_dung (
     anh_dai_dien VARCHAR(255) DEFAULT NULL,
     ngay_chot_luong TINYINT UNSIGNED NOT NULL DEFAULT 1,
     goi_dich_vu ENUM('free', 'pro_monthly', 'pro_yearly') NOT NULL DEFAULT 'free',
+    nguon_goi_dich_vu ENUM('paid', 'admin') NOT NULL DEFAULT 'paid',
     ngay_het_han_goi DATETIME DEFAULT NULL,
     ngay_het_han_quang_cao DATETIME DEFAULT NULL,
     so_lan_xem_quang_cao INT UNSIGNED NOT NULL DEFAULT 0,
@@ -256,4 +257,20 @@ CREATE TABLE IF NOT EXISTS lich_su_quang_cao (
     so_gio_thuong INT NOT NULL DEFAULT 6,
     ngay_nhan_thuong TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 18. Nhật ký các điều chỉnh gói do quản trị viên thực hiện
+CREATE TABLE IF NOT EXISTS nhat_ky_quan_tri_goi (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    ma_quan_tri BIGINT UNSIGNED NOT NULL,
+    ma_nguoi_dung BIGINT UNSIGNED NOT NULL,
+    goi_cu VARCHAR(30) NOT NULL,
+    goi_moi VARCHAR(30) NOT NULL,
+    han_cu DATETIME DEFAULT NULL,
+    han_moi DATETIME DEFAULT NULL,
+    ly_do VARCHAR(255) NOT NULL,
+    ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_nhat_ky_quan_tri_thoi_gian (ngay_tao),
+    FOREIGN KEY (ma_quan_tri) REFERENCES nguoi_dung(id) ON DELETE RESTRICT,
+    FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

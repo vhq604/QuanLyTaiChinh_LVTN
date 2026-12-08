@@ -14,6 +14,7 @@ import boDinhTuyenNganSach from './routes/nganSachRoutes.js';
 import boDinhTuyenTietKiemVayNo from './routes/tietKiemVayNoRoutes.js';
 import boDinhTuyenThongKeVaThuThach from './routes/thongKeThuThachRoutes.js';
 import boDinhTuyenGoiDichVu from './routes/goiDichVuRoutes.js';
+import boDinhTuyenQuanTri from './routes/quanTriRoutes.js';
 
 dotenv.config();
 
@@ -55,6 +56,7 @@ ungDung.use('/api/budgets', boDinhTuyenNganSach);
 ungDung.use('/api', boDinhTuyenTietKiemVayNo);
 ungDung.use('/api', boDinhTuyenThongKeVaThuThach);
 ungDung.use('/api/subscription', boDinhTuyenGoiDichVu);
+ungDung.use('/api/admin', boDinhTuyenQuanTri);
 
 ungDung.get('/api/health', (_req, res) => {
   res.json({ trang_thai: 'ok', co_so_du_lieu: 'MySQL' });

@@ -2,6 +2,7 @@ import express from 'express';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import {
   kiemTraMatKhau,
+  laTaiKhoanQuanTri,
   layQuyenHanNguoiDung,
   maHoaMatKhau,
   taoMaJwt,
@@ -72,7 +73,7 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
 
     datCookiePhien(res, token);
     res.status(201).json({
-      nguoi_dung: { ...nguoiDung, quyen_han: await layQuyenHanNguoiDung(nguoiDung.id) },
+      nguoi_dung: { ...nguoiDung, la_quan_tri: laTaiKhoanQuanTri(nguoiDung.email), quyen_han: await layQuyenHanNguoiDung(nguoiDung.id) },
     });
   } catch (loi) {
     next(loi);
@@ -106,6 +107,7 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
         id: dong.id,
         ho_ten: dong.ho_ten,
         email: dong.email,
+        la_quan_tri: laTaiKhoanQuanTri(dong.email),
         anh_dai_dien: dong.anh_dai_dien,
         ngay_chot_luong: dong.ngay_chot_luong,
         quyen_han: await layQuyenHanNguoiDung(dong.id),
