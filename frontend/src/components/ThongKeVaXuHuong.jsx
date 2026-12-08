@@ -18,7 +18,7 @@ import {
 } from './BieuDo.jsx';
 
 // Màn hình Thống kê, Báo cáo & Phân tích xu hướng chi tiêu
-export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, khiMoQuangCao }) {
+export function ThongKeVaXuHuong({ dangHoatDong, dsVi, ngayChotLuong, quyenHan, khiMoNangCap, khiMoQuangCao }) {
   const khoangBayNgay = layKhoangBayNgayGanNhat();
   const khoangThang = layKhoangThangHienTai();
   const khoangMacDinh = quyenHan.la_pro
@@ -59,8 +59,8 @@ export function ThongKeVaXuHuong({ dsVi, ngayChotLuong, quyenHan, khiMoNangCap, 
   }
 
   useEffect(() => {
-    void taiThongKe();
-  }, [ngayBatDau, ngayKetThuc, maVi, cheDoKhoang]);
+    if (dangHoatDong) void taiThongKe();
+  }, [dangHoatDong, ngayBatDau, ngayKetThuc, maVi, cheDoKhoang]);
 
   async function xuLyXuatCsv() {
     if (!quyenHan.la_pro) {

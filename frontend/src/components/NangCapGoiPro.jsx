@@ -36,7 +36,7 @@ function dinhDangNgayGioVN(chuoiThoiGian) {
 }
 
 // Màn hình Gói dịch vụ & Nâng cấp Pro
-export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
+export function NangCapGoiPro({ dangHoatDong, quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
   const [duLieuTrangThai, setDuLieuTrangThai] = useState(null);
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState(null);
@@ -61,8 +61,8 @@ export function NangCapGoiPro({ quyenHan, khiCapNhatQuyenHan, khiMoQuangCao }) {
   }, [khiCapNhatQuyenHan]);
 
   useEffect(() => {
-    void taiTrangThaiGoi();
-  }, [taiTrangThaiGoi, quyenHan.la_pro, quyenHan.ma_goi, quyenHan.so_lan_xem_quang_cao]);
+    if (dangHoatDong) void taiTrangThaiGoi();
+  }, [taiTrangThaiGoi, quyenHan.la_pro, quyenHan.ma_goi, quyenHan.so_lan_xem_quang_cao, dangHoatDong]);
 
   async function xuLyXacNhanThanhToan() {
     if (!goiThanhToan || dangThanhToan) return;

@@ -7,6 +7,7 @@ const DANH_MUC_CO_DINH = new Set(['Nhà ở & Sinh hoạt', 'Hóa đơn & Tiện
 
 // Màn hình Gợi ý phân bổ ngân sách thông minh (50/30/20 & 6 chiếc lọ)
 export function GoiYNganSachThongMinh({
+  dangHoatDong,
   dsDanhMuc,
   thuNhapMacDinh,
   ngayChotLuong,
@@ -39,16 +40,10 @@ export function GoiYNganSachThongMinh({
   }, []);
 
   useEffect(() => {
-    void taiMucTieuTietKiem();
-  }, [taiMucTieuTietKiem]);
+    if (dangHoatDong) void taiMucTieuTietKiem();
+  }, [dangHoatDong, taiMucTieuTietKiem]);
 
   async function tinhToanGoiY(ppMucTieu = phuongPhap, thuNhapMucTieu = nhapThuNhap) {
-    if (ppMucTieu === '6_jars' && !quyenHan.la_pro) {
-      setNhacNangCap(
-        'Phương pháp 6 chiếc lọ (JARS) là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp gói Pro.'
-      );
-      return;
-    }
     setLoi(null);
     setNhacNangCap(null);
     setDangTinh(true);
@@ -98,7 +93,7 @@ export function GoiYNganSachThongMinh({
 
   useEffect(() => {
     void tinhToanGoiY(phuongPhap, nhapThuNhap);
-  }, [phuongPhap, quyenHan.la_pro]);
+  }, [phuongPhap]);
 
   function xuLyTinhToan(suKien) {
     suKien.preventDefault();
@@ -190,6 +185,11 @@ export function GoiYNganSachThongMinh({
   const tongChiPhanBo = nhomChiTieu.reduce((s, g) => s + Number(soTienTuyChinh[g.ma_nhom] ?? g.so_tien), 0);
   const tongTietKiemPhanBo = nhomTietKiem.reduce((s, g) => s + Number(soTienTuyChinh[g.ma_nhom] ?? g.so_tien), 0);
   const tongPhanBo = tongChiPhanBo + tongTietKiemPhanBo;
+  const nhanNutApDung = dangApDung
+    ? 'Đang áp dụng...'
+    : phuongPhap === '6_jars' && !quyenHan.la_pro
+      ? 'Mở khóa để áp dụng (Pro)'
+      : 'Áp dụng ngân sách & tiết kiệm';
 
   return (
     <div className="space-y-6">
@@ -204,9 +204,10 @@ export function GoiYNganSachThongMinh({
             </p>
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
+          <div role="group" aria-label="Phương pháp phân bổ ngân sách" className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             <button
               type="button"
+              aria-pressed={phuongPhap === '50_30_20'}
               onClick={() => setPhuongPhap('50_30_20')}
               className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 phuongPhap === '50_30_20'
@@ -218,13 +219,8 @@ export function GoiYNganSachThongMinh({
             </button>
             <button
               type="button"
+              aria-pressed={phuongPhap === '6_jars'}
               onClick={() => {
-                if (!quyenHan.la_pro) {
-                  setNhacNangCap(
-                    'Quy tắc 6 chiếc lọ (JARS) là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp gói Pro.'
-                  );
-                  return;
-                }
                 setNhacNangCap(null);
                 setPhuongPhap('6_jars');
               }}
@@ -276,6 +272,16 @@ export function GoiYNganSachThongMinh({
             Tính toán gợi ý
           </button>
         </form>
+
+        {phuongPhap === '6_jars' && !quyenHan.la_pro && (
+          <div
+            role="status"
+            aria-live="polite"
+            className="rounded-lg border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 px-4 py-3 text-xs sm:text-sm text-amber-900 dark:text-amber-200"
+          >
+            Bạn có thể xem trước và chỉnh sửa phân bổ 6 chiếc lọ. Cần Pro để lưu các ngân sách và mục tiêu tiết kiệm vào tài khoản.
+          </div>
+        )}
 
         {nhacNangCap && (
           <div className="rounded-xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 p-4 flex flex-wrap items-center justify-between gap-3">
@@ -500,11 +506,7 @@ export function GoiYNganSachThongMinh({
                 {phuongPhap === '6_jars' && !quyenHan.la_pro
                   ? <Lock className="h-4 w-4 text-amber-400" />
                   : <Check className="h-4 w-4" />}
-                {dangApDung
-                  ? 'Đang áp dụng...'
-                  : phuongPhap === '6_jars'
-                    ? 'Áp dụng ngân sách & tiết kiệm (Pro)'
-                    : 'Áp dụng ngân sách & tiết kiệm'}
+                {nhanNutApDung}
               </button>
             </div>
           </div>

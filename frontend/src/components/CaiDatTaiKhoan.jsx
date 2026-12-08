@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Crown, Moon, PlayCircle, Sun } from 'lucide-react';
 import { dinhDangNgayVN, goiApi } from '../lib/goiApi.js';
 
@@ -16,6 +16,7 @@ function dinhDangHanVN(chuoiThoiGian) {
 
 // Màn hình Cài đặt tài khoản, giao diện sáng/tối & chu kỳ lương
 export function CaiDatTaiKhoan({
+  dangHoatDong,
   nguoiDung,
   cheDoToi,
   khiDoiCheDoToi,
@@ -30,6 +31,14 @@ export function CaiDatTaiKhoan({
   const [xacNhanMatKhau, setXacNhanMatKhau] = useState('');
   const [loi, setLoi] = useState(null);
   const [thanhCong, setThanhCong] = useState(null);
+
+  useEffect(() => {
+    if (!dangHoatDong) {
+      setMatKhauCu('');
+      setMatKhauMoi('');
+      setXacNhanMatKhau('');
+    }
+  }, [dangHoatDong]);
 
   const hanHieuLuc =
     nguoiDung.quyen_han.nguon_quyen === 'paid'

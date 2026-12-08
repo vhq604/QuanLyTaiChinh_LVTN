@@ -12,6 +12,7 @@ function suyDienTinhChatMacDinh(maDm, dsDanhMuc) {
 
 // Màn hình Quản lý Ngân sách & Dự báo vượt hạn mức
 export function QuanLyNganSach({
+  dangHoatDong,
   dsDanhMuc,
   quyenHan,
   ngayChotLuong,
@@ -52,8 +53,8 @@ export function QuanLyNganSach({
   }
 
   useEffect(() => {
-    void taiDanhSachNganSach();
-  }, []);
+    if (dangHoatDong) void taiDanhSachNganSach();
+  }, [dangHoatDong]);
 
   const toiDaNganSach = quyenHan.toi_da_ngan_sach;
   const daChamGioiHan = !quyenHan.la_pro && toiDaNganSach !== null && dsNganSach.length >= toiDaNganSach;

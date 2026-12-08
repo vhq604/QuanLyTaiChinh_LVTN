@@ -1,0 +1,91 @@
+%% ERD mức ý niệm — bản nháp theo Template_LATN_hoan_chinh.docx
+%% Chưa đối chiếu với schema hoặc mã nguồn hiện tại.
+erDiagram
+    NGUOI_DUNG {
+        string ma_nguoi_dung
+        string ho_ten
+        string email
+    }
+    VI_TIEN {
+        string ma_vi
+        string ten_vi
+        string loai_vi
+        decimal so_du_ban_dau
+        decimal so_du_hien_tai
+    }
+    DANH_MUC {
+        string ma_danh_muc
+        string ten_danh_muc
+        string loai_thu_chi
+    }
+    GIAO_DICH {
+        string ma_giao_dich
+        string loai_thu_chi
+        decimal so_tien
+        date ngay_giao_dich
+    }
+    NGAN_SACH {
+        string ma_ngan_sach
+        decimal han_muc
+        date ngay_bat_dau
+        date ngay_ket_thuc
+    }
+    MUC_TIEU_TIET_KIEM {
+        string ma_muc_tieu
+        string ten_muc_tieu
+        decimal so_tien_muc_tieu
+        decimal so_tien_hien_tai
+        string trang_thai
+    }
+    KHOAN_VAY_NO {
+        string ma_khoan_vay_no
+        string loai_cho_vay_di_vay
+        decimal tong_so_tien
+        decimal so_tien_da_tra
+        string trang_thai
+    }
+    THANH_TOAN_VAY_NO {
+        string ma_thanh_toan
+        decimal so_tien_thanh_toan
+        date ngay_thanh_toan
+    }
+    THU_THACH {
+        string ma_thu_thach
+        string ten_thu_thach
+        string loai_dieu_kien
+        int so_ngay_thuc_hien
+    }
+    THAM_GIA_THU_THACH {
+        string ma_tham_gia
+        date ngay_bat_dau
+        date ngay_ket_thuc
+        string trang_thai
+    }
+    HUY_HIEU {
+        string ma_huy_hieu
+        string ten_huy_hieu
+        string dieu_kien_dat
+    }
+    HUY_HIEU_NGUOI_DUNG {
+        string ma_ban_ghi
+        date ngay_dat_duoc
+    }
+
+    NGUOI_DUNG ||--o{ VI_TIEN : so_huu
+    NGUOI_DUNG ||--o{ DANH_MUC : tao_hoac_su_dung
+    NGUOI_DUNG ||--o{ GIAO_DICH : phat_sinh
+    NGUOI_DUNG ||--o{ NGAN_SACH : lap
+    NGUOI_DUNG ||--o{ MUC_TIEU_TIET_KIEM : dat_ra
+    NGUOI_DUNG ||--o{ KHOAN_VAY_NO : theo_doi
+    NGUOI_DUNG ||--o{ THAM_GIA_THU_THACH : tham_gia
+    NGUOI_DUNG ||--o{ HUY_HIEU_NGUOI_DUNG : nhan
+    VI_TIEN ||--o{ GIAO_DICH : ghi_nhan
+    DANH_MUC ||--o{ GIAO_DICH : phan_loai
+    DANH_MUC ||--o{ NGAN_SACH : duoc_gioi_han
+    VI_TIEN o|--o{ MUC_TIEU_TIET_KIEM : tich_luy_tai
+    VI_TIEN o|--o{ KHOAN_VAY_NO : lien_quan
+    KHOAN_VAY_NO ||--o{ THANH_TOAN_VAY_NO : co_lich_su
+    VI_TIEN o|--o{ THANH_TOAN_VAY_NO : ghi_nhan_thanh_toan
+    THU_THACH ||--o{ THAM_GIA_THU_THACH : duoc_tham_gia
+    THU_THACH o|--o{ HUY_HIEU : thuong
+    HUY_HIEU ||--o{ HUY_HIEU_NGUOI_DUNG : duoc_mo_khoa

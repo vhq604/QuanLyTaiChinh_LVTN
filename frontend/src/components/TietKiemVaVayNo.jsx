@@ -3,7 +3,7 @@ import { CheckCircle2, Clock, Coins, HandCoins, Plus, Trash2, X } from 'lucide-r
 import { dinhDangNgayVN, dinhDangTienVND, goiApi, layNgayHomNayISO } from '../lib/goiApi.js';
 
 // Màn hình Quản lý Mục tiêu Tiết kiệm & Khoản Vay/Nợ
-export function TietKiemVaVayNo({ dsVi, khiDuLieuThayDoi }) {
+export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
   const [tabMuc, setTabMuc] = useState('savings');
   const [dsMucTieu, setDsMucTieu] = useState([]);
   const [dsVayNo, setDsVayNo] = useState([]);
@@ -57,8 +57,8 @@ export function TietKiemVaVayNo({ dsVi, khiDuLieuThayDoi }) {
   }
 
   useEffect(() => {
-    void taiDuLieu();
-  }, []);
+    if (dangHoatDong) void taiDuLieu();
+  }, [dangHoatDong]);
 
   async function xuLyTaoMucTieu(suKien) {
     suKien.preventDefault();

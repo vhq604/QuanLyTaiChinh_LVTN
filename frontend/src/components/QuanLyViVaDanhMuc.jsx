@@ -30,6 +30,7 @@ const MAU_SAC_MAC_DINH = ['#0F766E', '#16A34A', '#2563EB', '#EA580C', '#D97706',
 
 // Màn hình Quản lý Ví tiền, Chuyển tiền nội bộ & Danh mục Thu/Chi
 export function QuanLyViVaDanhMuc({
+  dangHoatDong,
   dsVi,
   dsDanhMuc,
   quyenHan,
@@ -84,8 +85,8 @@ export function QuanLyViVaDanhMuc({
   }, []);
 
   useEffect(() => {
-    void taiLichSuChuyenVi();
-  }, [taiLichSuChuyenVi, dsVi]);
+    if (dangHoatDong) void taiLichSuChuyenVi();
+  }, [taiLichSuChuyenVi, dsVi, dangHoatDong]);
 
   function moChuyenTienVi() {
     if (dsVi.length < 2) {

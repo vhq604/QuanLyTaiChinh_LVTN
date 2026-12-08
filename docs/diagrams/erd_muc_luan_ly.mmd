@@ -1,0 +1,147 @@
+%% ERD mức luận lý — bản nháp theo Template_LATN_hoan_chinh.docx
+%% Chưa đối chiếu với schema hoặc mã nguồn hiện tại.
+erDiagram
+    USERS {
+        int id PK
+        string full_name
+        string email
+        string password_hash
+        string avatar_url
+        datetime created_at
+        datetime updated_at
+    }
+    WALLETS {
+        int id PK
+        int user_id FK
+        string name
+        string wallet_type
+        decimal initial_balance
+        decimal current_balance
+        string description
+        datetime created_at
+        datetime updated_at
+    }
+    CATEGORIES {
+        int id PK
+        int user_id FK
+        string name
+        string type
+        string icon
+        string color
+        boolean is_default
+        datetime created_at
+        datetime updated_at
+    }
+    TRANSACTIONS {
+        int id PK
+        int user_id FK
+        int wallet_id FK
+        int category_id FK
+        string type
+        decimal amount
+        date transaction_date
+        string note
+        datetime created_at
+        datetime updated_at
+    }
+    BUDGETS {
+        int id PK
+        int user_id FK
+        int category_id FK
+        decimal limit_amount
+        date start_date
+        date end_date
+        decimal alert_threshold
+        datetime created_at
+        datetime updated_at
+    }
+    SAVINGS_GOALS {
+        int id PK
+        int user_id FK
+        int wallet_id FK
+        string title
+        decimal target_amount
+        decimal current_amount
+        date deadline
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+    LOANS_DEBTS {
+        int id PK
+        int user_id FK
+        int wallet_id FK
+        string type
+        string person_name
+        decimal total_amount
+        decimal paid_amount
+        date start_date
+        date due_date
+        string status
+        string note
+        datetime created_at
+        datetime updated_at
+    }
+    LOAN_PAYMENTS {
+        int id PK
+        int loan_debt_id FK
+        int wallet_id FK
+        decimal amount
+        date payment_date
+        string note
+        datetime created_at
+    }
+    CHALLENGES {
+        int id PK
+        string title
+        string description
+        string rule_type
+        decimal target_value
+        int duration_days
+        int badge_id FK
+        datetime created_at
+    }
+    USER_CHALLENGES {
+        int id PK
+        int user_id FK
+        int challenge_id FK
+        date start_date
+        date end_date
+        decimal current_progress
+        string status
+        datetime created_at
+        datetime updated_at
+    }
+    BADGES {
+        int id PK
+        string name
+        string description
+        string icon
+        string criteria_type
+        datetime created_at
+    }
+    USER_BADGES {
+        int id PK
+        int user_id FK
+        int badge_id FK
+        datetime earned_at
+    }
+
+    USERS ||--o{ WALLETS : owns
+    USERS ||--o{ CATEGORIES : owns
+    USERS ||--o{ TRANSACTIONS : records
+    USERS ||--o{ BUDGETS : sets
+    USERS ||--o{ SAVINGS_GOALS : defines
+    USERS ||--o{ LOANS_DEBTS : tracks
+    USERS ||--o{ USER_CHALLENGES : joins
+    USERS ||--o{ USER_BADGES : earns
+    WALLETS ||--o{ TRANSACTIONS : contains
+    CATEGORIES ||--o{ TRANSACTIONS : classifies
+    CATEGORIES ||--o{ BUDGETS : limits
+    WALLETS o|--o{ SAVINGS_GOALS : accumulates_in
+    WALLETS o|--o{ LOANS_DEBTS : associated_with
+    LOANS_DEBTS ||--o{ LOAN_PAYMENTS : has_payments
+    WALLETS o|--o{ LOAN_PAYMENTS : records_payment
+    CHALLENGES ||--o{ USER_CHALLENGES : participation
+    BADGES o|--o{ CHALLENGES : reward
+    BADGES ||--o{ USER_BADGES : awarded_as

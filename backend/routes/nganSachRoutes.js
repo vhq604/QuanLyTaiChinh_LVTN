@@ -142,14 +142,6 @@ boDinhTuyenNganSach.post('/suggest', yeuCauDangNhap, async (req, res, next) => {
     const { thu_nhap, phuong_phap } = req.body ?? {};
     const phuongPhapChon = phuong_phap === '6_jars' ? '6_jars' : '50_30_20';
 
-    if (phuongPhapChon === '6_jars' && !req.nguoiDung.quyen_han.la_pro) {
-      return res.status(403).json({
-        error: 'Phương pháp 6 chiếc lọ (JARS) là tính năng dành cho thành viên Pro. Nâng cấp gói hoặc xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày).',
-        upgrade_required: true,
-        feature: '6_jars',
-      });
-    }
-
     const kyLuong = layKhoangKyLuongVN(req.nguoiDung.ngay_chot_luong);
     const kqThuThucTe = await truyVan(
       `SELECT COALESCE(SUM(so_tien), 0) AS tong

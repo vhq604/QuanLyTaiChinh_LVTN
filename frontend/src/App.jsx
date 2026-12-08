@@ -76,6 +76,7 @@ export default function UngDungChinh() {
   const [nguoiDung, setNguoiDung] = useState(null);
   const [dangKhoiTaoPhien, setDangKhoiTaoPhien] = useState(true);
   const [tabHienTai, setTabHienTai] = useState('tong-quan');
+  const [cacTrangDaMo, setCacTrangDaMo] = useState(() => new Set(['tong-quan']));
   const [moMenuDienThoai, setMoMenuDienThoai] = useState(false);
   const [daAnHuongDanMoi, setDaAnHuongDanMoi] = useState(false);
 
@@ -88,6 +89,12 @@ export default function UngDungChinh() {
 
   const [thongBaoNoi, setThongBaoNoi] = useState(null);
   const [moHopThoaiQuangCao, setMoHopThoaiQuangCao] = useState(false);
+
+  function chuyenTrang(maTrang) {
+    setTabHienTai(maTrang);
+    setCacTrangDaMo((truoc) => (truoc.has(maTrang) ? truoc : new Set([...truoc, maTrang])));
+    setMoMenuDienThoai(false);
+  }
 
   useEffect(() => {
     let conHoatDong = true;
@@ -186,7 +193,7 @@ export default function UngDungChinh() {
         // Bỏ qua lỗi bộ nhớ
       }
     }
-    setTabHienTai('tong-quan');
+    chuyenTrang('tong-quan');
   }
 
   function xuLyKhiDuLieuThayDoi(thongDiep) {
@@ -209,6 +216,7 @@ export default function UngDungChinh() {
     setGiaoDichGanDay([]);
     setDsMau([]);
     setTabHienTai('tong-quan');
+    setCacTrangDaMo(new Set(['tong-quan']));
   }
 
   function moHopThoaiThemNhanh() {
@@ -340,7 +348,7 @@ export default function UngDungChinh() {
               <button
                 key={muc.id}
                 type="button"
-                onClick={() => setTabHienTai(muc.id)}
+                onClick={() => chuyenTrang(muc.id)}
                 className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors whitespace-nowrap ${
                   dangChon
                     ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
@@ -393,10 +401,7 @@ export default function UngDungChinh() {
                   <button
                     key={muc.id}
                     type="button"
-                    onClick={() => {
-                      setTabHienTai(muc.id);
-                      setMoMenuDienThoai(false);
-                    }}
+                    onClick={() => chuyenTrang(muc.id)}
                     className={`w-full flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium ${
                       dangChon
                         ? 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900'
@@ -458,7 +463,7 @@ export default function UngDungChinh() {
 
             <button
               type="button"
-              onClick={() => setTabHienTai('nang-cap')}
+              onClick={() => chuyenTrang('nang-cap')}
               aria-label={
                 nguoiDung.quyen_han.la_pro
                   ? `${nguoiDung.quyen_han.ten_goi} - Quản lý gói`
@@ -503,7 +508,7 @@ export default function UngDungChinh() {
         )}
 
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
-          {tabHienTai === 'tong-quan' && (
+          {cacTrangDaMo.has('tong-quan') && <section hidden={tabHienTai !== 'tong-quan'}>
             <TongQuanTrangChu
               dsVi={dsVi}
               xuHuong={xuHuong}
@@ -513,99 +518,106 @@ export default function UngDungChinh() {
               hienHuongDanMoi={!daAnHuongDanMoi}
               khiAnHuongDanMoi={xuLyAnHuongDanMoi}
               khiMoThemNhanh={moHopThoaiThemNhanh}
-              khiChuyenTrang={setTabHienTai}
+              khiChuyenTrang={chuyenTrang}
             />
-          )}
-          {tabHienTai === 'giao-dich' && (
+          </section>}
+          {cacTrangDaMo.has('giao-dich') && <section hidden={tabHienTai !== 'giao-dich'}>
             <QuanLyGiaoDich
+              dangHoatDong={tabHienTai === 'giao-dich'}
               dsVi={dsVi}
               dsDanhMuc={dsDanhMuc}
               dsMau={dsMau}
               quyenHan={nguoiDung.quyen_han}
               khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
-              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
-          )}
-          {tabHienTai === 'vi-va-danh-muc' && (
+          </section>}
+          {cacTrangDaMo.has('vi-va-danh-muc') && <section hidden={tabHienTai !== 'vi-va-danh-muc'}>
             <QuanLyViVaDanhMuc
+              dangHoatDong={tabHienTai === 'vi-va-danh-muc'}
               dsVi={dsVi}
               dsDanhMuc={dsDanhMuc}
               quyenHan={nguoiDung.quyen_han}
               khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
-              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
-          )}
-          {tabHienTai === 'ngan-sach' && (
+          </section>}
+          {cacTrangDaMo.has('ngan-sach') && <section hidden={tabHienTai !== 'ngan-sach'}>
             <QuanLyNganSach
+              dangHoatDong={tabHienTai === 'ngan-sach'}
               dsDanhMuc={dsDanhMuc}
               quyenHan={nguoiDung.quyen_han}
               ngayChotLuong={nguoiDung.ngay_chot_luong}
               khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi}
-              khiMoGoiYThongMinh={() => setTabHienTai('goi-y-thong-minh')}
-              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoGoiYThongMinh={() => chuyenTrang('goi-y-thong-minh')}
+              khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
-          )}
-          {tabHienTai === 'goi-y-thong-minh' && (
+          </section>}
+          {cacTrangDaMo.has('goi-y-thong-minh') && <section hidden={tabHienTai !== 'goi-y-thong-minh'}>
             <GoiYNganSachThongMinh
+              dangHoatDong={tabHienTai === 'goi-y-thong-minh'}
               dsDanhMuc={dsDanhMuc}
               thuNhapMacDinh={xuHuong?.tong_hop?.tong_thu ?? 0}
               ngayChotLuong={nguoiDung.ngay_chot_luong}
               quyenHan={nguoiDung.quyen_han}
               khiApDungThanhCong={(thongDiep) => {
                 xuLyKhiDuLieuThayDoi(thongDiep);
-                setTabHienTai('ngan-sach');
+                chuyenTrang('ngan-sach');
               }}
-              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
-          )}
-          {tabHienTai === 'tiet-kiem-vay-no' && (
-            <TietKiemVaVayNo dsVi={dsVi} khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi} />
-          )}
-          {tabHienTai === 'thong-ke-xu-huong' && (
+          </section>}
+          {cacTrangDaMo.has('tiet-kiem-vay-no') && <section hidden={tabHienTai !== 'tiet-kiem-vay-no'}>
+            <TietKiemVaVayNo dangHoatDong={tabHienTai === 'tiet-kiem-vay-no'} dsVi={dsVi} khiDuLieuThayDoi={xuLyKhiDuLieuThayDoi} />
+          </section>}
+          {cacTrangDaMo.has('thong-ke-xu-huong') && <section hidden={tabHienTai !== 'thong-ke-xu-huong'}>
             <ThongKeVaXuHuong
+              dangHoatDong={tabHienTai === 'thong-ke-xu-huong'}
               dsVi={dsVi}
               ngayChotLuong={nguoiDung.ngay_chot_luong}
               quyenHan={nguoiDung.quyen_han}
-              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
-          )}
-          {tabHienTai === 'thu-thach-huy-hieu' && <ThuThachVaHuyHieu khiHienThongBao={hienThongBao} />}
-          {tabHienTai === 'nang-cap' && (
+          </section>}
+          {cacTrangDaMo.has('thu-thach-huy-hieu') && <section hidden={tabHienTai !== 'thu-thach-huy-hieu'}><ThuThachVaHuyHieu dangHoatDong={tabHienTai === 'thu-thach-huy-hieu'} khiHienThongBao={hienThongBao} /></section>}
+          {cacTrangDaMo.has('nang-cap') && <section hidden={tabHienTai !== 'nang-cap'}>
             <NangCapGoiPro
+              dangHoatDong={tabHienTai === 'nang-cap'}
               quyenHan={nguoiDung.quyen_han}
               khiCapNhatQuyenHan={xuLyCapNhatQuyenHan}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
-          )}
-          {tabHienTai === 'huong-dan' && (
+          </section>}
+          {cacTrangDaMo.has('huong-dan') && <section hidden={tabHienTai !== 'huong-dan'}>
             <HuongDanSuDung
               daCoViCoSoDu={dsVi.some((w) => w.so_du_hien_tai > 0) || dsVi.length > 1}
               daCoGiaoDich={giaoDichGanDay.length > 0}
               daCoNganSach={(xuHuong?.du_bao_ngan_sach?.length ?? 0) > 0}
               daAnHuongDanMoi={daAnHuongDanMoi}
               khiKhoiPhucHuongDanMoi={xuLyKhoiPhucHuongDanMoi}
-              khiChuyenTrang={setTabHienTai}
+              khiChuyenTrang={chuyenTrang}
               khiMoThemNhanh={moHopThoaiThemNhanh}
             />
-          )}
-          {tabHienTai === 'cai-dat' && (
+          </section>}
+          {cacTrangDaMo.has('cai-dat') && <section hidden={tabHienTai !== 'cai-dat'}>
             <CaiDatTaiKhoan
+              dangHoatDong={tabHienTai === 'cai-dat'}
               nguoiDung={nguoiDung}
               cheDoToi={cheDoToi}
               khiDoiCheDoToi={(toiMoi) => setCheDoToi(toiMoi)}
-              khiMoNangCap={() => setTabHienTai('nang-cap')}
+              khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
               khiCapNhatNguoiDung={(taiKhoanMoi, thongDiep) => {
                 setNguoiDung(taiKhoanMoi);
                 hienThongBao(thongDiep);
               }}
             />
-          )}
+          </section>}
 
           {/* Banner quảng cáo tài trợ cho người dùng gói Cơ bản */}
           {!nguoiDung.quyen_han.la_pro && tabHienTai !== 'nang-cap' && (
@@ -632,7 +644,7 @@ export default function UngDungChinh() {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTabHienTai('nang-cap')}
+                  onClick={() => chuyenTrang('nang-cap')}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-2 text-xs font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap"
                 >
                   <Crown className="h-3.5 w-3.5" />

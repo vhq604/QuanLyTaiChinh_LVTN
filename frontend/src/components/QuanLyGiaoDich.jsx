@@ -12,7 +12,7 @@ import {
 } from '../lib/goiApi.js';
 
 // Màn hình Quản lý Giao dịch Thu nhập & Chi tiêu
-export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, quyenHan, khiDuLieuThayDoi, khiMoNangCap, khiMoQuangCao }) {
+export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan, khiDuLieuThayDoi, khiMoNangCap, khiMoQuangCao }) {
   const khoangBayNgay = layKhoangBayNgayGanNhat();
   const khoangThang = layKhoangThangHienTai();
   const khoangMacDinh = quyenHan.la_pro
@@ -83,8 +83,8 @@ export function QuanLyGiaoDich({ dsVi, dsDanhMuc, dsMau, quyenHan, khiDuLieuThay
   }, [ngayBatDau, ngayKetThuc, locLoai, locVi, locDanhMuc, tuKhoa, trang, gioiHan, cheDoKhoang]);
 
   useEffect(() => {
-    void taiDanhSachGiaoDich();
-  }, [taiDanhSachGiaoDich]);
+    if (dangHoatDong) void taiDanhSachGiaoDich();
+  }, [taiDanhSachGiaoDich, dangHoatDong]);
 
   function moHopThoaiThem() {
     setGiaoDichDangSua(null);

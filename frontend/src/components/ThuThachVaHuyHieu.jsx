@@ -3,7 +3,7 @@ import { Award, CheckCircle2, Clock, Lock, Trophy } from 'lucide-react';
 import { dinhDangNgayVN, dinhDangTienVND, goiApi } from '../lib/goiApi.js';
 
 // Màn hình Thử thách tiết kiệm & Bộ sưu tập Huy hiệu thành tích
-export function ThuThachVaHuyHieu({ khiHienThongBao }) {
+export function ThuThachVaHuyHieu({ dangHoatDong, khiHienThongBao }) {
   const [dsThuThach, setDsThuThach] = useState([]);
   const [dsThamGia, setDsThamGia] = useState([]);
   const [dsHuyHieu, setDsHuyHieu] = useState([]);
@@ -26,8 +26,8 @@ export function ThuThachVaHuyHieu({ khiHienThongBao }) {
   }
 
   useEffect(() => {
-    void taiDanhSachThuThach();
-  }, []);
+    if (dangHoatDong) void taiDanhSachThuThach();
+  }, [dangHoatDong]);
 
   async function xuLyThamGia(maThuThach) {
     setLoi(null);
