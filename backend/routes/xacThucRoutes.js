@@ -1,4 +1,5 @@
 import express from 'express';
+import { randomBytes } from 'node:crypto';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import {
   kiemTraMatKhau,
@@ -13,10 +14,141 @@ import { taoDanhMucMacDinhChoNguoiDung, taoMauGhiNhanhMacDinh } from '../service
 const boDinhTuyenXacThuc = express.Router();
 const TEN_COOKIE_PHien = 'sid';
 const TUAN_MS = 7 * 24 * 60 * 60 * 1000;
+const TEN_COOKIE_GOOGLE_STATE = 'google_oauth_state';
+
+function layCookie(req, ten) {
+  const cookie = req.headers.cookie;
+  if (typeof cookie !== 'string') return null;
+  const muc = cookie.split(';').map((phan) => phan.trim()).find((phan) => phan.startsWith(`${ten}=`));
+  return muc ? decodeURIComponent(muc.slice(ten.length + 1)) : null;
+}
+
+function datCookieGoogleState(res, state) {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${TEN_COOKIE_GOOGLE_STATE}=${encodeURIComponent(state)}; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=600${secure}`);
+}
+
+function xoaCookieGoogleState(res) {
+  const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) ? '; Secure' : '';
+  res.setHeader('Set-Cookie', `${TEN_COOKIE_GOOGLE_STATE}=; Path=/api/auth/google; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+}
+
+function layGoogleRedirectUri() {
+  if (process.env.GOOGLE_REDIRECT_URI) return process.env.GOOGLE_REDIRECT_URI;
+  const goc = (process.env.APP_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+  return `${goc}/api/auth/google/callback`;
+}
+
+boDinhTuyenXacThuc.get('/google', (req, res) => {
+  const { GOOGLE_CLIENT_ID } = process.env;
+  if (!GOOGLE_CLIENT_ID) return res.status(503).send('Chưa cấu hình đăng nhập Google.');
+
+  const state = randomBytes(32).toString('hex');
+  datCookieGoogleState(res, state);
+  const thamSo = new URLSearchParams({
+    client_id: GOOGLE_CLIENT_ID,
+    redirect_uri: layGoogleRedirectUri(),
+    response_type: 'code',
+    scope: 'openid email profile',
+    state,
+    prompt: 'select_account',
+  });
+  res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${thamSo}`);
+});
+
+boDinhTuyenXacThuc.get('/google/callback', async (req, res, next) => {
+  try {
+    const { code, state, error } = req.query;
+    const stateCookie = layCookie(req, TEN_COOKIE_GOOGLE_STATE);
+    xoaCookieGoogleState(res);
+    if (error || typeof code !== 'string' || typeof state !== 'string' || !stateCookie || state !== stateCookie) {
+      return res.redirect('/?auth_error=google');
+    }
+
+    const { GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET } = process.env;
+    if (!GOOGLE_CLIENT_ID || !GOOGLE_CLIENT_SECRET) {
+      return res.status(503).send('Chưa cấu hình thông tin OAuth Google trên máy chủ.');
+    }
+
+    const phanHoiToken = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: GOOGLE_CLIENT_ID,
+        client_secret: GOOGLE_CLIENT_SECRET,
+        redirect_uri: layGoogleRedirectUri(),
+        grant_type: 'authorization_code',
+      }),
+    });
+    const duLieuToken = await phanHoiToken.json();
+    if (!phanHoiToken.ok || typeof duLieuToken.access_token !== 'string') {
+      return res.redirect('/?auth_error=google');
+    }
+
+    const phanHoiHoSo = await fetch('https://www.googleapis.com/oauth2/v2/userinfo', {
+      headers: { Authorization: `Bearer ${duLieuToken.access_token}` },
+    });
+    const hoSo = await phanHoiHoSo.json();
+    if (!phanHoiHoSo.ok || !hoSo.id || !hoSo.email || hoSo.verified_email !== true) {
+      return res.redirect('/?auth_error=google');
+    }
+
+    const email = String(hoSo.email).trim().toLowerCase();
+    const ten = String(hoSo.name || email.split('@')[0]).trim().slice(0, 150);
+    const anhDaiDien = typeof hoSo.picture === 'string' ? hoSo.picture.slice(0, 255) : null;
+
+    const maNguoiDung = await thucThiTrongGiaoTac(async (ketNoi) => {
+      const [lienKet] = await ketNoi.query(
+        `SELECT ma_nguoi_dung FROM tai_khoan_lien_ket WHERE nha_cung_cap = 'google' AND provider_user_id = ? LIMIT 1`,
+        [String(hoSo.id)]
+      );
+      if (lienKet.length) return lienKet[0].ma_nguoi_dung;
+
+      const [nguoiDungHienCo] = await ketNoi.query(`SELECT id FROM nguoi_dung WHERE email = ? LIMIT 1`, [email]);
+      let uid;
+      if (nguoiDungHienCo.length) {
+        uid = nguoiDungHienCo[0].id;
+      } else {
+        const matKhauNgauNhien = maHoaMatKhau(randomBytes(32).toString('hex'));
+        const [kq] = await ketNoi.query(
+          `INSERT INTO nguoi_dung (ho_ten, email, mat_khau_ma_hoa, anh_dai_dien) VALUES (?, ?, ?, ?)`,
+          [ten || 'Người dùng Google', email, matKhauNgauNhien, anhDaiDien]
+        );
+        uid = kq.insertId;
+        await taoDanhMucMacDinhChoNguoiDung(uid, ketNoi);
+        await ketNoi.query(
+          `INSERT INTO vi_tien (ma_nguoi_dung, ten_vi, loai_vi, so_du_ban_dau, so_du_hien_tai, mo_ta)
+           VALUES (?, 'Ví tiền mặt', 'cash', 0, 0, 'Ví mặc định khởi tạo khi đăng ký')`, [uid]
+        );
+        await taoMauGhiNhanhMacDinh(uid, ketNoi);
+      }
+
+      await ketNoi.query(
+        `INSERT INTO tai_khoan_lien_ket (ma_nguoi_dung, nha_cung_cap, provider_user_id) VALUES (?, 'google', ?)`,
+        [uid, String(hoSo.id)]
+      );
+      if (nguoiDungHienCo.length && anhDaiDien) {
+        await ketNoi.query(`UPDATE nguoi_dung SET anh_dai_dien = COALESCE(anh_dai_dien, ?) WHERE id = ?`, [anhDaiDien, uid]);
+      }
+      return uid;
+    });
+
+    const dsNguoiDung = await truyVan(
+      `SELECT id, email FROM nguoi_dung WHERE id = ?`, [maNguoiDung]
+    );
+    datCookiePhien(res, taoMaJwt(dsNguoiDung[0].id, dsNguoiDung[0].email));
+    return res.redirect('/');
+  } catch (loi) {
+    next(loi);
+  }
+});
 
 function datCookiePhien(res, token) {
   const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${TEN_COOKIE_PHien}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TUAN_MS / 1000)}${secure}`);
+  const cookieMoi = `${TEN_COOKIE_PHien}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${Math.floor(TUAN_MS / 1000)}${secure}`;
+  const cookieHienTai = res.getHeader('Set-Cookie');
+  res.setHeader('Set-Cookie', [...(Array.isArray(cookieHienTai) ? cookieHienTai : cookieHienTai ? [cookieHienTai] : []), cookieMoi]);
 }
 
 function xoaCookiePhien(res) {

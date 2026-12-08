@@ -23,6 +23,15 @@ Project đã cấu hình để Vercel build frontend Vite và chạy Express API
 
 5. Deploy lại project. Mở `https://<domain-vercel>/api/health`; phản hồi trạng thái `ok` xác nhận API kết nối MySQL.
 
+### Đăng nhập Google
+
+1. Chạy `database/migration_google_oauth.sql` trên MySQL production để tạo bảng liên kết Google.
+2. Trong Google Cloud Console, OAuth Client phải là loại **Web application**. Thêm `https://<domain-vercel>` vào **Authorized JavaScript origins** và `https://<domain-vercel>/api/auth/google/callback` vào **Authorized redirect URIs**.
+3. Trong Vercel → Project → Settings → Environment Variables, đặt `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_BASE_URL=https://<domain-vercel>` và `GOOGLE_REDIRECT_URI=https://<domain-vercel>/api/auth/google/callback` cho Production. Sau đó deploy lại.
+4. Local có thể dùng `APP_BASE_URL=http://localhost:3000` và callback `http://localhost:3000/api/auth/google/callback`; thêm URL local tương ứng vào OAuth Client Google.
+
+Backend kiểm tra email Google đã xác minh, dùng ID Google để nhận diện tài khoản, và dùng email đã xác minh để gắn với tài khoản ứng dụng hiện có. Secret chỉ được đọc ở backend; không đặt tiền tố `VITE_`.
+
 Frontend và API chạy cùng domain. Không đưa mật khẩu DB hoặc `JWT_SECRET` vào biến `VITE_...` vì các biến Vite được đóng gói vào mã frontend.
 
 ## Thanh toán gói Pro qua VNPay
