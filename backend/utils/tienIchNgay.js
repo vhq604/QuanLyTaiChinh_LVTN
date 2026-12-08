@@ -86,3 +86,11 @@ export function docThoiGianMySQL(chuoiDatetime) {
   const ms = Date.parse(chuoiChuan);
   return Number.isFinite(ms) ? ms : 0;
 }
+
+// Không dùng hạn gói bất thường ở quá xa trong tương lai làm mốc cộng dồn.
+// Tránh một ngày lỗi (ví dụ năm 2100) khiến mọi lần gia hạn tiếp tục đẩy hạn đi xa.
+export function layHanGoiLamMocGiaHan(chuoiDatetime, hienTaiMs = Date.now()) {
+  const hanMs = docThoiGianMySQL(chuoiDatetime);
+  const gioiHanMs = hienTaiMs + 10 * 366 * 24 * 60 * 60 * 1000;
+  return hanMs > hienTaiMs && hanMs <= gioiHanMs ? hanMs : 0;
+}

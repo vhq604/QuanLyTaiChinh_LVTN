@@ -2,7 +2,7 @@ import crypto from 'crypto';
 import express from 'express';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { layQuyenHanNguoiDung, yeuCauDangNhap } from '../middleware/xacThucJwt.js';
-import { chuyenSangDatetimeMySQL, docThoiGianMySQL, layNgayHomNayVN, LoiHttp } from '../utils/tienIchNgay.js';
+import { chuyenSangDatetimeMySQL, docThoiGianMySQL, layHanGoiLamMocGiaHan, layNgayHomNayVN, LoiHttp } from '../utils/tienIchNgay.js';
 
 const boDinhTuyenGoiDichVu = express.Router();
 const SO_LUOT_QUANG_CAO_TOI_DA_MOI_NGAY = 3;
@@ -99,10 +99,14 @@ async function xuLyIpnVnpay(query) {
     );
     if (!dsUser[0]) return { RspCode: '01', Message: 'User not found' };
     const hienTaiMs = Date.now();
-    const hanGoiMs = docThoiGianMySQL(dsUser[0].ngay_het_han_goi);
+    const hanGoiMs = layHanGoiLamMocGiaHan(dsUser[0].ngay_het_han_goi, hienTaiMs);
     const hanQuangCaoMs = docThoiGianMySQL(dsUser[0].ngay_het_han_quang_cao);
+    // Dùng thời hạn chuẩn theo mã gói; không để dữ liệu đơn hàng sai số ngày
+    // (ví dụ 36500 thay vì 365) tạo hạn Pro cách xa bất thường.
+    const soNgayGoi = don.ma_goi === 'pro_yearly' ? 365 : don.ma_goi === 'pro_monthly' ? 30 : 0;
+    if (!soNgayGoi) return { RspCode: '04', Message: 'Invalid plan duration' };
     const hanMoi = chuyenSangDatetimeMySQL(new Date(
-      Math.max(hanGoiMs, hienTaiMs) + Math.max(0, hanQuangCaoMs - hienTaiMs) + Number(don.so_ngay_hieu_luc) * 86400000
+      Math.max(hanGoiMs, hienTaiMs) + Math.max(0, hanQuangCaoMs - hienTaiMs) + soNgayGoi * 86400000
     ));
     await ketNoi.query(
       `UPDATE nguoi_dung SET goi_dich_vu = ?, nguon_goi_dich_vu = 'paid', ngay_het_han_goi = ?, ngay_het_han_quang_cao = NULL WHERE id = ?`,
@@ -123,7 +127,7 @@ async function chuyenGioThuongConHanSangGoiTraPhi(maNguoiDung) {
     if (!dsUser[0]) return;
 
     const hienTaiMs = Date.now();
-    const hanGoiMs = docThoiGianMySQL(dsUser[0].ngay_het_han_goi);
+    const hanGoiMs = layHanGoiLamMocGiaHan(dsUser[0].ngay_het_han_goi, hienTaiMs);
     const hanQuangCaoMs = docThoiGianMySQL(dsUser[0].ngay_het_han_quang_cao);
     if (dsUser[0].goi_dich_vu === 'free' || hanGoiMs <= hienTaiMs || hanQuangCaoMs <= hienTaiMs) return;
 
@@ -313,7 +317,7 @@ boDinhTuyenGoiDichVu.post('/ad-reward', yeuCauDangNhap, async (req, res, next) =
       }
       const hienTaiMs = Date.now();
       const user = dsUser[0];
-      const hanGoiMs = docThoiGianMySQL(user.ngay_het_han_goi);
+      const hanGoiMs = layHanGoiLamMocGiaHan(user.ngay_het_han_goi, hienTaiMs);
       const hanQuangCaoMs = docThoiGianMySQL(user.ngay_het_han_quang_cao);
       const goiTraPhiConHan = user.goi_dich_vu !== 'free' && hanGoiMs > hienTaiMs;
 

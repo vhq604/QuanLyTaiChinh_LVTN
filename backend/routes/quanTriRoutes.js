@@ -1,7 +1,7 @@
 import express from 'express';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { yeuCauDangNhap, yeuCauQuanTri } from '../middleware/xacThucJwt.js';
-import { chuyenSangDatetimeMySQL, docThoiGianMySQL } from '../utils/tienIchNgay.js';
+import { chuyenSangDatetimeMySQL, layHanGoiLamMocGiaHan } from '../utils/tienIchNgay.js';
 
 const boDinhTuyenQuanTri = express.Router();
 boDinhTuyenQuanTri.use(yeuCauDangNhap, yeuCauQuanTri);
@@ -55,7 +55,7 @@ boDinhTuyenQuanTri.patch('/users/:id/plan', async (req, res, next) => {
       let hanMoi = null;
       if (ma_goi !== 'free') {
         const hienTai = Date.now();
-        const hanCuMs = docThoiGianMySQL(user.ngay_het_han_goi);
+        const hanCuMs = layHanGoiLamMocGiaHan(user.ngay_het_han_goi, hienTai);
         const ngayBatDauMs = Math.max(hienTai, hanCuMs);
         const soNgay = ma_goi === 'pro_yearly' ? 365 : 30;
         hanMoi = chuyenSangDatetimeMySQL(new Date(ngayBatDauMs + soNgay * 86400000));
