@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ArrowDown, ArrowUp, Crown, Download, Lock, Minus, PlayCircle } from 'lucide-react';
+import { ArrowDown, ArrowUp, Crown, Download, FileSpreadsheet, Lock, Minus, PlayCircle } from 'lucide-react';
 import {
   dinhDangNgayVN,
   dinhDangTienVND,
@@ -62,10 +62,10 @@ export function ThongKeVaXuHuong({ dangHoatDong, dsVi, ngayChotLuong, quyenHan, 
     if (dangHoatDong) void taiThongKe();
   }, [dangHoatDong, ngayBatDau, ngayKetThuc, maVi, cheDoKhoang]);
 
-  async function xuLyXuatCsv() {
+  async function xuLyXuatBaoCao(dinhDang) {
     if (!quyenHan.la_pro) {
       setNhacNangCap(
-        'Xuất báo cáo giao dịch CSV là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp gói Pro.'
+        'Xuất báo cáo CSV và Excel là tính năng Pro. Xem video minh họa để mở khóa 6 giờ (tối đa 3 lượt/ngày) hoặc nâng cấp gói Pro.'
       );
       return;
     }
@@ -81,16 +81,16 @@ export function ThongKeVaXuHuong({ dangHoatDong, dsVi, ngayChotLuong, quyenHan, 
       }
       if (maVi) thamSo.set('walletId', maVi);
       await taiBaoCaoCsv(
-        `/api/analytics/export-csv?${thamSo.toString()}`,
+        `/api/analytics/export-${dinhDang}?${thamSo.toString()}`,
         cheDoKhoang === 'all'
-          ? 'bao-cao-giao-dich-toan-bo.csv'
-          : `bao-cao-giao-dich-${ngayBatDau}-${ngayKetThuc}.csv`
+          ? `bao-cao-giao-dich-toan-bo.${dinhDang === 'xlsx' ? 'xlsx' : 'csv'}`
+          : `bao-cao-giao-dich-${ngayBatDau}-${ngayKetThuc}.${dinhDang === 'xlsx' ? 'xlsx' : 'csv'}`
       );
     } catch (err) {
       if (laLoiYeuCauNangCap(err)) {
         setNhacNangCap(err instanceof Error ? err.message : 'Cần nâng cấp Pro để xuất báo cáo CSV.');
       } else {
-        setLoi(err instanceof Error ? err.message : 'Không thể xuất file CSV.');
+        setLoi(err instanceof Error ? err.message : 'Không thể xuất báo cáo.');
       }
     } finally {
       setDangXuatCsv(false);
@@ -192,15 +192,16 @@ export function ThongKeVaXuHuong({ dangHoatDong, dsVi, ngayChotLuong, quyenHan, 
               </option>
             ))}
           </select>
-          <button
-            type="button"
-            disabled={dangXuatCsv}
-            onClick={xuLyXuatCsv}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-3.5 py-2 text-xs sm:text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white disabled:opacity-60 whitespace-nowrap shrink-0"
-          >
-            {quyenHan.la_pro ? <Download className="h-4 w-4" /> : <Lock className="h-4 w-4 text-amber-400" />}
-            {dangXuatCsv ? 'Đang xuất...' : 'Xuất báo cáo CSV'}
-          </button>
+          <div className="flex shrink-0 gap-2">
+            <button type="button" disabled={dangXuatCsv} onClick={() => xuLyXuatBaoCao('xlsx')} title="Tệp Excel có ngày và số tiền ở đúng kiểu ô" className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-medium text-white hover:bg-slate-800 disabled:opacity-60 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white">
+              {quyenHan.la_pro ? <FileSpreadsheet className="h-4 w-4" /> : <Lock className="h-4 w-4 text-amber-400" />}
+              {dangXuatCsv ? 'Đang xuất...' : 'Xuất Excel'}
+            </button>
+            <button type="button" disabled={dangXuatCsv} onClick={() => xuLyXuatBaoCao('csv')} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+              {quyenHan.la_pro ? <Download className="h-4 w-4" /> : <Lock className="h-4 w-4 text-amber-400" />}
+              CSV
+            </button>
+          </div>
         </div>
       </div>
 
