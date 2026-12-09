@@ -19,6 +19,18 @@ function maHoaOExcelCsv(giaTri) {
   return `"${chuoiAnToan.replace(/"/g, '""')}"`;
 }
 
+function dinhDangNgayExcel(ngay) {
+  const khop = String(ngay ?? '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return khop ? `${khop[3]}/${khop[2]}/${khop[1]}` : '';
+}
+
+function dinhDangSoExcel(so) {
+  const giaTri = Number(so);
+  return Number.isFinite(giaTri)
+    ? new Intl.NumberFormat('vi-VN', { useGrouping: false, maximumFractionDigits: 2 }).format(giaTri)
+    : '';
+}
+
 // ==================== THỐNG KÊ, XU HƯỚNG & XUẤT BÁO CÁO ====================
 
 boDinhTuyenThongKeVaThuThach.get('/analytics/trends', yeuCauDangNhap, async (req, res, next) => {
@@ -112,21 +124,21 @@ boDinhTuyenThongKeVaThuThach.get('/analytics/export-csv', yeuCauDangNhap, async 
     const dsDong = await truyVan(sql, thamSo);
     const tieuDe = ['Ngày giao dịch', 'Loại', 'Nguồn tiền', 'Danh mục', 'Số tiền (VNĐ)', 'Ghi chú']
       .map(maHoaOExcelCsv)
-      .join(',');
+      .join(';');
 
     const cacDongCsv = dsDong.map((r) =>
       [
-        maHoaOExcelCsv(r.ngay_giao_dich),
+        maHoaOExcelCsv(dinhDangNgayExcel(r.ngay_giao_dich)),
         maHoaOExcelCsv(r.loai_giao_dich === 'income' ? 'Thu nhập' : 'Chi tiêu'),
         maHoaOExcelCsv(r.ten_vi),
         maHoaOExcelCsv(r.ten_danh_muc),
-        maHoaOExcelCsv(r.so_tien),
+        dinhDangSoExcel(r.so_tien),
         maHoaOExcelCsv(r.ghi_chu ?? ''),
-      ].join(',')
+      ].join(';')
     );
 
-    // Thêm BOM UTF-8 (\uFEFF) để Microsoft Excel hiển thị đúng tiếng Việt có dấu
-    const noiDungCsv = `\uFEFF${[tieuDe, ...cacDongCsv].join('\r\n')}`;
+    // BOM giữ tiếng Việt; dòng sep=; yêu cầu Excel tách cột bằng dấu chấm phẩy.
+    const noiDungCsv = `\uFEFFsep=;\r\n${[tieuDe, ...cacDongCsv].join('\r\n')}`;
     res.setHeader('Content-Type', 'text/csv; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="bao-cao-giao-dich-${ngayBatDau}-${ngayKetThuc}.csv"`);
     res.send(noiDungCsv);
