@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight, Crown, FileUp, Lock, Pencil, PlayCircle, Plus, Search, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Crown, Lock, Pencil, PlayCircle, Plus, Search, Trash2, X } from 'lucide-react';
 import {
   dinhDangNgayVN,
   docSoTienVND,
@@ -12,7 +12,6 @@ import {
   layKhoangQuyHienTai,
   layNgayHomNayISO,
 } from '../lib/goiApi.js';
-import { NhapExcelGiaoDich } from './NhapExcelGiaoDich.jsx';
 
 // Màn hình Quản lý Giao dịch Thu nhập & Chi tiêu
 export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan, khiDuLieuThayDoi, khiMoNangCap, khiMoQuangCao }) {
@@ -28,7 +27,6 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
   const [dangTai, setDangTai] = useState(true);
   const [loi, setLoi] = useState(null);
   const [nhacNangCap, setNhacNangCap] = useState(null);
-  const [moNhapExcel, setMoNhapExcel] = useState(false);
 
   // Bộ lọc & Phân trang
   const [tuKhoa, setTuKhoa] = useState('');
@@ -305,19 +303,14 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
             })}
           </div>
 
-          <div className="flex gap-2">
-            <button type="button" onClick={() => setMoNhapExcel(true)} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 whitespace-nowrap">
-              <FileUp className="h-4 w-4" /> Nhập Excel
-            </button>
-            <button
-              type="button"
-              onClick={moHopThoaiThem}
-              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0"
-            >
-              <Plus className="h-4 w-4" />
+          <button
+            type="button"
+            onClick={moHopThoaiThem}
+            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0"
+          >
+            <Plus className="h-4 w-4" />
               Ghi giao dịch
-            </button>
-          </div>
+          </button>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -758,17 +751,6 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
         </div>
       )}
 
-      {moNhapExcel && (
-        <NhapExcelGiaoDich
-          dsVi={dsVi}
-          dsDanhMuc={dsDanhMuc}
-          khiDong={() => setMoNhapExcel(false)}
-          khiNhapXong={async (thongDiep) => {
-            await taiDanhSachGiaoDich();
-            khiDuLieuThayDoi(thongDiep);
-          }}
-        />
-      )}
     </div>
   );
 }
