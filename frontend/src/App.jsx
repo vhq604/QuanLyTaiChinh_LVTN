@@ -3,6 +3,7 @@ import {
   ArrowLeftRight,
   BarChart3,
   BookOpen,
+  Coins,
   Crown,
   LayoutDashboard,
   LogOut,
@@ -39,6 +40,7 @@ import { QuanLyNganSach } from './components/QuanLyNganSach.jsx';
 import { GoiYNganSachThongMinh } from './components/GoiYNganSachThongMinh.jsx';
 import { TietKiemVaVayNo } from './components/TietKiemVaVayNo.jsx';
 import { ThongKeVaXuHuong } from './components/ThongKeVaXuHuong.jsx';
+import { TraCuuTiGia } from './components/TraCuuTiGia.jsx';
 import { ThuThachVaHuyHieu } from './components/ThuThachVaHuyHieu.jsx';
 import { CaiDatTaiKhoan } from './components/CaiDatTaiKhoan.jsx';
 import { HuongDanSuDung } from './components/HuongDanSuDung.jsx';
@@ -54,6 +56,7 @@ const MUC_DIEU_HUONG = [
   { id: 'goi-y-thong-minh', nhan: 'Gợi ý thông minh', bieuTuong: Sparkles },
   { id: 'tiet-kiem-vay-no', nhan: 'Tiết kiệm & Vay nợ', bieuTuong: PiggyBank },
   { id: 'thong-ke-xu-huong', nhan: 'Thống kê & Xu hướng', bieuTuong: BarChart3 },
+  { id: 'ti-gia', nhan: 'Tra cứu tỷ giá', bieuTuong: Coins },
   { id: 'thu-thach-huy-hieu', nhan: 'Thử thách & Huy hiệu', bieuTuong: Trophy },
   { id: 'huong-dan', nhan: 'Hướng dẫn sử dụng', bieuTuong: BookOpen },
   { id: 'cai-dat', nhan: 'Cài đặt', bieuTuong: Settings },
@@ -780,6 +783,9 @@ export default function UngDungChinh() {
               khiMoNangCap={() => chuyenTrang('nang-cap')}
               khiMoQuangCao={() => setMoHopThoaiQuangCao(true)}
             />
+          </section>}
+          {cacTrangDaMo.has('ti-gia') && <section hidden={tabHienTai !== 'ti-gia'}>
+            <TraCuuTiGia dangHoatDong={tabHienTai === 'ti-gia'} />
           </section>}
           {cacTrangDaMo.has('thu-thach-huy-hieu') && <section hidden={tabHienTai !== 'thu-thach-huy-hieu'}><ThuThachVaHuyHieu dangHoatDong={tabHienTai === 'thu-thach-huy-hieu'} khiHienThongBao={hienThongBao} /></section>}
           {cacTrangDaMo.has('nang-cap') && <section hidden={tabHienTai !== 'nang-cap'}>
