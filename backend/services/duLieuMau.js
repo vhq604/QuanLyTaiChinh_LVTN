@@ -162,7 +162,7 @@ export async function napThuThachVaHuyHieuHeThong() {
   }
 }
 
-// Nạp dữ liệu giao dịch, ví, ngân sách, tiết kiệm, vay nợ mẫu cho tài khoản demo
+// Nạp dữ liệu giao dịch, nguồn tiền, ngân sách, tiết kiệm, vay nợ mẫu cho tài khoản demo
 async function napDuLieuMauChoTaiKhoan(maNguoiDung, ketNoi) {
   const [danhMuc] = await ketNoi.query(`SELECT id, ten_danh_muc FROM danh_muc WHERE ma_nguoi_dung = ?`, [maNguoiDung]);
   const banDoDanhMuc = new Map(danhMuc.map((c) => [c.ten_danh_muc, c.id]));
@@ -176,14 +176,14 @@ async function napDuLieuMauChoTaiKhoan(maNguoiDung, ketNoi) {
     return kq.insertId;
   };
 
-  const viTienMat = await chenVi('Ví tiền mặt', 'cash', 2500000, 'Chi tiêu ăn uống và đi lại hàng ngày');
+  const viTienMat = await chenVi('Tiền mặt', 'cash', 2500000, 'Chi tiêu ăn uống và đi lại hàng ngày');
   const viNganHang = await chenVi(
     'Tài khoản Vietcombank',
     'bank',
     3200000,
     'Tài khoản nhận lương 4,5 triệu và thanh toán hóa đơn'
   );
-  const viMoMo = await chenVi('Ví MoMo', 'ewallet', 2000000, 'Thanh toán dịch vụ và mua sắm online');
+  const viMoMo = await chenVi('MoMo', 'ewallet', 2000000, 'Thanh toán dịch vụ và mua sắm online');
 
   const homNay = layNgayHomNayVN();
   const [nam, thang, ngayHienTai] = homNay.split('-').map(Number);
@@ -246,7 +246,7 @@ async function napDuLieuMauChoTaiKhoan(maNguoiDung, ketNoi) {
     );
   }
 
-  // Tạo giao dịch chuyển tiền nội bộ giữa các ví
+  // Tạo giao dịch chuyển tiền nội bộ giữa các nguồn tiền
   await ketNoi.query(
     `INSERT INTO chuyen_tien_vi (ma_nguoi_dung, ma_vi_nguon, ma_vi_dich, so_tien, ngay_chuyen, ghi_chu)
      VALUES (?, ?, ?, 500000, ?, 'Rút tiền mặt chi tiêu tuần từ ATM')`,

@@ -3,11 +3,11 @@
 Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho ứng dụng **Quản lý Tài chính Cá nhân**.
 
 ## Danh sách 18 bảng (Tên tiếng Việt không dấu)
-1. `nguoi_dung`: Tài khoản người dùng, thông tin đăng nhập, chu kỳ lương và gói dịch vụ.
-2. `vi_tien`: Các ví tiền (tiền mặt, ngân hàng, ví điện tử) và số dư hiện tại.
-3. `chuyen_tien_vi`: Lịch sử chuyển tiền nội bộ giữa các ví.
+1. `nguoi_dung`: Tài khoản người dùng, trạng thái khóa, thông tin đăng nhập, chu kỳ lương và gói dịch vụ.
+2. `vi_tien`: Các nguồn tiền (tiền mặt, ngân hàng, thanh toán điện tử) và số dư hiện tại.
+3. `chuyen_tien_vi`: Lịch sử chuyển tiền nội bộ giữa các nguồn tiền.
 4. `danh_muc`: Danh mục thu nhập và chi tiêu.
-5. `giao_dich`: Lịch sử giao dịch thu, chi gắn với ví và danh mục.
+5. `giao_dich`: Lịch sử giao dịch thu, chi gắn với nguồn tiền và danh mục.
 6. `mau_giao_dich`: Mẫu ghi nhanh giao dịch 1 chạm.
 7. `ngan_sach`: Hạn mức ngân sách theo danh mục và chu kỳ thời gian.
 8. `muc_tieu_tiet_kiem`: Các mục tiêu tích lũy tài chính.
@@ -29,5 +29,6 @@ Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho 
 ## Cập nhật database đã tồn tại cho khu vực quản trị
 - Trên môi trường local, backend thêm cột nguồn gói và bảng nhật ký quản trị khi khởi tạo schema.
 - Với database triển khai sẵn (ví dụ Vercel/TiDB), chạy một lần `database/migrations/001_quan_tri_goi_dich_vu.sql` trước khi cập nhật backend. Tệp này chỉ dành cho database chưa có cột `nguon_goi_dich_vu`.
+- Với database đã triển khai, chạy một lần `database/migrations/002_khoa_tai_khoan.sql` để thêm trạng thái khóa tài khoản. Backend local sẽ tự thêm cột này khi khởi động.
 - Đặt `ADMIN_EMAILS` trong môi trường backend thành danh sách email tài khoản admin, phân tách bằng dấu phẩy. Không dùng email này ở frontend để cấp quyền; API luôn xác minh ở backend.
 - Gói Pro được admin cấp là quyền thủ công 30/365 ngày, không tạo đơn hàng hay ghi nhận thanh toán. Mọi lần điều chỉnh cần có lý do và được lưu trong `nhat_ky_quan_tri_goi`.

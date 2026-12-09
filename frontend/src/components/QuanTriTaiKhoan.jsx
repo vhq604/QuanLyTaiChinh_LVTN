@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { BadgeCheck, Crown, RefreshCw, Search, ShieldCheck, Users } from 'lucide-react';
+import { BadgeCheck, Crown, LockKeyhole, RefreshCw, Search, ShieldCheck, UnlockKeyhole, Users } from 'lucide-react';
 import { goiApi } from '../lib/goiApi.js';
 
 const CAC_GOI = [
@@ -79,6 +79,28 @@ export function QuanTriTaiKhoan() {
     }
   }
 
+  async function capNhatTrangThai(user) {
+    const biKhoaMoi = !user.bi_khoa;
+    const hanhDong = biKhoaMoi ? 'khóa' : 'mở khóa';
+    if (!window.confirm(`Bạn có chắc muốn ${hanhDong} tài khoản ${user.email}?`)) return;
+
+    setDangCapNhat(user.id);
+    setLoi('');
+    setThongBao('');
+    try {
+      await goiApi(`/api/admin/users/${user.id}/status`, {
+        method: 'PATCH',
+        body: JSON.stringify({ bi_khoa: biKhoaMoi }),
+      });
+      setThongBao(`Đã ${hanhDong} tài khoản ${user.email}.`);
+      await taiDuLieu();
+    } catch (err) {
+      setLoi(err instanceof Error ? err.message : `Không thể ${hanhDong} tài khoản.`);
+    } finally {
+      setDangCapNhat(null);
+    }
+  }
+
   const theTongQuan = [
     { nhan: 'Tổng tài khoản', giaTri: tongQuan?.tong_tai_khoan ?? '—', icon: Users, mau: 'text-slate-700 dark:text-slate-200' },
     { nhan: 'Đang dùng Free', giaTri: tongQuan?.goi_free ?? '—', icon: BadgeCheck, mau: 'text-slate-700 dark:text-slate-200' },
@@ -140,22 +162,23 @@ export function QuanTriTaiKhoan() {
         </label>
 
         <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
-          <table className="w-full min-w-[780px] text-left text-sm">
+          <table className="w-full min-w-[920px] text-left text-sm">
             <thead className="bg-slate-50 dark:bg-slate-800/70 text-xs text-slate-600 dark:text-slate-300">
-              <tr><th className="px-4 py-3">Tài khoản</th><th className="px-4 py-3">Gói hiện tại</th><th className="px-4 py-3">Hết hạn</th><th className="px-4 py-3">Gói cần đặt</th><th className="px-4 py-3">Thao tác</th></tr>
+              <tr><th className="px-4 py-3">Tài khoản</th><th className="px-4 py-3">Trạng thái</th><th className="px-4 py-3">Gói hiện tại</th><th className="px-4 py-3">Hết hạn</th><th className="px-4 py-3">Gói cần đặt</th><th className="px-4 py-3">Thao tác</th></tr>
             </thead>
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {dsNguoiDung.map((user) => (
                 <tr key={user.id}>
                   <td className="px-4 py-3"><div className="font-medium">{user.ho_ten}</div><div className="text-xs text-slate-600 dark:text-slate-300">{user.email} · ID {user.id}</div></td>
+                  <td className="px-4 py-3"><span className={`inline-flex rounded-full px-2 py-1 text-xs font-medium ${user.bi_khoa ? 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-200' : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-200'}`}>{user.bi_khoa ? 'Đã khóa' : 'Đang hoạt động'}</span></td>
                   <td className="px-4 py-3"><div>{CAC_GOI.find((g) => g.ma === user.goi_dich_vu)?.ten ?? user.goi_dich_vu}</div><div className="text-xs text-slate-600 dark:text-slate-300">{user.goi_dich_vu !== 'free' && user.ngay_het_han_goi && new Date(String(user.ngay_het_han_goi).replace(' ', 'T') + 'Z') <= new Date() ? 'Đã hết hạn' : user.nguon_goi_dich_vu === 'admin' ? 'Quyền admin cấp' : user.goi_dich_vu === 'free' ? 'Gói miễn phí' : 'Thanh toán'}</div></td>
                   <td className="px-4 py-3 text-xs">{dinhDangNgay(user.ngay_het_han_goi)}</td>
                   <td className="px-4 py-3"><label className="sr-only" htmlFor={`goi-user-${user.id}`}>Gói mới cho {user.email}</label><select id={`goi-user-${user.id}`} value={goiNhap[user.id] ?? user.goi_dich_vu} onChange={(e) => setGoiNhap((cu) => ({ ...cu, [user.id]: e.target.value }))} className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5 text-xs">{CAC_GOI.map((goi) => <option key={goi.ma} value={goi.ma}>{goi.ten}</option>)}</select></td>
-                  <td className="px-4 py-3"><button type="button" disabled={dangCapNhat === user.id} onClick={() => void capNhatGoi(user)} className="rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-60">{dangCapNhat === user.id ? 'Đang lưu…' : 'Cập nhật'}</button></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-2"><button type="button" disabled={dangCapNhat === user.id || user.la_quan_tri} onClick={() => void capNhatGoi(user)} className="rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50">{dangCapNhat === user.id ? 'Đang lưu…' : 'Cập nhật'}</button>{!user.la_quan_tri && <button type="button" disabled={dangCapNhat === user.id} onClick={() => void capNhatTrangThai(user)} title={user.bi_khoa ? 'Mở khóa tài khoản' : 'Khóa tài khoản'} className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50 ${user.bi_khoa ? 'border-emerald-300 text-emerald-800 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/50' : 'border-rose-300 text-rose-800 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-950/50'}`}>{user.bi_khoa ? <UnlockKeyhole className="h-3.5 w-3.5" /> : <LockKeyhole className="h-3.5 w-3.5" />}{user.bi_khoa ? 'Mở khóa' : 'Khóa'}</button>}</div></td>
                 </tr>
               ))}
-              {!dangTai && dsNguoiDung.length === 0 && <tr><td colSpan="5" className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">Không tìm thấy tài khoản phù hợp.</td></tr>}
-              {dangTai && <tr><td colSpan="5" className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">Đang tải danh sách…</td></tr>}
+              {!dangTai && dsNguoiDung.length === 0 && <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">Không tìm thấy tài khoản phù hợp.</td></tr>}
+              {dangTai && <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">Đang tải danh sách…</td></tr>}
             </tbody>
           </table>
         </div>

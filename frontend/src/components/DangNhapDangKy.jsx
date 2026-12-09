@@ -10,7 +10,13 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
   const [matKhau, setMatKhau] = useState('');
   const [xacNhanMatKhau, setXacNhanMatKhau] = useState('');
   const [dangTai, setDangTai] = useState(false);
-  const [loi, setLoi] = useState(null);
+  const [loi, setLoi] = useState(() => {
+    if (typeof window === 'undefined') return null;
+    const thamSo = new URLSearchParams(window.location.search);
+    if (thamSo.get('auth_error') !== 'locked') return null;
+    window.history.replaceState({}, '', window.location.pathname);
+    return 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
+  });
   const [hienHuongDanNhanh, setHienHuongDanNhanh] = useState(false);
 
   async function xuLyGuiBieuMau(suKien) {
@@ -73,7 +79,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
             Kiểm soát dòng tiền cá nhân với dự báo chi tiêu và ngân sách thông minh
           </h1>
           <p className="mt-4 text-slate-300 text-base leading-relaxed max-w-lg">
-            Ghi nhận thu chi đa ví, theo dõi xu hướng biến động theo danh mục, nhận cảnh báo nguy cơ vượt hạn mức cuối kỳ và lập kế hoạch theo phương pháp 50/30/20 hoặc 6 chiếc lọ.
+            Ghi nhận thu chi nhiều nguồn tiền, theo dõi xu hướng biến động theo danh mục, nhận cảnh báo nguy cơ vượt hạn mức cuối kỳ và lập kế hoạch theo phương pháp 50/30/20 hoặc 6 chiếc lọ.
           </p>
 
           <div className="mt-10 space-y-5 border-t border-slate-800 pt-8 max-w-lg">
@@ -152,7 +158,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             {cheDo === 'login'
               ? 'Nhập thông tin tài khoản để tiếp tục theo dõi tài chính.'
-              : 'Khởi tạo ví và danh mục thu chi mặc định hoàn toàn miễn phí.'}
+              : 'Khởi tạo nguồn tiền và danh mục thu chi mặc định hoàn toàn miễn phí.'}
           </p>
 
           {loi && (
@@ -267,7 +273,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
                     <strong className="text-slate-900 dark:text-slate-100">1. Tạo tài khoản:</strong> Đăng ký tài khoản cá nhân để bắt đầu sử dụng ứng dụng.
                   </li>
                   <li>
-                    <strong className="text-slate-900 dark:text-slate-100">2. Thiết lập ví & ghi thu chi:</strong> Khai báo số dư ví và ghi nhận giao dịch để tự động đồng bộ.
+                    <strong className="text-slate-900 dark:text-slate-100">2. Thiết lập nguồn tiền & ghi thu chi:</strong> Khai báo số dư nguồn tiền và ghi nhận giao dịch để tự động đồng bộ.
                   </li>
                   <li>
                     <strong className="text-slate-900 dark:text-slate-100">3. Lập ngân sách thông minh:</strong> Chọn gợi ý 50/30/20 hoặc 6 chiếc lọ để tạo hạn mức nhanh.

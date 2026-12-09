@@ -110,7 +110,7 @@ boDinhTuyenThongKeVaThuThach.get('/analytics/export-csv', yeuCauDangNhap, async 
     sql += ` ORDER BY gd.ngay_giao_dich DESC, gd.id DESC`;
 
     const dsDong = await truyVan(sql, thamSo);
-    const tieuDe = ['Ngày giao dịch', 'Loại', 'Ví tiền', 'Danh mục', 'Số tiền (VNĐ)', 'Ghi chú']
+    const tieuDe = ['Ngày giao dịch', 'Loại', 'Nguồn tiền', 'Danh mục', 'Số tiền (VNĐ)', 'Ghi chú']
       .map(maHoaOExcelCsv)
       .join(',');
 

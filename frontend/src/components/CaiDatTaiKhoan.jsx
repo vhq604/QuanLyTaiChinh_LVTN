@@ -145,8 +145,8 @@ export function CaiDatTaiKhoan({
           <div className="text-sm font-medium text-slate-800 dark:text-slate-200">{nguoiDung.quyen_han.ten_goi}</div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {nguoiDung.quyen_han.la_pro
-              ? `${nguoiDung.quyen_han.nguon_quyen === 'admin' ? 'Quyền Pro do quản trị viên cấp' : 'Hiệu lực đến ' + dinhDangHanVN(hanHieuLuc)} · Không giới hạn ví, ngân sách, 6 chiếc lọ, xuất CSV và tắt quảng cáo.`
-              : 'Giới hạn 3 ví tiền, 6 ngân sách. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).'}
+              ? `${nguoiDung.quyen_han.nguon_quyen === 'admin' ? 'Quyền Pro do quản trị viên cấp' : 'Hiệu lực đến ' + dinhDangHanVN(hanHieuLuc)} · Không giới hạn nguồn tiền, ngân sách, 6 chiếc lọ, xuất CSV và tắt quảng cáo.`
+              : 'Giới hạn 3 nguồn tiền, 6 ngân sách. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).'}
           </p>
         </div>
 

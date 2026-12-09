@@ -49,7 +49,7 @@ import { QuanTriTaiKhoan } from './components/QuanTriTaiKhoan.jsx';
 const MUC_DIEU_HUONG = [
   { id: 'tong-quan', nhan: 'Tổng quan', bieuTuong: LayoutDashboard },
   { id: 'giao-dich', nhan: 'Giao dịch', bieuTuong: ArrowLeftRight },
-  { id: 'vi-va-danh-muc', nhan: 'Ví & Danh mục', bieuTuong: WalletIcon },
+  { id: 'vi-va-danh-muc', nhan: 'Nguồn tiền & Danh mục', bieuTuong: WalletIcon },
   { id: 'ngan-sach', nhan: 'Ngân sách', bieuTuong: Target },
   { id: 'goi-y-thong-minh', nhan: 'Gợi ý thông minh', bieuTuong: Sparkles },
   { id: 'tiet-kiem-vay-no', nhan: 'Tiết kiệm & Vay nợ', bieuTuong: PiggyBank },
@@ -938,7 +938,7 @@ export default function UngDungChinh() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví tiền</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền</label>
                   <select
                     required
                     value={viNhanh}

@@ -1,6 +1,6 @@
 import express from 'express';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
-import { yeuCauDangNhap, yeuCauQuanTri } from '../middleware/xacThucJwt.js';
+import { laTaiKhoanQuanTri, yeuCauDangNhap, yeuCauQuanTri } from '../middleware/xacThucJwt.js';
 import { chuyenSangDatetimeMySQL, layHanGoiLamMocGiaHan } from '../utils/tienIchNgay.js';
 
 const boDinhTuyenQuanTri = express.Router();
@@ -24,14 +24,39 @@ boDinhTuyenQuanTri.get('/users', async (req, res, next) => {
     const tuKhoa = String(req.query.q || '').trim().slice(0, 100);
     const locGoi = ['free', 'pro_monthly', 'pro_yearly', 'all'].includes(req.query.plan) ? req.query.plan : 'all';
     const dsNguoiDung = await truyVan(
-      `SELECT id, ho_ten, email, goi_dich_vu, nguon_goi_dich_vu, ngay_het_han_goi, ngay_tao
+      `SELECT id, ho_ten, email, bi_khoa, goi_dich_vu, nguon_goi_dich_vu, ngay_het_han_goi, ngay_tao
        FROM nguoi_dung
        WHERE (? = '' OR ho_ten LIKE ? OR email LIKE ? OR CAST(id AS CHAR) = ?)
          AND (? = 'all' OR goi_dich_vu = ?)
        ORDER BY ngay_tao DESC LIMIT 200`,
       [tuKhoa, `%${tuKhoa}%`, `%${tuKhoa}%`, tuKhoa, locGoi, locGoi]
     );
-    res.json({ ds_nguoi_dung: dsNguoiDung });
+    res.json({ ds_nguoi_dung: dsNguoiDung.map((user) => ({ ...user, la_quan_tri: laTaiKhoanQuanTri(user.email) })) });
+  } catch (loi) { next(loi); }
+});
+
+boDinhTuyenQuanTri.patch('/users/:id/status', async (req, res, next) => {
+  try {
+    const maNguoiDung = Number(req.params.id);
+    const biKhoa = req.body?.bi_khoa;
+    if (!Number.isSafeInteger(maNguoiDung) || maNguoiDung < 1) {
+      return res.status(400).json({ error: 'Mã tài khoản không hợp lệ.' });
+    }
+    if (typeof biKhoa !== 'boolean') {
+      return res.status(400).json({ error: 'Trạng thái khóa tài khoản không hợp lệ.' });
+    }
+    if (maNguoiDung === req.nguoiDung.id) {
+      return res.status(400).json({ error: 'Không thể tự khóa tài khoản quản trị đang đăng nhập.' });
+    }
+
+    const dsUser = await truyVan('SELECT id, email FROM nguoi_dung WHERE id = ?', [maNguoiDung]);
+    if (!dsUser.length) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
+    if (laTaiKhoanQuanTri(dsUser[0].email)) {
+      return res.status(400).json({ error: 'Không thể khóa tài khoản quản trị.' });
+    }
+
+    await truyVan('UPDATE nguoi_dung SET bi_khoa = ? WHERE id = ?', [biKhoa ? 1 : 0, maNguoiDung]);
+    res.json({ message: biKhoa ? 'Đã khóa tài khoản.' : 'Đã mở khóa tài khoản.', bi_khoa: biKhoa });
   } catch (loi) { next(loi); }
 });
 

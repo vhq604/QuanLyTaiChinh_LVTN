@@ -305,7 +305,7 @@ export async function tinhThongKeVaXuHuong(maNguoiDung, ngayBatDau, ngayKetThuc,
   const chenhLech = Number(tongHop.tong_thu) - Number(tongHop.tong_chi);
   const tyLeTietKiem = tongHop.tong_thu > 0 ? Number(((chenhLech / tongHop.tong_thu) * 100).toFixed(1)) : 0;
 
-  // Tính Tài sản ròng = Tổng ví + Mục tiêu tiết kiệm + Cho vay chưa thu - Đi vay chưa trả
+  // Tính tài sản ròng = Tổng số dư nguồn tiền + mục tiêu tiết kiệm + cho vay chưa thu - đi vay chưa trả
   const tongViRow = await truyVan(`SELECT COALESCE(SUM(so_du_hien_tai), 0) AS tong FROM vi_tien WHERE ma_nguoi_dung = ?`, [
     maNguoiDung,
   ]);

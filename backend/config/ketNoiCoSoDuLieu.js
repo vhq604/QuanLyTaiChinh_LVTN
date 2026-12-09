@@ -82,6 +82,14 @@ export async function khoiTaoCoSoDuLieu() {
         "ALTER TABLE nguoi_dung ADD COLUMN nguon_goi_dich_vu ENUM('paid', 'admin') NOT NULL DEFAULT 'paid' AFTER goi_dich_vu"
       );
     }
+    const [cotBiKhoa] = await ketNoiTam.query(
+      `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'nguoi_dung' AND COLUMN_NAME = 'bi_khoa'`,
+      [CAU_HINH_MYSQL.database]
+    );
+    if (cotBiKhoa.length === 0) {
+      await ketNoiTam.query('ALTER TABLE nguoi_dung ADD COLUMN bi_khoa TINYINT(1) NOT NULL DEFAULT 0 AFTER mat_khau_ma_hoa');
+    }
     await ketNoiTam.query(`
       CREATE TABLE IF NOT EXISTS nhat_ky_quan_tri_goi (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

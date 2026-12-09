@@ -119,7 +119,7 @@ boDinhTuyenXacThuc.get('/google/callback', async (req, res, next) => {
         await taoDanhMucMacDinhChoNguoiDung(uid, ketNoi);
         await ketNoi.query(
           `INSERT INTO vi_tien (ma_nguoi_dung, ten_vi, loai_vi, so_du_ban_dau, so_du_hien_tai, mo_ta)
-           VALUES (?, 'Ví tiền mặt', 'cash', 0, 0, 'Ví mặc định khởi tạo khi đăng ký')`, [uid]
+           VALUES (?, 'Tiền mặt', 'cash', 0, 0, 'Nguồn tiền mặc định khởi tạo khi đăng ký')`, [uid]
         );
         await taoMauGhiNhanhMacDinh(uid, ketNoi);
       }
@@ -135,8 +135,12 @@ boDinhTuyenXacThuc.get('/google/callback', async (req, res, next) => {
     });
 
     const dsNguoiDung = await truyVan(
-      `SELECT id, email FROM nguoi_dung WHERE id = ?`, [maNguoiDung]
+      `SELECT id, email, bi_khoa FROM nguoi_dung WHERE id = ?`, [maNguoiDung]
     );
+    if (dsNguoiDung[0]?.bi_khoa) {
+      xoaCookiePhien(res);
+      return res.redirect('/?auth_error=locked');
+    }
     datCookiePhien(res, taoMaJwt(dsNguoiDung[0].id, dsNguoiDung[0].email));
     return res.redirect('/');
   } catch (loi) {
@@ -153,7 +157,9 @@ function datCookiePhien(res, token) {
 
 function xoaCookiePhien(res) {
   const secure = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL) ? '; Secure' : '';
-  res.setHeader('Set-Cookie', `${TEN_COOKIE_PHien}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+  const cookieMoi = `${TEN_COOKIE_PHien}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`;
+  const cookieHienTai = res.getHeader('Set-Cookie');
+  res.setHeader('Set-Cookie', [...(Array.isArray(cookieHienTai) ? cookieHienTai : cookieHienTai ? [cookieHienTai] : []), cookieMoi]);
 }
 
 // API Đăng ký tài khoản mới
@@ -184,11 +190,11 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
       );
       const uid = kq.insertId;
 
-      // Khởi tạo danh mục mặc định, 1 ví tiền mặt và mẫu ghi nhanh cho người dùng mới
+      // Khởi tạo danh mục mặc định, nguồn tiền mặt và mẫu ghi nhanh cho người dùng mới
       await taoDanhMucMacDinhChoNguoiDung(uid, ketNoi);
       await ketNoi.query(
         `INSERT INTO vi_tien (ma_nguoi_dung, ten_vi, loai_vi, so_du_ban_dau, so_du_hien_tai, mo_ta)
-         VALUES (?, 'Ví tiền mặt', 'cash', 0, 0, 'Ví mặc định khởi tạo khi đăng ký')`,
+         VALUES (?, 'Tiền mặt', 'cash', 0, 0, 'Nguồn tiền mặc định khởi tạo khi đăng ký')`,
         [uid]
       );
       await taoMauGhiNhanhMacDinh(uid, ketNoi);
@@ -222,7 +228,7 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
 
     const emailChuan = email.trim().toLowerCase();
     const dsNguoiDung = await truyVan(
-      `SELECT id, ho_ten, email, mat_khau_ma_hoa, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
+      `SELECT id, ho_ten, email, mat_khau_ma_hoa, bi_khoa, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
        FROM nguoi_dung WHERE email = ?`,
       [emailChuan]
     );
@@ -230,6 +236,9 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
 
     if (!dong || !kiemTraMatKhau(mat_khau, dong.mat_khau_ma_hoa)) {
       return res.status(401).json({ error: 'Email hoặc mật khẩu không chính xác.' });
+    }
+    if (dong.bi_khoa) {
+      return res.status(403).json({ error: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.' });
     }
 
     const token = taoMaJwt(dong.id, dong.email);

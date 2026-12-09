@@ -15,7 +15,7 @@ const NHAN_PHUONG_THUC = {
 };
 
 const BANG_SO_SANH = [
-  { tinhNang: 'Số lượng ví tiền quản lý', coBan: 'Tối đa 3 ví', pro: 'Không giới hạn' },
+  { tinhNang: 'Số lượng nguồn tiền quản lý', coBan: 'Tối đa 3 nguồn tiền', pro: 'Không giới hạn' },
   { tinhNang: 'Số hạn mức ngân sách', coBan: 'Tối đa 6 ngân sách', pro: 'Không giới hạn' },
   { tinhNang: 'Gợi ý phân bổ thông minh', coBan: 'Quy tắc 50/30/20', pro: '50/30/20 + 6 chiếc lọ (JARS) & Áp dụng 1 chạm' },
   { tinhNang: 'Biểu đồ dự báo lũy kế cuối kỳ', coBan: 'Khóa', pro: 'Mở khóa đầy đủ' },
@@ -154,7 +154,7 @@ export function NangCapGoiPro({ dangHoatDong, quyenHan, khiCapNhatQuyenHan, khiM
         {duLieuTrangThai && (
           <div className="mt-5 grid grid-cols-1 gap-4 border-t border-slate-100 dark:border-slate-800 pt-4 sm:grid-cols-3 text-xs">
             <div>
-              <div className="text-slate-500 dark:text-slate-400">Ví tiền đang sử dụng</div>
+              <div className="text-slate-500 dark:text-slate-400">Nguồn tiền đang sử dụng</div>
               <div className="font-mono-num mt-1 text-base font-bold text-slate-900 dark:text-slate-100">
                 {duLieuTrangThai.thong_ke_su_dung.so_vi} / {quyenHan.toi_da_vi ?? 'Không giới hạn'}
               </div>

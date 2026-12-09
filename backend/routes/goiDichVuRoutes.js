@@ -148,7 +148,7 @@ const DANH_SACH_GOI = [
     so_ngay_hieu_luc: 0,
     nhan_chu_ky: 'Miễn phí trọn đời',
     quyen_loi: [
-      'Tối đa 3 ví tiền',
+      'Tối đa 3 nguồn tiền',
       'Tối đa 6 hạn mức ngân sách',
       'Gợi ý phân bổ 50/30/20 cơ bản',
       'Thống kê thu chi cơ bản (kèm quảng cáo)',
@@ -162,7 +162,7 @@ const DANH_SACH_GOI = [
     so_ngay_hieu_luc: 30,
     nhan_chu_ky: '49.000 đ / 30 ngày',
     quyen_loi: [
-      'Không giới hạn ví tiền & ngân sách',
+      'Không giới hạn nguồn tiền & ngân sách',
       'Mở khóa quy tắc 6 chiếc lọ (JARS) & áp dụng 1 chạm',
       'Biểu đồ dự báo lũy kế cuối kỳ & xuất file CSV',
       'Trải nghiệm không quảng cáo tài trợ',
@@ -177,7 +177,7 @@ const DANH_SACH_GOI = [
     nhan_chu_ky: '399.000 đ / 365 ngày (Tiết kiệm 32%)',
     quyen_loi: [
       'Đầy đủ toàn bộ tính năng Pro Tháng trong 12 tháng',
-      'Không giới hạn ví, ngân sách & xuất báo cáo CSV',
+      'Không giới hạn nguồn tiền, ngân sách & xuất báo cáo CSV',
       'Quy tắc 6 chiếc lọ & dự báo dòng tiền chuyên sâu',
       'Loại bỏ hoàn toàn quảng cáo suốt cả năm',
     ],

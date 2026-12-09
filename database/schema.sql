@@ -15,6 +15,7 @@ CREATE TABLE IF NOT EXISTS nguoi_dung (
     ho_ten VARCHAR(150) NOT NULL,
     email VARCHAR(191) NOT NULL UNIQUE,
     mat_khau_ma_hoa VARCHAR(255) NOT NULL,
+    bi_khoa TINYINT(1) NOT NULL DEFAULT 0,
     anh_dai_dien VARCHAR(255) DEFAULT NULL,
     ngay_chot_luong TINYINT UNSIGNED NOT NULL DEFAULT 1,
     goi_dich_vu ENUM('free', 'pro_monthly', 'pro_yearly') NOT NULL DEFAULT 'free',

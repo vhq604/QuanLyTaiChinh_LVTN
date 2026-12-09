@@ -178,7 +178,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
         });
         setMoHopThoai(false);
         await taiDanhSachGiaoDich();
-        khiDuLieuThayDoi('Đã cập nhật giao dịch và đồng bộ số dư ví.');
+        khiDuLieuThayDoi('Đã cập nhật giao dịch và đồng bộ số dư nguồn tiền.');
       } else {
         const ketQua = await goiApi('/api/transactions', {
           method: 'POST',
@@ -211,11 +211,11 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
   }
 
   async function xuLyXoaGiaoDich(gd) {
-    if (!window.confirm(`Xóa giao dịch ${gd.ten_danh_muc || ''} trị giá ${dinhDangTienVND(gd.so_tien)}? Số dư ví sẽ được cập nhật lại.`)) return;
+    if (!window.confirm(`Xóa giao dịch ${gd.ten_danh_muc || ''} trị giá ${dinhDangTienVND(gd.so_tien)}? Số dư nguồn tiền sẽ được cập nhật lại.`)) return;
     try {
       await goiApi(`/api/transactions/${gd.id}`, { method: 'DELETE' });
       await taiDanhSachGiaoDich();
-      khiDuLieuThayDoi('Đã xóa giao dịch và hoàn trả số dư ví.');
+      khiDuLieuThayDoi('Đã xóa giao dịch và hoàn trả số dư nguồn tiền.');
     } catch (err) {
       setLoi(err instanceof Error ? err.message : 'Không thể xóa giao dịch.');
     }
@@ -360,7 +360,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
             }}
             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-950 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
           >
-            <option value="">Tất cả ví tiền</option>
+            <option value="">Tất cả nguồn tiền</option>
             {dsVi.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.ten_vi}
@@ -465,7 +465,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
                   <tr>
                     <th className="px-6 py-3">Ngày</th>
                     <th className="px-6 py-3">Danh mục</th>
-                    <th className="px-6 py-3">Ví tiền</th>
+                    <th className="px-6 py-3">Nguồn tiền</th>
                     <th className="px-6 py-3">Ghi chú</th>
                     <th className="px-6 py-3 text-right">Số tiền</th>
                     <th className="px-6 py-3 text-right">Thao tác</th>
@@ -653,7 +653,7 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví tiền</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền</label>
                   <select
                     required
                     value={maVi}

@@ -43,7 +43,7 @@ boDinhTuyenTietKiemVayNo.post('/savings-goals', yeuCauDangNhap, async (req, res,
     if (viId) {
       const dsVi = await truyVan(`SELECT id FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ?`, [viId, req.nguoiDung.id]);
       if (dsVi.length === 0) {
-        return res.status(404).json({ error: 'Ví liên kết không tồn tại.' });
+        return res.status(404).json({ error: 'Nguồn tiền liên kết không tồn tại.' });
       }
     }
 
@@ -164,10 +164,10 @@ boDinhTuyenTietKiemVayNo.post('/savings-goals/:id/contribute', yeuCauDangNhap, a
           [viChonId, req.nguoiDung.id]
         );
         if (dsVi.length === 0) {
-          throw new LoiHttp(404, 'Không tìm thấy ví nguồn.');
+          throw new LoiHttp(404, 'Không tìm thấy nguồn tiền chuyển đi.');
         }
         if (dsVi[0].so_du_hien_tai < soTienNap) {
-          throw new LoiHttp(400, 'Số dư ví nguồn không đủ để trích tiết kiệm.');
+          throw new LoiHttp(400, 'Số dư nguồn tiền chuyển đi không đủ để trích tiết kiệm.');
         }
         await ketNoi.query(`UPDATE vi_tien SET so_du_hien_tai = so_du_hien_tai - ? WHERE id = ?`, [soTienNap, viChonId]);
       }
@@ -309,10 +309,10 @@ boDinhTuyenTietKiemVayNo.post('/loans/:id/payments', yeuCauDangNhap, async (req,
           [viChonId, req.nguoiDung.id]
         );
         if (dsVi.length === 0) {
-          throw new LoiHttp(404, 'Không tìm thấy ví.');
+          throw new LoiHttp(404, 'Không tìm thấy nguồn tiền.');
         }
         if (khoan.loai_khoan === 'borrow' && dsVi[0].so_du_hien_tai < soTienTra) {
-          throw new LoiHttp(400, 'Số dư ví không đủ để trả nợ.');
+          throw new LoiHttp(400, 'Số dư nguồn tiền không đủ để trả nợ.');
         }
         const bienDong = khoan.loai_khoan === 'lend' ? soTienTra : -soTienTra;
         await ketNoi.query(`UPDATE vi_tien SET so_du_hien_tai = so_du_hien_tai + ? WHERE id = ?`, [bienDong, viChonId]);

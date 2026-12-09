@@ -17,18 +17,18 @@ import {
 const CAC_BUOC_HUONG_DAN = [
   {
     soThuTu: '01',
-    tieuDe: 'Thiết lập Ví tiền và Danh mục thu chi',
-    moTa: 'Khai báo các nguồn tiền hiện có (Ví tiền mặt, Tài khoản ngân hàng, Ví điện tử) kèm số dư ban đầu. Kiểm tra các danh mục mặc định hoặc tạo thêm danh mục phù hợp với thói quen chi tiêu cá nhân.',
-    meoSuDung: 'Số dư từng ví sẽ tự động tăng hoặc giảm mỗi khi bạn ghi nhận giao dịch thu nhập hoặc chi tiêu.',
-    nhanNut: 'Mở Ví & Danh mục',
+    tieuDe: 'Thiết lập nguồn tiền và Danh mục thu chi',
+    moTa: 'Khai báo các nguồn tiền hiện có (Nguồn tiền mặt, Tài khoản ngân hàng, Tài khoản thanh toán điện tử) kèm số dư ban đầu. Kiểm tra các danh mục mặc định hoặc tạo thêm danh mục phù hợp với thói quen chi tiêu cá nhân.',
+    meoSuDung: 'Số dư từng nguồn tiền sẽ tự động tăng hoặc giảm mỗi khi bạn ghi nhận giao dịch thu nhập hoặc chi tiêu.',
+    nhanNut: 'Mở Nguồn tiền & Danh mục',
     trangDich: 'vi-va-danh-muc',
     bieuTuong: WalletIcon,
   },
   {
     soThuTu: '02',
     tieuDe: 'Ghi nhận giao dịch thu nhập và chi tiêu hàng ngày',
-    moTa: 'Sử dụng nút "Ghi giao dịch" ở góc trên bên phải ở bất kỳ màn hình nào, hoặc vào mục Giao dịch để ghi lại khoản thu/chi, chọn ví, danh mục, ngày phát sinh và ghi chú. Bạn có thể lọc và tìm kiếm giao dịch theo thời gian.',
-    meoSuDung: 'Khi xóa hoặc sửa số tiền giao dịch, hệ thống tự động hoàn trả và tính lại số dư ví chính xác.',
+    moTa: 'Sử dụng nút "Ghi giao dịch" ở góc trên bên phải ở bất kỳ màn hình nào, hoặc vào mục Giao dịch để ghi lại khoản thu/chi, chọn nguồn tiền, danh mục, ngày phát sinh và ghi chú. Bạn có thể lọc và tìm kiếm giao dịch theo thời gian.',
+    meoSuDung: 'Khi xóa hoặc sửa số tiền giao dịch, hệ thống tự động hoàn trả và tính lại số dư nguồn tiền chính xác.',
     nhanNut: 'Đi tới Giao dịch',
     trangDich: 'giao-dich',
     bieuTuong: BookOpen,
@@ -92,7 +92,7 @@ export function HuongDanSuDung({
       .sort((a, b) => Number(b.trangDich === chuDeHienTai) - Number(a.trangDich === chuDeHienTai));
   }, [tuKhoa, chuDeHienTai]);
   const cacCotMoc = [
-    { nhan: 'Tạo ví tiền hoặc cập nhật số dư ban đầu', hoanThanh: daCoViCoSoDu, tab: 'vi-va-danh-muc' },
+    { nhan: 'Tạo nguồn tiền hoặc cập nhật số dư ban đầu', hoanThanh: daCoViCoSoDu, tab: 'vi-va-danh-muc' },
     { nhan: 'Ghi nhận giao dịch thu nhập / chi tiêu đầu tiên', hoanThanh: daCoGiaoDich, tab: 'giao-dich' },
     { nhan: 'Thiết lập ít nhất một ngân sách hoặc áp dụng gợi ý 50/30/20', hoanThanh: daCoNganSach, tab: 'goi-y-thong-minh' },
   ];
@@ -107,7 +107,7 @@ export function HuongDanSuDung({
               Hướng dẫn sử dụng Sổ Tài Chính Cá Nhân
             </h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-              Thực hiện lần lượt 6 bước dưới đây để làm quen nhanh với quy trình quản lý ví tiền, ghi chép giao dịch, dự báo ngân sách và phân tích xu hướng chi tiêu.
+              Thực hiện lần lượt 6 bước dưới đây để làm quen nhanh với quy trình quản lý nguồn tiền, ghi chép giao dịch, dự báo ngân sách và phân tích xu hướng chi tiêu.
             </p>
           </div>
 
@@ -226,7 +226,7 @@ export function HuongDanSuDung({
         })}
         {cacBuocHienThi.length === 0 && (
           <div role="status" className="md:col-span-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-sm text-slate-600 dark:text-slate-300">
-            Không tìm thấy hướng dẫn phù hợp. Thử từ khóa ngắn hơn, như “ngân sách” hoặc “ví”.
+            Không tìm thấy hướng dẫn phù hợp. Thử từ khóa ngắn hơn, như “ngân sách” hoặc “nguồn tiền”.
           </div>
         )}
       </div>

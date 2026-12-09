@@ -185,7 +185,7 @@ export function ThongKeVaXuHuong({ dangHoatDong, dsVi, ngayChotLuong, quyenHan, 
             onChange={(e) => setMaVi(e.target.value)}
             className="rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-950 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
           >
-            <option value="">Tất cả ví tiền</option>
+            <option value="">Tất cả nguồn tiền</option>
             {dsVi.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.ten_vi}

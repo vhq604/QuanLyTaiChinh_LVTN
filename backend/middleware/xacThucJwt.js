@@ -121,13 +121,17 @@ export async function yeuCauDangNhap(req, res, next) {
     }
 
     const cacDong = await truyVan(
-      `SELECT id, ho_ten, email, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
+      `SELECT id, ho_ten, email, bi_khoa, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
        FROM nguoi_dung WHERE id = ?`,
       [duLieuToken.sub]
     );
     const nguoiDung = cacDong[0];
     if (!nguoiDung) {
       res.status(401).json({ error: 'Tài khoản không tồn tại.' });
+      return;
+    }
+    if (nguoiDung.bi_khoa) {
+      res.status(403).json({ error: 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.' });
       return;
     }
 

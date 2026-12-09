@@ -53,7 +53,7 @@ boDinhTuyenGiaoDich.post('/transaction-templates', yeuCauDangNhap, async (req, r
       req.nguoiDung.id,
     ]);
     if (dsVi.length === 0 || dsDm.length === 0 || dsDm[0].loai_danh_muc !== loai_giao_dich) {
-      return res.status(400).json({ error: 'Ví hoặc danh mục không hợp lệ cho mẫu giao dịch.' });
+      return res.status(400).json({ error: 'Nguồn tiền hoặc danh mục không hợp lệ cho mẫu giao dịch.' });
     }
 
     const kq = await truyVan(
@@ -241,10 +241,10 @@ boDinhTuyenGiaoDich.post('/transactions', yeuCauDangNhap, async (req, res, next)
         [viId, req.nguoiDung.id]
       );
       if (dongVi.length === 0) {
-        throw new LoiHttp(404, 'Ví tiền không tồn tại.');
+        throw new LoiHttp(404, 'Nguồn tiền không tồn tại.');
       }
       if (loai_giao_dich === 'expense' && dongVi[0].so_du_hien_tai < soTienGd) {
-        throw new LoiHttp(400, 'Số dư ví không đủ để thực hiện giao dịch chi tiêu này (ví không thể âm).');
+        throw new LoiHttp(400, 'Số dư nguồn tiền không đủ để thực hiện giao dịch chi tiêu này.');
       }
 
       const [kq] = await ketNoi.query(
@@ -319,19 +319,19 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
         [viMoiId, req.nguoiDung.id]
       );
       if (dongViCu.length === 0 || dongViMoi.length === 0) {
-        throw new LoiHttp(404, 'Ví tiền không tồn tại.');
+        throw new LoiHttp(404, 'Nguồn tiền không tồn tại.');
       }
 
       if (gdCu.ma_vi === viMoiId) {
         if (dongViMoi[0].so_du_hien_tai + hoanTacCu + bienDongMoi < 0) {
-          throw new LoiHttp(400, 'Số dư ví không đủ sau khi chỉnh sửa giao dịch (ví không thể âm).');
+          throw new LoiHttp(400, 'Số dư nguồn tiền không đủ sau khi chỉnh sửa giao dịch.');
         }
       } else {
         if (dongViCu[0].so_du_hien_tai + hoanTacCu < 0) {
-          throw new LoiHttp(400, 'Không thể chuyển giao dịch thu nhập này sang ví khác vì ví gốc sẽ bị âm số dư.');
+          throw new LoiHttp(400, 'Không thể chuyển giao dịch thu nhập này sang nguồn tiền khác vì số dư nguồn tiền ban đầu sẽ bị âm.');
         }
         if (dongViMoi[0].so_du_hien_tai + bienDongMoi < 0) {
-          throw new LoiHttp(400, 'Số dư ví đích không đủ sau khi chỉnh sửa giao dịch (ví không thể âm).');
+          throw new LoiHttp(400, 'Số dư nguồn tiền nhận không đủ sau khi chỉnh sửa giao dịch.');
         }
       }
 
@@ -385,12 +385,12 @@ boDinhTuyenGiaoDich.delete('/transactions/:id', yeuCauDangNhap, async (req, res,
         [gdCu.ma_vi, req.nguoiDung.id]
       );
       if (dongVi.length === 0) {
-        throw new LoiHttp(404, 'Không tìm thấy ví liên kết.');
+        throw new LoiHttp(404, 'Không tìm thấy nguồn tiền liên kết.');
       }
       if (dongVi[0].so_du_hien_tai + hoanTac < 0) {
         throw new LoiHttp(
           400,
-          'Không thể xóa giao dịch thu nhập này vì số dư ví sẽ bị âm. Vui lòng xóa hoặc điều chỉnh các khoản chi liên quan trước.'
+          'Không thể xóa giao dịch thu nhập này vì số dư nguồn tiền sẽ bị âm. Vui lòng xóa hoặc điều chỉnh các khoản chi liên quan trước.'
         );
       }
 
@@ -399,7 +399,7 @@ boDinhTuyenGiaoDich.delete('/transactions/:id', yeuCauDangNhap, async (req, res,
     });
 
     await dongBoThuThachNguoiDung(req.nguoiDung.id);
-    res.json({ message: 'Đã xóa giao dịch và đồng bộ số dư ví.' });
+    res.json({ message: 'Đã xóa giao dịch và đồng bộ số dư nguồn tiền.' });
   } catch (loi) {
     next(loi);
   }

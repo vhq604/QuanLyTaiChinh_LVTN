@@ -5,7 +5,7 @@ import { LoiHttp, laNgayHopLe } from '../utils/tienIchNgay.js';
 
 const boDinhTuyenViVaDanhMuc = express.Router();
 
-// ==================== QUẢN LÝ VÍ TIỀN ====================
+// ==================== QUẢN LÝ NGUỒN TIỀN ====================
 
 boDinhTuyenViVaDanhMuc.get('/wallets', yeuCauDangNhap, async (req, res, next) => {
   try {
@@ -23,7 +23,7 @@ boDinhTuyenViVaDanhMuc.post('/wallets', yeuCauDangNhap, async (req, res, next) =
       const toiDa = req.nguoiDung.quyen_han.toi_da_vi ?? 3;
       if (kqDem[0].so_luong >= toiDa) {
         return res.status(403).json({
-          error: `Gói Cơ bản chỉ hỗ trợ tối đa ${toiDa} ví tiền. Nâng cấp Pro hoặc xem quảng cáo để mở khóa không giới hạn.`,
+          error: `Gói Cơ bản chỉ hỗ trợ tối đa ${toiDa} nguồn tiền. Nâng cấp Pro hoặc xem quảng cáo để mở khóa không giới hạn.`,
           upgrade_required: true,
           feature: 'unlimited_wallets',
         });
@@ -32,7 +32,7 @@ boDinhTuyenViVaDanhMuc.post('/wallets', yeuCauDangNhap, async (req, res, next) =
 
     const { ten_vi, loai_vi, so_du_ban_dau, mo_ta } = req.body ?? {};
     if (typeof ten_vi !== 'string' || !ten_vi.trim()) {
-      return res.status(400).json({ error: 'Tên ví không được để trống.' });
+      return res.status(400).json({ error: 'Tên nguồn tiền không được để trống.' });
     }
     const cacLoaiHopLe = ['cash', 'bank', 'ewallet', 'other'];
     const loaiHopLe = cacLoaiHopLe.includes(loai_vi) ? loai_vi : 'cash';
@@ -59,12 +59,12 @@ boDinhTuyenViVaDanhMuc.put('/wallets/:id', yeuCauDangNhap, async (req, res, next
     const maVi = Number(req.params.id);
     const tonTai = await truyVan(`SELECT id FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ?`, [maVi, req.nguoiDung.id]);
     if (tonTai.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy ví tiền.' });
+      return res.status(404).json({ error: 'Không tìm thấy nguồn tiền.' });
     }
 
     const { ten_vi, loai_vi, mo_ta } = req.body ?? {};
     if (typeof ten_vi !== 'string' || !ten_vi.trim()) {
-      return res.status(400).json({ error: 'Tên ví không được để trống.' });
+      return res.status(400).json({ error: 'Tên nguồn tiền không được để trống.' });
     }
     const cacLoaiHopLe = ['cash', 'bank', 'ewallet', 'other'];
     const loaiHopLe = cacLoaiHopLe.includes(loai_vi) ? loai_vi : 'cash';
@@ -89,7 +89,7 @@ boDinhTuyenViVaDanhMuc.delete('/wallets/:id', yeuCauDangNhap, async (req, res, n
     const maVi = Number(req.params.id);
     const tonTai = await truyVan(`SELECT id FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ?`, [maVi, req.nguoiDung.id]);
     if (tonTai.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy ví tiền.' });
+      return res.status(404).json({ error: 'Không tìm thấy nguồn tiền.' });
     }
 
     const demGd = await truyVan(`SELECT COUNT(*) AS so_luong FROM giao_dich WHERE ma_vi = ? AND ma_nguoi_dung = ?`, [
@@ -101,17 +101,17 @@ boDinhTuyenViVaDanhMuc.delete('/wallets/:id', yeuCauDangNhap, async (req, res, n
       [req.nguoiDung.id, maVi, maVi]
     );
     if (demGd[0].so_luong > 0 || demChuyen[0].so_luong > 0) {
-      return res.status(400).json({ error: 'Không thể xóa ví đang có giao dịch hoặc chuyển khoản liên kết.' });
+      return res.status(400).json({ error: 'Không thể xóa nguồn tiền đang có giao dịch hoặc chuyển khoản liên kết.' });
     }
 
     await truyVan(`DELETE FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ?`, [maVi, req.nguoiDung.id]);
-    res.json({ message: 'Đã xóa ví tiền.' });
+    res.json({ message: 'Đã xóa nguồn tiền.' });
   } catch (loi) {
     next(loi);
   }
 });
 
-// ==================== CHUYỂN TIỀN NỘI BỘ GIỮA CÁC VÍ ====================
+// ==================== ĐIỀU CHUYỂN NỘI BỘ GIỮA CÁC NGUỒN TIỀN ====================
 
 boDinhTuyenViVaDanhMuc.get('/wallet-transfers', yeuCauDangNhap, async (req, res, next) => {
   try {
@@ -155,7 +155,7 @@ boDinhTuyenViVaDanhMuc.post('/wallet-transfers', yeuCauDangNhap, async (req, res
     const soTienChuyen = Number(so_tien);
 
     if (!viNguonId || !viDichId || viNguonId === viDichId) {
-      return res.status(400).json({ error: 'Vui lòng chọn hai ví khác nhau để chuyển tiền.' });
+      return res.status(400).json({ error: 'Vui lòng chọn hai nguồn tiền khác nhau để chuyển tiền.' });
     }
     if (!Number.isFinite(soTienChuyen) || soTienChuyen <= 0) {
       return res.status(400).json({ error: 'Số tiền chuyển khoản phải lớn hơn 0.' });
@@ -175,10 +175,10 @@ boDinhTuyenViVaDanhMuc.post('/wallet-transfers', yeuCauDangNhap, async (req, res
       );
 
       if (dongNguon.length === 0 || dongDich.length === 0) {
-        throw new LoiHttp(404, 'Ví nguồn hoặc ví đích không tồn tại.');
+        throw new LoiHttp(404, 'Nguồn tiền chuyển đi hoặc nguồn tiền nhận không tồn tại.');
       }
       if (dongNguon[0].so_du_hien_tai < soTienChuyen) {
-        throw new LoiHttp(400, 'Số dư ví nguồn không đủ để thực hiện chuyển khoản nội bộ.');
+        throw new LoiHttp(400, 'Số dư nguồn tiền chuyển đi không đủ để thực hiện chuyển khoản nội bộ.');
       }
 
       await ketNoi.query(`UPDATE vi_tien SET so_du_hien_tai = so_du_hien_tai - ? WHERE id = ?`, [
@@ -215,7 +215,7 @@ boDinhTuyenViVaDanhMuc.post('/wallet-transfers', yeuCauDangNhap, async (req, res
 
     res.status(201).json({
       chuyen_vi: dsMoi[0],
-      message: 'Đã chuyển tiền giữa các ví thành công (không tính vào Thu/Chi).',
+      message: 'Đã chuyển tiền giữa các nguồn tiền thành công (không tính vào Thu/Chi).',
     });
   } catch (loi) {
     next(loi);
@@ -240,10 +240,10 @@ boDinhTuyenViVaDanhMuc.delete('/wallet-transfers/:id', yeuCauDangNhap, async (re
         [lenhCu.ma_vi_dich, req.nguoiDung.id]
       );
       if (dongDich.length === 0) {
-        throw new LoiHttp(404, 'Không tìm thấy ví đích.');
+        throw new LoiHttp(404, 'Không tìm thấy nguồn tiền nhận.');
       }
       if (dongDich[0].so_du_hien_tai < lenhCu.so_tien) {
-        throw new LoiHttp(400, 'Không thể hoàn tác lệnh chuyển tiền vì ví đích không đủ số dư (ví không thể âm).');
+        throw new LoiHttp(400, 'Không thể hoàn tác lệnh điều chuyển vì số dư nguồn tiền nhận không đủ.');
       }
 
       await ketNoi.query(`UPDATE vi_tien SET so_du_hien_tai = so_du_hien_tai + ? WHERE id = ?`, [
@@ -257,7 +257,7 @@ boDinhTuyenViVaDanhMuc.delete('/wallet-transfers/:id', yeuCauDangNhap, async (re
       await ketNoi.query(`DELETE FROM chuyen_tien_vi WHERE id = ? AND ma_nguoi_dung = ?`, [maChuyen, req.nguoiDung.id]);
     });
 
-    res.json({ message: 'Đã hoàn tác lệnh chuyển tiền và đồng bộ số dư hai ví.' });
+    res.json({ message: 'Đã hoàn tác lệnh chuyển tiền và đồng bộ số dư hai nguồn tiền.' });
   } catch (loi) {
     next(loi);
   }

@@ -256,7 +256,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                       <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{g.ten_muc_tieu}</h3>
                       <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Hạn mục tiêu: {dinhDangNgayVN(g.han_hoan_thanh)}
-                        {g.ten_vi ? ` · Ví liên kết: ${g.ten_vi}` : ''}
+                        {g.ten_vi ? ` · Nguồn tiền liên kết: ${g.ten_vi}` : ''}
                       </div>
                     </div>
                     <button
@@ -518,7 +518,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví liên kết</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền liên kết</label>
                   <select
                     value={viLienKet}
                     onChange={(e) => setViLienKet(e.target.value)}
@@ -583,11 +583,11 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                   checked={truTienVi}
                   onChange={(e) => setTruTienVi(e.target.checked)}
                 />
-                Trừ số tiền này từ ví nguồn bên dưới
+                Trừ số tiền này từ nguồn tiền chuyển đi bên dưới
               </label>
               {truTienVi && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví nguồn</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền chuyển đi</label>
                   <select
                     value={viNguonNap}
                     onChange={(e) => setViNguonNap(e.target.value)}
@@ -772,8 +772,8 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                   onChange={(e) => setCapNhatVi(e.target.checked)}
                 />
                 {khoanDangTra.loai_khoan === 'lend'
-                  ? 'Cộng tiền thu hồi vào ví bên dưới'
-                  : 'Trừ tiền thanh toán từ ví bên dưới'}
+                  ? 'Cộng tiền thu hồi vào nguồn tiền bên dưới'
+                  : 'Trừ tiền thanh toán từ nguồn tiền bên dưới'}
               </label>
               {capNhatVi && (
                 <div>
