@@ -278,8 +278,8 @@ boDinhTuyenGiaoDich.post('/transactions', yeuCauDangNhap, async (req, res, next)
 boDinhTuyenGiaoDich.post('/transactions/import', yeuCauDangNhap, async (req, res, next) => {
   try {
     const { giao_dich: dsGiaoDich } = req.body ?? {};
-    if (!Array.isArray(dsGiaoDich) || dsGiaoDich.length === 0 || dsGiaoDich.length > 500) {
-      return res.status(400).json({ error: 'File phải có từ 1 đến 500 giao dịch.' });
+    if (!Array.isArray(dsGiaoDich) || dsGiaoDich.length === 0 || dsGiaoDich.length > 5000) {
+      return res.status(400).json({ error: 'File phải có từ 1 đến 5.000 giao dịch.' });
     }
 
     const ketQua = await thucThiTrongGiaoTac(async (ketNoi) => {
