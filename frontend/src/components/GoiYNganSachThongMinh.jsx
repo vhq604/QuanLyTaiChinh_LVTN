@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
-import { Check, Crown, Lock, PlayCircle, Sparkles, X } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Check, Crown, Lock, PlayCircle, X } from 'lucide-react';
 import { dinhDangTienVND, goiApi, laLoiYeuCauNangCap, layKhoangKyLuong } from '../lib/goiApi.js';
 import { BieuDoTronCoCau } from './BieuDo.jsx';
 
@@ -28,7 +28,16 @@ export function GoiYNganSachThongMinh({
   const [loi, setLoi] = useState(null);
   const [nhacNangCap, setNhacNangCap] = useState(null);
 
-  const danhMucChi = dsDanhMuc.filter((c) => c.loai_danh_muc === 'expense');
+  const danhMucChi = useMemo(() => dsDanhMuc.filter((c) => c.loai_danh_muc === 'expense'), [dsDanhMuc]);
+
+  function xoaGoiYHienTai() {
+    setDsNhom([]);
+    setPhanBoDanhMuc({});
+    setDichTietKiem({});
+    setSoTienTuyChinh({});
+    setLoi(null);
+    setNhacNangCap(null);
+  }
 
   const taiMucTieuTietKiem = useCallback(async () => {
     try {
@@ -43,7 +52,7 @@ export function GoiYNganSachThongMinh({
     if (dangHoatDong) void taiMucTieuTietKiem();
   }, [dangHoatDong, taiMucTieuTietKiem]);
 
-  async function tinhToanGoiY(ppMucTieu = phuongPhap, thuNhapMucTieu = nhapThuNhap) {
+  const tinhToanGoiY = useCallback(async (ppMucTieu = phuongPhap, thuNhapMucTieu = nhapThuNhap) => {
     setLoi(null);
     setNhacNangCap(null);
     setDangTinh(true);
@@ -85,20 +94,24 @@ export function GoiYNganSachThongMinh({
       } else {
         setLoi(err instanceof Error ? err.message : 'Không thể tính toán gợi ý ngân sách.');
         setDsNhom([]);
+        setPhanBoDanhMuc({});
+        setDichTietKiem({});
+        setSoTienTuyChinh({});
       }
     } finally {
       setDangTinh(false);
     }
-  }
+  }, [danhMucChi, nhapThuNhap, phuongPhap]);
 
   useEffect(() => {
-    void tinhToanGoiY(phuongPhap, nhapThuNhap);
-  }, [phuongPhap]);
+    if (!dangHoatDong) return undefined;
 
-  function xuLyTinhToan(suKien) {
-    suKien.preventDefault();
-    void tinhToanGoiY(phuongPhap, nhapThuNhap);
-  }
+    const boHenGio = window.setTimeout(() => {
+      void tinhToanGoiY(phuongPhap, nhapThuNhap);
+    }, 450);
+
+    return () => window.clearTimeout(boHenGio);
+  }, [dangHoatDong, tinhToanGoiY]);
 
   async function xuLyApDungVaoNganSach() {
     if (phuongPhap === '6_jars' && !quyenHan.la_pro) {
@@ -207,8 +220,12 @@ export function GoiYNganSachThongMinh({
           <div role="group" aria-label="Phương pháp phân bổ ngân sách" className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg">
             <button
               type="button"
+              disabled={dangTinh}
               aria-pressed={phuongPhap === '50_30_20'}
-              onClick={() => setPhuongPhap('50_30_20')}
+              onClick={() => {
+                if (phuongPhap !== '50_30_20') xoaGoiYHienTai();
+                setPhuongPhap('50_30_20');
+              }}
               className={`px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 phuongPhap === '50_30_20'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
@@ -219,9 +236,10 @@ export function GoiYNganSachThongMinh({
             </button>
             <button
               type="button"
+              disabled={dangTinh}
               aria-pressed={phuongPhap === '6_jars'}
               onClick={() => {
-                setNhacNangCap(null);
+                if (phuongPhap !== '6_jars') xoaGoiYHienTai();
                 setPhuongPhap('6_jars');
               }}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
@@ -236,7 +254,7 @@ export function GoiYNganSachThongMinh({
           </div>
         </div>
 
-        <form onSubmit={xuLyTinhToan} className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-wrap items-end gap-3">
           <div className="flex-1 min-w-56">
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Thu nhập tháng cơ sở (VNĐ)
@@ -246,7 +264,11 @@ export function GoiYNganSachThongMinh({
               min={0}
               step={100000}
               value={nhapThuNhap}
-              onChange={(e) => setNhapThuNhap(e.target.value)}
+              onChange={(e) => {
+                xoaGoiYHienTai();
+                setNhapThuNhap(e.target.value);
+              }}
+              disabled={dangTinh}
               placeholder="Nhập mức thu nhập tháng..."
               className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
             />
@@ -255,23 +277,22 @@ export function GoiYNganSachThongMinh({
             <button
               type="button"
               onClick={() => {
+                if (nhapThuNhap !== String(thuNhapMacDinh)) xoaGoiYHienTai();
                 setNhapThuNhap(String(thuNhapMacDinh));
-                void tinhToanGoiY(phuongPhap, String(thuNhapMacDinh));
               }}
+              disabled={dangTinh}
               className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               Dùng thu nhập kỳ này ({dinhDangTienVND(thuNhapMacDinh)})
             </button>
           )}
-          <button
-            type="submit"
-            disabled={dangTinh}
-            className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0"
-          >
-            <Sparkles className="h-4 w-4" />
-            Tính toán gợi ý
-          </button>
-        </form>
+        </div>
+
+        {dangTinh && (
+          <p role="status" aria-live="polite" className="text-xs text-slate-500 dark:text-slate-400">
+            Đang cập nhật gợi ý...
+          </p>
+        )}
 
         {phuongPhap === '6_jars' && !quyenHan.la_pro && (
           <div
