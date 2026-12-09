@@ -25,3 +25,49 @@
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
+
+html {
+  scroll-behavior: smooth;
+}
+
+.landing-grid {
+  background-image: linear-gradient(to right, rgb(148 163 184 / 0.12) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(148 163 184 / 0.12) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, black, transparent 90%);
+}
+
+.landing-float {
+  animation: landing-float 6s ease-in-out infinite;
+}
+
+.landing-delay-1 {
+  animation-delay: -2s;
+}
+
+.landing-delay-2 {
+  animation-delay: -4s;
+}
+
+.landing-orbit {
+  animation: landing-orbit 54s linear infinite;
+}
+
+.landing-orbit-reverse {
+  animation-direction: reverse;
+}
+
+@keyframes landing-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes landing-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .landing-float,
+  .landing-orbit { animation: none !important; }
+}

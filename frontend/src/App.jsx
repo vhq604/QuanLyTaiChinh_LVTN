@@ -33,6 +33,7 @@ import {
   layNgayHomNayISO,
 } from './lib/goiApi.js';
 import { DangNhapDangKy } from './components/DangNhapDangKy.jsx';
+import { TrangGioiThieu } from './components/TrangGioiThieu.jsx';
 import { TongQuanTrangChu } from './components/TongQuanTrangChu.jsx';
 import { QuanLyGiaoDich } from './components/QuanLyGiaoDich.jsx';
 import { QuanLyViVaDanhMuc } from './components/QuanLyViVaDanhMuc.jsx';
@@ -162,6 +163,14 @@ export default function UngDungChinh() {
 
   const [nguoiDung, setNguoiDung] = useState(null);
   const [dangKhoiTaoPhien, setDangKhoiTaoPhien] = useState(true);
+  const [cheDoCongKhai, setCheDoCongKhai] = useState(() => {
+    if (typeof window === 'undefined') return 'landing';
+    const thamSo = new URLSearchParams(window.location.search);
+    if (thamSo.get('auth_error')) return 'login';
+    if (thamSo.get('auth') === 'register') return 'register';
+    if (thamSo.get('auth') === 'login') return 'login';
+    return 'landing';
+  });
   const [tabHienTai, setTabHienTai] = useState('tong-quan');
   const [cacTrangDaMo, setCacTrangDaMo] = useState(() => new Set(['tong-quan']));
   const [moMenuDienThoai, setMoMenuDienThoai] = useState(false);
@@ -448,11 +457,16 @@ export default function UngDungChinh() {
   }
 
   if (!nguoiDung) {
+    if (cheDoCongKhai === 'landing') {
+      return <TrangGioiThieu khiMoXacThuc={setCheDoCongKhai} />;
+    }
     return (
       <DangNhapDangKy
         khiThanhCong={(taiKhoan) => setNguoiDung(taiKhoan)}
         cheDoToi={cheDoToi}
         khiDoiCheDoToi={() => setCheDoToi((truoc) => !truoc)}
+        cheDoBanDau={cheDoCongKhai}
+        khiQuayLaiTrangChu={() => setCheDoCongKhai('landing')}
       />
     );
   }

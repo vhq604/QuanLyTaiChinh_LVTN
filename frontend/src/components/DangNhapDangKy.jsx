@@ -3,8 +3,8 @@ import { ArrowRight, BookOpen, ChevronDown, Moon, PieChart, ShieldCheck, Sun, Tr
 import { goiApi } from '../lib/goiApi.js';
 
 // Màn hình Đăng nhập & Đăng ký tài khoản
-export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
-  const [cheDo, setCheDo] = useState('login');
+export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBanDau = 'login', khiQuayLaiTrangChu }) {
+  const [cheDo, setCheDo] = useState(cheDoBanDau);
   const [hoTen, setHoTen] = useState('');
   const [email, setEmail] = useState('');
   const [matKhau, setMatKhau] = useState('');
@@ -60,7 +60,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi }) {
       <div className="lg:w-1/2 bg-slate-900 dark:bg-slate-900 text-slate-100 p-8 sm:p-12 lg:p-16 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-slate-800">
         <div>
           <div className="flex items-center justify-between gap-4">
-            <div className="text-lg font-bold tracking-tight text-white">Sổ Tài Chính Cá Nhân</div>
+            <button type="button" onClick={khiQuayLaiTrangChu} className="text-left text-lg font-bold tracking-tight text-white">Sổ Tài Chính Cá Nhân</button>
             {khiDoiCheDoToi && (
               <button
                 type="button"
