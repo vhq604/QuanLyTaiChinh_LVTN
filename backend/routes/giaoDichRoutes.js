@@ -274,6 +274,67 @@ boDinhTuyenGiaoDich.post('/transactions', yeuCauDangNhap, async (req, res, next)
   }
 });
 
+// Nhập hàng loạt giao dịch trong một giao dịch DB để tránh lưu dở dang.
+boDinhTuyenGiaoDich.post('/transactions/import', yeuCauDangNhap, async (req, res, next) => {
+  try {
+    const { giao_dich: dsGiaoDich } = req.body ?? {};
+    if (!Array.isArray(dsGiaoDich) || dsGiaoDich.length === 0 || dsGiaoDich.length > 500) {
+      return res.status(400).json({ error: 'File phải có từ 1 đến 500 giao dịch.' });
+    }
+
+    const ketQua = await thucThiTrongGiaoTac(async (ketNoi) => {
+      const cacViCanKhoa = [...new Set(dsGiaoDich.map((gd) => Number(gd.ma_vi)))].sort((a, b) => a - b);
+      const [dsVi] = await ketNoi.query(
+        `SELECT id, so_du_hien_tai FROM vi_tien WHERE ma_nguoi_dung = ? AND id IN (?) ORDER BY id FOR UPDATE`,
+        [req.nguoiDung.id, cacViCanKhoa]
+      );
+      const soDuTheoVi = new Map(dsVi.map((v) => [Number(v.id), Number(v.so_du_hien_tai)]));
+      const cacDanhMuc = [...new Set(dsGiaoDich.map((gd) => Number(gd.ma_danh_muc)))];
+      const [dsDanhMucHopLe] = await ketNoi.query(
+        `SELECT id, loai_danh_muc FROM danh_muc WHERE ma_nguoi_dung = ? AND id IN (?)`,
+        [req.nguoiDung.id, cacDanhMuc]
+      );
+      const loaiDanhMuc = new Map(dsDanhMucHopLe.map((dm) => [Number(dm.id), dm.loai_danh_muc]));
+
+      for (let i = 0; i < dsGiaoDich.length; i += 1) {
+        const gd = dsGiaoDich[i];
+        const viId = Number(gd.ma_vi);
+        const dmId = Number(gd.ma_danh_muc);
+        const soTien = Number(gd.so_tien);
+        if (!soDuTheoVi.has(viId)) throw new LoiHttp(400, `Dòng ${i + 1}: nguồn tiền không hợp lệ.`);
+        if (!['income', 'expense'].includes(gd.loai_giao_dich) || loaiDanhMuc.get(dmId) !== gd.loai_giao_dich) {
+          throw new LoiHttp(400, `Dòng ${i + 1}: loại giao dịch hoặc danh mục không hợp lệ.`);
+        }
+        if (!Number.isFinite(soTien) || soTien <= 0 || !laNgayHopLe(gd.ngay_giao_dich)) {
+          throw new LoiHttp(400, `Dòng ${i + 1}: ngày hoặc số tiền không hợp lệ.`);
+        }
+        const bienDong = gd.loai_giao_dich === 'income' ? soTien : -soTien;
+        const soDuMoi = soDuTheoVi.get(viId) + bienDong;
+        if (soDuMoi < 0) throw new LoiHttp(400, `Dòng ${i + 1}: số dư nguồn tiền không đủ cho khoản chi.`);
+        soDuTheoVi.set(viId, soDuMoi);
+      }
+
+      for (const gd of dsGiaoDich) {
+        await ketNoi.query(
+          `INSERT INTO giao_dich (ma_nguoi_dung, ma_vi, ma_danh_muc, loai_giao_dich, so_tien, ngay_giao_dich, ghi_chu)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          [req.nguoiDung.id, Number(gd.ma_vi), Number(gd.ma_danh_muc), gd.loai_giao_dich,
+            Number(gd.so_tien), gd.ngay_giao_dich, typeof gd.ghi_chu === 'string' ? gd.ghi_chu.trim().slice(0, 500) : null]
+        );
+      }
+      for (const [viId, soDu] of soDuTheoVi) {
+        await ketNoi.query('UPDATE vi_tien SET so_du_hien_tai = ? WHERE id = ?', [soDu, viId]);
+      }
+      return dsGiaoDich.length;
+    });
+
+    await dongBoThuThachNguoiDung(req.nguoiDung.id);
+    res.status(201).json({ message: `Đã nhập ${ketQua} giao dịch.`, so_luong: ketQua });
+  } catch (loi) {
+    next(loi);
+  }
+});
+
 boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, next) => {
   try {
     const maGd = Number(req.params.id);
