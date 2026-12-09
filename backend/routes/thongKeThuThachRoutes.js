@@ -137,9 +137,9 @@ boDinhTuyenThongKeVaThuThach.get('/analytics/export-csv', yeuCauDangNhap, async 
       ].join(';')
     );
 
-    // BOM giữ tiếng Việt; dòng sep=; yêu cầu Excel tách cột bằng dấu chấm phẩy.
-    const noiDungCsv = `\uFEFFsep=;\r\n${[tieuDe, ...cacDongCsv].join('\r\n')}`;
-    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    // UTF-16LE BOM giúp cả Excel cũ nhận đúng tiếng Việt khi mở trực tiếp; sep=; ép dấu tách cột.
+    const noiDungCsv = Buffer.from(`\uFEFFsep=;\r\n${[tieuDe, ...cacDongCsv].join('\r\n')}`, 'utf16le');
+    res.setHeader('Content-Type', 'text/csv; charset=utf-16le');
     res.setHeader('Content-Disposition', `attachment; filename="bao-cao-giao-dich-${ngayBatDau}-${ngayKetThuc}.csv"`);
     res.send(noiDungCsv);
   } catch (loi) {
