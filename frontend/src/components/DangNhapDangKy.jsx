@@ -1,10 +1,16 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Moon, PieChart, ShieldCheck, Sun, TrendingUp } from 'lucide-react';
 import { goiApi } from '../lib/goiApi.js';
 
 // Màn hình Đăng nhập & Đăng ký tài khoản
-export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBanDau = 'login', khiQuayLaiTrangChu }) {
+export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBanDau = 'login', khiDoiCheDo, khiQuayLaiTrangChu }) {
   const [cheDo, setCheDo] = useState(cheDoBanDau);
+
+  // Đồng bộ chế độ hiển thị khi URL thay đổi (ví dụ khi người dùng bấm Lùi/Tiến của trình duyệt)
+  useEffect(() => {
+    setCheDo(cheDoBanDau);
+  }, [cheDoBanDau]);
+
   const [hoTen, setHoTen] = useState('');
   const [email, setEmail] = useState('');
   const [matKhau, setMatKhau] = useState('');
@@ -18,6 +24,13 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
     return 'Tài khoản đã bị khóa. Vui lòng liên hệ quản trị viên.';
   });
   const [hienHuongDanNhanh, setHienHuongDanNhanh] = useState(false);
+
+  // Đổi chế độ Đăng nhập/Đăng ký và đồng bộ lên URL để nút Lùi/Tiến hoạt động đúng
+  function doiCheDo(cheDoMoi) {
+    setCheDo(cheDoMoi);
+    setLoi(null);
+    khiDoiCheDo?.(cheDoMoi);
+  }
 
   async function xuLyGuiBieuMau(suKien) {
     suKien.preventDefault();
@@ -124,10 +137,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
           <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg mb-6">
             <button
               type="button"
-              onClick={() => {
-                setCheDo('login');
-                setLoi(null);
-              }}
+              onClick={() => doiCheDo('login')}
               className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 cheDo === 'login'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'
@@ -138,10 +148,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
             </button>
             <button
               type="button"
-              onClick={() => {
-                setCheDo('register');
-                setLoi(null);
-              }}
+              onClick={() => doiCheDo('register')}
               className={`flex-1 py-2 px-4 text-sm font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
                 cheDo === 'register'
                   ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-xs'

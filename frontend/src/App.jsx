@@ -63,6 +63,49 @@ const MUC_DIEU_HUONG = [
   { id: 'cai-dat', nhan: 'Cài đặt', bieuTuong: Settings },
 ];
 
+// Các mã trang hợp lệ có thể lưu vào URL để khôi phục khi lùi/tiến hoặc tải lại trang
+const MA_TRANG_HOP_LE = new Set([...MUC_DIEU_HUONG.map((muc) => muc.id), 'nang-cap', 'quan-tri']);
+
+// Đọc mã trang hiện tại từ URL (?trang=...)
+function docTrangTuUrl() {
+  if (typeof window === 'undefined') return 'tong-quan';
+  const trang = new URLSearchParams(window.location.search).get('trang');
+  return trang && MA_TRANG_HOP_LE.has(trang) ? trang : 'tong-quan';
+}
+
+// Đọc chế độ công khai (giới thiệu / đăng nhập / đăng ký) từ URL
+function docCheDoCongKhaiTuUrl() {
+  if (typeof window === 'undefined') return 'landing';
+  const thamSo = new URLSearchParams(window.location.search);
+  if (thamSo.get('auth_error')) return 'login';
+  if (thamSo.get('auth') === 'register') return 'register';
+  if (thamSo.get('auth') === 'login') return 'login';
+  return 'landing';
+}
+
+// Tạo URL đồng bộ với trang đang mở (bỏ các tham số xác thực dùng một lần)
+function taoUrlVoiTrang(maTrang) {
+  const thamSo = new URLSearchParams(window.location.search);
+  thamSo.delete('auth');
+  thamSo.delete('auth_error');
+  if (maTrang && maTrang !== 'tong-quan') thamSo.set('trang', maTrang);
+  else thamSo.delete('trang');
+  const chuoiThamSo = thamSo.toString();
+  return `${window.location.pathname}${chuoiThamSo ? `?${chuoiThamSo}` : ''}`;
+}
+
+// Tạo URL đồng bộ với chế độ công khai đang hiển thị
+function taoUrlVoiCheDoCongKhai(cheDoCongKhai) {
+  const thamSo = new URLSearchParams(window.location.search);
+  thamSo.delete('auth');
+  thamSo.delete('auth_error');
+  if (cheDoCongKhai === 'login' || cheDoCongKhai === 'register') {
+    thamSo.set('auth', cheDoCongKhai);
+  }
+  const chuoiThamSo = thamSo.toString();
+  return `${window.location.pathname}${chuoiThamSo ? `?${chuoiThamSo}` : ''}`;
+}
+
 // Component gốc điều phối toàn bộ giao diện ứng dụng
 export default function UngDungChinh() {
   const tieuDiemTruocHopThoai = useRef(null);
@@ -163,16 +206,9 @@ export default function UngDungChinh() {
 
   const [nguoiDung, setNguoiDung] = useState(null);
   const [dangKhoiTaoPhien, setDangKhoiTaoPhien] = useState(true);
-  const [cheDoCongKhai, setCheDoCongKhai] = useState(() => {
-    if (typeof window === 'undefined') return 'landing';
-    const thamSo = new URLSearchParams(window.location.search);
-    if (thamSo.get('auth_error')) return 'login';
-    if (thamSo.get('auth') === 'register') return 'register';
-    if (thamSo.get('auth') === 'login') return 'login';
-    return 'landing';
-  });
-  const [tabHienTai, setTabHienTai] = useState('tong-quan');
-  const [cacTrangDaMo, setCacTrangDaMo] = useState(() => new Set(['tong-quan']));
+  const [cheDoCongKhai, setCheDoCongKhai] = useState(docCheDoCongKhaiTuUrl);
+  const [tabHienTai, setTabHienTai] = useState(docTrangTuUrl);
+  const [cacTrangDaMo, setCacTrangDaMo] = useState(() => new Set(['tong-quan', docTrangTuUrl()]));
   const [moMenuDienThoai, setMoMenuDienThoai] = useState(false);
   const [thuGonSidebar, setThuGonSidebar] = useState(false);
   const [daAnHuongDanMoi, setDaAnHuongDanMoi] = useState(false);
@@ -193,7 +229,34 @@ export default function UngDungChinh() {
     setTabHienTai(maTrang);
     setCacTrangDaMo((truoc) => (truoc.has(maTrang) ? truoc : new Set([...truoc, maTrang])));
     setMoMenuDienThoai(false);
+    try {
+      window.history.pushState({ trang: maTrang }, '', taoUrlVoiTrang(maTrang));
+    } catch {
+      // Bỏ qua nếu trình duyệt hạn chế History API
+    }
   }
+
+  function doiCheDoCongKhai(cheDoMoi) {
+    setCheDoCongKhai(cheDoMoi);
+    try {
+      window.history.pushState({ cheDoCongKhai: cheDoMoi }, '', taoUrlVoiCheDoCongKhai(cheDoMoi));
+    } catch {
+      // Bỏ qua nếu trình duyệt hạn chế History API
+    }
+  }
+
+  // Đồng bộ trạng thái điều hướng khi người dùng bấm nút Lùi/Tiến của trình duyệt
+  useEffect(() => {
+    function xuLyLuiTien() {
+      setCheDoCongKhai(docCheDoCongKhaiTuUrl());
+      const trang = docTrangTuUrl();
+      setTabHienTai(trang);
+      setCacTrangDaMo((truoc) => (truoc.has(trang) ? truoc : new Set([...truoc, trang])));
+      setMoMenuDienThoai(false);
+    }
+    window.addEventListener('popstate', xuLyLuiTien);
+    return () => window.removeEventListener('popstate', xuLyLuiTien);
+  }, []);
 
   useEffect(() => {
     let conHoatDong = true;
@@ -278,6 +341,19 @@ export default function UngDungChinh() {
     }
   }, [nguoiDung, taiLaiDuLieuChinh]);
 
+  // Nếu URL trỏ tới trang quản trị nhưng người dùng không có quyền, đưa về trang Tổng quan
+  useEffect(() => {
+    if (nguoiDung && tabHienTai === 'quan-tri' && !nguoiDung.la_quan_tri) {
+      setTabHienTai('tong-quan');
+      setCacTrangDaMo((truoc) => (truoc.has('tong-quan') ? truoc : new Set([...truoc, 'tong-quan'])));
+      try {
+        window.history.replaceState({ trang: 'tong-quan' }, '', taoUrlVoiTrang('tong-quan'));
+      } catch {
+        // Bỏ qua nếu trình duyệt hạn chế History API
+      }
+    }
+  }, [nguoiDung, tabHienTai]);
+
   function xuLyAnHuongDanMoi() {
     setDaAnHuongDanMoi(true);
     if (nguoiDung) {
@@ -322,6 +398,24 @@ export default function UngDungChinh() {
     setDsMau([]);
     setTabHienTai('tong-quan');
     setCacTrangDaMo(new Set(['tong-quan']));
+    try {
+      const thamSo = new URLSearchParams();
+      if (cheDoCongKhai === 'login' || cheDoCongKhai === 'register') thamSo.set('auth', cheDoCongKhai);
+      const chuoiThamSo = thamSo.toString();
+      window.history.pushState({}, '', `${window.location.pathname}${chuoiThamSo ? `?${chuoiThamSo}` : ''}`);
+    } catch {
+      // Bỏ qua nếu trình duyệt hạn chế History API
+    }
+  }
+
+  // Sau khi đăng nhập thành công, dọn tham số xác thực dùng một lần và đồng bộ URL với trang đang mở
+  function xuLyDangNhapThanhCong(taiKhoan) {
+    setNguoiDung(taiKhoan);
+    try {
+      window.history.replaceState({ trang: tabHienTai }, '', taoUrlVoiTrang(tabHienTai));
+    } catch {
+      // Bỏ qua nếu trình duyệt hạn chế History API
+    }
   }
 
   const moHopThoaiThemNhanh = useCallback(() => {
@@ -458,15 +552,16 @@ export default function UngDungChinh() {
 
   if (!nguoiDung) {
     if (cheDoCongKhai === 'landing') {
-      return <TrangGioiThieu khiMoXacThuc={setCheDoCongKhai} />;
+      return <TrangGioiThieu khiMoXacThuc={doiCheDoCongKhai} />;
     }
     return (
       <DangNhapDangKy
-        khiThanhCong={(taiKhoan) => setNguoiDung(taiKhoan)}
+        khiThanhCong={xuLyDangNhapThanhCong}
         cheDoToi={cheDoToi}
         khiDoiCheDoToi={() => setCheDoToi((truoc) => !truoc)}
         cheDoBanDau={cheDoCongKhai}
-        khiQuayLaiTrangChu={() => setCheDoCongKhai('landing')}
+        khiDoiCheDo={doiCheDoCongKhai}
+        khiQuayLaiTrangChu={() => doiCheDoCongKhai('landing')}
       />
     );
   }
