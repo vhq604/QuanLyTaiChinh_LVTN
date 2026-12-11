@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS nguoi_dung (
     email VARCHAR(191) NOT NULL UNIQUE,
     mat_khau_ma_hoa VARCHAR(255) NOT NULL,
     bi_khoa TINYINT(1) NOT NULL DEFAULT 0,
+    vai_tro ENUM('user', 'admin') NOT NULL DEFAULT 'user',
     anh_dai_dien VARCHAR(255) DEFAULT NULL,
     ngay_chot_luong TINYINT UNSIGNED NOT NULL DEFAULT 1,
     goi_dich_vu ENUM('free', 'pro_monthly', 'pro_yearly') NOT NULL DEFAULT 'free',
@@ -269,7 +270,7 @@ CREATE TABLE IF NOT EXISTS don_hang_goi_pro (
     so_tien DECIMAL(15,2) NOT NULL,
     phuong_thuc_thanh_toan ENUM('vnpay', 'momo', 'bank_qr') NOT NULL,
     so_ngay_hieu_luc INT NOT NULL,
-    trang_thai VARCHAR(50) NOT NULL DEFAULT 'paid',
+    trang_thai VARCHAR(50) NOT NULL DEFAULT 'pending',
     ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (ma_nguoi_dung) REFERENCES nguoi_dung(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

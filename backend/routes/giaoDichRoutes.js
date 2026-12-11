@@ -176,8 +176,11 @@ boDinhTuyenGiaoDich.get('/transactions', yeuCauDangNhap, async (req, res, next) 
     );
     const tongHop = dsTong[0];
 
-    const gioiHan = limit ? Math.min(100, Math.max(1, Number(limit))) : 20;
-    const trangHienTai = page ? Math.max(1, Number(page)) : 1;
+    // Number('abc') trả NaN và có thể tạo câu SQL LIMIT/OFFSET không hợp lệ.
+    const soGioiHan = Number(limit);
+    const soTrang = Number(page);
+    const gioiHan = Number.isFinite(soGioiHan) ? Math.min(100, Math.max(1, Math.trunc(soGioiHan))) : 20;
+    const trangHienTai = Number.isFinite(soTrang) ? Math.max(1, Math.trunc(soTrang)) : 1;
     const tongSoTrang = Math.max(1, Math.ceil(tongHop.tong_so / gioiHan));
     const trangAnToan = Math.min(trangHienTai, tongSoTrang);
     const viTriBatDau = (trangAnToan - 1) * gioiHan;
@@ -277,11 +280,9 @@ boDinhTuyenGiaoDich.post('/transactions', yeuCauDangNhap, async (req, res, next)
 boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, next) => {
   try {
     const maGd = Number(req.params.id);
-    const dsCu = await truyVan(`SELECT * FROM giao_dich WHERE id = ? AND ma_nguoi_dung = ?`, [maGd, req.nguoiDung.id]);
-    if (dsCu.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy giao dịch.' });
+    if (!Number.isSafeInteger(maGd) || maGd < 1) {
+      return res.status(400).json({ error: 'Mã giao dịch không hợp lệ.' });
     }
-    const gdCu = dsCu[0];
 
     const { ma_vi, ma_danh_muc, loai_giao_dich, so_tien, ngay_giao_dich, ghi_chu } = req.body ?? {};
     const viMoiId = Number(ma_vi);
@@ -290,6 +291,9 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
 
     if (loai_giao_dich !== 'income' && loai_giao_dich !== 'expense') {
       return res.status(400).json({ error: 'Loại giao dịch không hợp lệ.' });
+    }
+    if (!Number.isSafeInteger(viMoiId) || viMoiId < 1) {
+      return res.status(400).json({ error: 'Nguồn tiền không hợp lệ.' });
     }
     if (!Number.isFinite(soTienMoi) || soTienMoi <= 0) {
       return res.status(400).json({ error: 'Số tiền giao dịch phải lớn hơn 0.' });
@@ -306,31 +310,49 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
       return res.status(400).json({ error: 'Danh mục không hợp lệ với loại giao dịch.' });
     }
 
-    const hoanTacCu = gdCu.loai_giao_dich === 'income' ? -gdCu.so_tien : gdCu.so_tien;
-    const bienDongMoi = loai_giao_dich === 'income' ? soTienMoi : -soTienMoi;
-
     await thucThiTrongGiaoTac(async (ketNoi) => {
-      const [dongViCu] = await ketNoi.query(
-        `SELECT id, so_du_hien_tai FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
-        [gdCu.ma_vi, req.nguoiDung.id]
+      // Khóa và đọc bản ghi giao dịch NGAY TRONG transaction. Trước đây bản ghi
+      // được đọc bên ngoài nên hai request đồng thời có thể cùng hoàn tác một
+      // khoản tiền, làm sai số dư ví.
+      const [dsCu] = await ketNoi.query(
+        `SELECT * FROM giao_dich WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
+        [maGd, req.nguoiDung.id]
       );
-      const [dongViMoi] = await ketNoi.query(
-        `SELECT id, so_du_hien_tai FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
-        [viMoiId, req.nguoiDung.id]
-      );
-      if (dongViCu.length === 0 || dongViMoi.length === 0) {
-        throw new LoiHttp(404, 'Nguồn tiền không tồn tại.');
+      if (dsCu.length === 0) {
+        throw new LoiHttp(404, 'Không tìm thấy giao dịch.');
+      }
+      const gdCu = dsCu[0];
+
+      const hoanTacCu = gdCu.loai_giao_dich === 'income' ? -Number(gdCu.so_tien) : Number(gdCu.so_tien);
+      const bienDongMoi = loai_giao_dich === 'income' ? soTienMoi : -soTienMoi;
+
+      // Khóa các ví theo thứ tự id tăng dần để tránh deadlock khi hai request
+      // chuyển giao dịch giữa hai ví theo chiều ngược nhau.
+      const dsIdVi = [...new Set([Number(gdCu.ma_vi), viMoiId])].sort((a, b) => a - b);
+      const banDoVi = new Map();
+      for (const idVi of dsIdVi) {
+        const [dongVi] = await ketNoi.query(
+          `SELECT id, so_du_hien_tai FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
+          [idVi, req.nguoiDung.id]
+        );
+        if (dongVi.length === 0) {
+          throw new LoiHttp(404, 'Nguồn tiền không tồn tại.');
+        }
+        banDoVi.set(idVi, dongVi[0]);
       }
 
-      if (gdCu.ma_vi === viMoiId) {
-        if (dongViMoi[0].so_du_hien_tai + hoanTacCu + bienDongMoi < 0) {
+      if (Number(gdCu.ma_vi) === viMoiId) {
+        const vi = banDoVi.get(viMoiId);
+        if (Number(vi.so_du_hien_tai) + hoanTacCu + bienDongMoi < 0) {
           throw new LoiHttp(400, 'Số dư nguồn tiền không đủ sau khi chỉnh sửa giao dịch.');
         }
       } else {
-        if (dongViCu[0].so_du_hien_tai + hoanTacCu < 0) {
+        const viCu = banDoVi.get(Number(gdCu.ma_vi));
+        const viMoi = banDoVi.get(viMoiId);
+        if (Number(viCu.so_du_hien_tai) + hoanTacCu < 0) {
           throw new LoiHttp(400, 'Không thể chuyển giao dịch thu nhập này sang nguồn tiền khác vì số dư nguồn tiền ban đầu sẽ bị âm.');
         }
-        if (dongViMoi[0].so_du_hien_tai + bienDongMoi < 0) {
+        if (Number(viMoi.so_du_hien_tai) + bienDongMoi < 0) {
           throw new LoiHttp(400, 'Số dư nguồn tiền nhận không đủ sau khi chỉnh sửa giao dịch.');
         }
       }
@@ -372,14 +394,23 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
 boDinhTuyenGiaoDich.delete('/transactions/:id', yeuCauDangNhap, async (req, res, next) => {
   try {
     const maGd = Number(req.params.id);
-    const dsCu = await truyVan(`SELECT * FROM giao_dich WHERE id = ? AND ma_nguoi_dung = ?`, [maGd, req.nguoiDung.id]);
-    if (dsCu.length === 0) {
-      return res.status(404).json({ error: 'Không tìm thấy giao dịch.' });
+    if (!Number.isSafeInteger(maGd) || maGd < 1) {
+      return res.status(400).json({ error: 'Mã giao dịch không hợp lệ.' });
     }
-    const gdCu = dsCu[0];
 
     await thucThiTrongGiaoTac(async (ketNoi) => {
-      const hoanTac = gdCu.loai_giao_dich === 'income' ? -gdCu.so_tien : gdCu.so_tien;
+      // Đọc và khóa bản ghi trong cùng transaction để tránh hoàn tác hai lần
+      // khi hai request xóa/sửa cùng một giao dịch đồng thời.
+      const [dsCu] = await ketNoi.query(
+        `SELECT * FROM giao_dich WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
+        [maGd, req.nguoiDung.id]
+      );
+      if (dsCu.length === 0) {
+        throw new LoiHttp(404, 'Không tìm thấy giao dịch.');
+      }
+      const gdCu = dsCu[0];
+
+      const hoanTac = gdCu.loai_giao_dich === 'income' ? -Number(gdCu.so_tien) : Number(gdCu.so_tien);
       const [dongVi] = await ketNoi.query(
         `SELECT so_du_hien_tai FROM vi_tien WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
         [gdCu.ma_vi, req.nguoiDung.id]
@@ -387,7 +418,7 @@ boDinhTuyenGiaoDich.delete('/transactions/:id', yeuCauDangNhap, async (req, res,
       if (dongVi.length === 0) {
         throw new LoiHttp(404, 'Không tìm thấy nguồn tiền liên kết.');
       }
-      if (dongVi[0].so_du_hien_tai + hoanTac < 0) {
+      if (Number(dongVi[0].so_du_hien_tai) + hoanTac < 0) {
         throw new LoiHttp(
           400,
           'Không thể xóa giao dịch thu nhập này vì số dư nguồn tiền sẽ bị âm. Vui lòng xóa hoặc điều chỉnh các khoản chi liên quan trước.'

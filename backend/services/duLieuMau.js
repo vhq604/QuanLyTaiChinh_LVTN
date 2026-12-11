@@ -1,4 +1,4 @@
-﻿import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
+import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { maHoaMatKhau } from '../middleware/xacThucJwt.js';
 import { congTruNgayVN, layKhoangKyLuongVN, layNgayHomNayVN } from '../utils/tienIchNgay.js';
 
@@ -11,7 +11,7 @@ const EMAIL_PHU = 'nguoidung.khoa@taichinh.vn';
 const MAT_KHAU_PHU = 'Demo@123';
 const TEN_PHU = 'Trần Văn Bị Khóa';
 
-// Chỉ dùng khi tài khoản admin (email trong ADMIN_EMAILS) chưa tồn tại.
+// Chỉ dùng cho dữ liệu demo ở môi trường phát triển (xem điều kiện seed trong app.js).
 const MAT_KHAU_QUAN_TRI = 'Admin@123';
 const TEN_QUAN_TRI = 'Quản trị viên Demo';
 
@@ -536,13 +536,15 @@ async function napNhatKyQuanTriDemo(maNguoiDungDemo, ketNoi, { datLai = false } 
   const [tonTaiQuanTri] = await ketNoi.query(`SELECT id FROM nguoi_dung WHERE email = ? LIMIT 1`, [emailQuanTri]);
   let maQuanTri = tonTaiQuanTri[0]?.id;
   if (!maQuanTri) {
-    const [kq] = await ketNoi.query(`INSERT INTO nguoi_dung (ho_ten, email, mat_khau_ma_hoa) VALUES (?, ?, ?)`, [
-      TEN_QUAN_TRI,
-      emailQuanTri,
-      maHoaMatKhau(MAT_KHAU_QUAN_TRI),
-    ]);
+    const [kq] = await ketNoi.query(
+      `INSERT INTO nguoi_dung (ho_ten, email, mat_khau_ma_hoa, vai_tro) VALUES (?, ?, ?, 'admin')`,
+      [TEN_QUAN_TRI, emailQuanTri, maHoaMatKhau(MAT_KHAU_QUAN_TRI)]
+    );
     maQuanTri = kq.insertId;
     console.log(`[seed] Đã tạo tài khoản quản trị ${emailQuanTri} / ${MAT_KHAU_QUAN_TRI}.`);
+  } else {
+    // Đảm bảo tài khoản admin của bộ dữ liệu demo có cột vai_tro đúng.
+    await ketNoi.query(`UPDATE nguoi_dung SET vai_tro = 'admin' WHERE id = ?`, [maQuanTri]);
   }
 
   if (datLai) {

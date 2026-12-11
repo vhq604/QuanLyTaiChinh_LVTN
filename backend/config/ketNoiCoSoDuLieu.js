@@ -90,6 +90,16 @@ export async function khoiTaoCoSoDuLieu() {
     if (cotBiKhoa.length === 0) {
       await ketNoiTam.query('ALTER TABLE nguoi_dung ADD COLUMN bi_khoa TINYINT(1) NOT NULL DEFAULT 0 AFTER mat_khau_ma_hoa');
     }
+    const [cotVaiTro] = await ketNoiTam.query(
+      `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'nguoi_dung' AND COLUMN_NAME = 'vai_tro'`,
+      [CAU_HINH_MYSQL.database]
+    );
+    if (cotVaiTro.length === 0) {
+      await ketNoiTam.query(
+        "ALTER TABLE nguoi_dung ADD COLUMN vai_tro ENUM('user', 'admin') NOT NULL DEFAULT 'user' AFTER bi_khoa"
+      );
+    }
     await ketNoiTam.query(`
       CREATE TABLE IF NOT EXISTS nhat_ky_quan_tri_goi (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

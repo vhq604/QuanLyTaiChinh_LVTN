@@ -277,6 +277,7 @@ Phiên bản dưới đây là **dải phiên bản khai báo** trong `package.j
 | `mysql2` | `^3.14.0` | Kết nối MySQL; dự án dùng API Promise. |
 | `dotenv` | `^17.2.3` | Đọc cấu hình local từ `.env` vào `process.env`. |
 | `cors` | `^2.8.5` | Cấu hình CORS cho request giữa các origin. |
+| `express-rate-limit` | `^8.7.6` | Giới hạn số request theo IP cho nhóm xác thực và toàn bộ API. |
 | `bcryptjs` | `^3.0.2` | Băm và so sánh mật khẩu bằng bcrypt. |
 | `jsonwebtoken` | `^9.0.2` | Ký và xác minh JSON Web Token. |
 | `lucide-react` | `^0.546.0` | Cung cấp các icon dạng React component. |
@@ -287,6 +288,7 @@ Phiên bản dưới đây là **dải phiên bản khai báo** trong `package.j
 | Thư viện | Dải phiên bản | Vai trò |
 |---|---:|---|
 | `concurrently` | `^9.1.2` | Chạy lệnh frontend và backend đồng thời trong lúc phát triển. |
+| `vitest` | `^5.1.2` | Chạy kiểm thử đơn vị cho tiện ích ngày, JWT, xuất báo cáo, dự báo ngân sách và định dạng tiền. |
 
 Các API như `fetch`, `URLSearchParams`, `Intl`, `Date`, `Map`, `Buffer` và `node:crypto` được cung cấp bởi môi trường trình duyệt/Node.js, không phải dependency npm trong danh sách trên.
 
@@ -364,9 +366,9 @@ Backend cần MySQL và các biến kết nối phù hợp. Hãy xem `README.md`
 ## 11. Những điểm cần hiểu đúng khi đọc repository này
 
 1. **Backend hiện kết nối MySQL.** Điều này thể hiện trong dependency `mysql2`, cấu hình `backend/config/ketNoiCoSoDuLieu.js` và schema `database/schema.sql`.
-2. **Trong `data/` vẫn có `finance.db` cùng file `-shm`/`-wal`.** Đây là file SQLite, nhưng không phải bằng chứng backend hiện sử dụng SQLite; config backend đọc thông tin MySQL. Cần xác minh nguồn gốc/đích sử dụng của các file này trước khi dựa vào chúng hoặc chỉnh sửa.
-3. **Có chênh lệch tài liệu về số bảng.** `database/README.md` liệt kê 18 bảng nhưng một đoạn hướng dẫn ghi chạy schema tạo 17 bảng; `database/schema.sql` hiện có các lệnh tạo bảng đến bảng thứ 18. Khi cần con số chính xác, kiểm tra schema thay vì sao chép câu mô tả cũ.
-4. **Không thấy script test hoặc lint trong `package.json`.** Các script hiện tập trung vào dev, build, start và preview. Điều này chỉ nói về scripts được khai báo tại đây, không khẳng định dự án không thể có kiểm thử theo cách khác.
+2. **Không còn thư mục `data/` chứa SQLite trong mã nguồn hiện tại.** Backend chỉ dùng MySQL; nếu thấy `finance.db` ở máy cá nhân thì đó là tệp cũ, không thuộc luồng chạy hiện tại.
+3. **Schema hiện có 20 bảng.** `database/README.md` đã được cập nhật đúng 20 bảng, gồm cả `tai_khoan_lien_ket` (OAuth Google) và `ma_dat_lai_mat_khau`. Sơ đồ khớp schema nằm tại `docs/diagrams/erd_tu_schema.mmd`; hai file ERD còn lại chỉ là bản nháp theo template.
+4. **Đã có script `npm test` (Vitest) và CI GitHub Actions**; chưa có ESLint/Prettier. Bộ test hiện phủ tiện ích ngày, JWT, xuất báo cáo, dự báo ngân sách và định dạng tiền/ngày ở frontend.
 5. **Tên thư mục chỉ là quy ước tổ chức.** Ví dụ, code phân tích trong `services` vẫn có thể gọi database; điều quan trọng là hiểu trách nhiệm và hướng phụ thuộc trong từng trường hợp, không nên giả định mọi codebase áp dụng phân lớp giống hệt nhau.
 
 ## 12. Tóm tắt kiến thức nền nên nắm sau khi đọc dự án

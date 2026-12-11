@@ -24,14 +24,14 @@ boDinhTuyenQuanTri.get('/users', async (req, res, next) => {
     const tuKhoa = String(req.query.q || '').trim().slice(0, 100);
     const locGoi = ['free', 'pro_monthly', 'pro_yearly', 'all'].includes(req.query.plan) ? req.query.plan : 'all';
     const dsNguoiDung = await truyVan(
-      `SELECT id, ho_ten, email, bi_khoa, goi_dich_vu, nguon_goi_dich_vu, ngay_het_han_goi, ngay_tao
+      `SELECT id, ho_ten, email, bi_khoa, vai_tro, goi_dich_vu, nguon_goi_dich_vu, ngay_het_han_goi, ngay_tao
        FROM nguoi_dung
        WHERE (? = '' OR ho_ten LIKE ? OR email LIKE ? OR CAST(id AS CHAR) = ?)
          AND (? = 'all' OR goi_dich_vu = ?)
        ORDER BY ngay_tao DESC LIMIT 200`,
       [tuKhoa, `%${tuKhoa}%`, `%${tuKhoa}%`, tuKhoa, locGoi, locGoi]
     );
-    res.json({ ds_nguoi_dung: dsNguoiDung.map((user) => ({ ...user, la_quan_tri: laTaiKhoanQuanTri(user.email) })) });
+    res.json({ ds_nguoi_dung: dsNguoiDung.map((user) => ({ ...user, la_quan_tri: laTaiKhoanQuanTri(user) })) });
   } catch (loi) { next(loi); }
 });
 
@@ -49,9 +49,9 @@ boDinhTuyenQuanTri.patch('/users/:id/status', async (req, res, next) => {
       return res.status(400).json({ error: 'Không thể tự khóa tài khoản quản trị đang đăng nhập.' });
     }
 
-    const dsUser = await truyVan('SELECT id, email FROM nguoi_dung WHERE id = ?', [maNguoiDung]);
+    const dsUser = await truyVan('SELECT id, email, vai_tro FROM nguoi_dung WHERE id = ?', [maNguoiDung]);
     if (!dsUser.length) return res.status(404).json({ error: 'Không tìm thấy tài khoản.' });
-    if (laTaiKhoanQuanTri(dsUser[0].email)) {
+    if (laTaiKhoanQuanTri(dsUser[0])) {
       return res.status(400).json({ error: 'Không thể khóa tài khoản quản trị.' });
     }
 

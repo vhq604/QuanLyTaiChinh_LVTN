@@ -10,25 +10,49 @@
 
 ## Dữ liệu demo
 
-Sau khi cấu hình `.env` (đặc biệt là `ADMIN_EMAILS`), có thể nạp bộ dữ liệu demo đầy đủ:
+Sau khi cấu hình `.env` (và đặt `ADMIN_EMAILS` nếu muốn seed tài khoản admin demo), có thể nạp bộ dữ liệu demo đầy đủ:
 
 - `npm run seed`: chỉ nạp khi tài khoản demo chưa có dữ liệu.
 - `npm run seed:reset`: xóa dữ liệu demo cũ của `demo@taichinh.vn` rồi nạp lại.
 
 Tài khoản chính: `demo@taichinh.vn` / `Demo@123`. Mô tả chi tiết dataset và các tài khoản phụ nằm trong `database/README.md`.
 
+> Bộ dữ liệu demo chỉ được tự nạp khi `NODE_ENV` khác `production` và không chạy trên Vercel.
+
+## Kiểm thử và kiểm tra chất lượng
+
+```bash
+npm test        # chạy toàn bộ test Vitest
+npm run build   # build frontend để kiểm tra lỗi biên dịch
+```
+
+GitHub Actions chạy test và build trên mỗi lần push/PR (`.github/workflows/ci.yml`).
+
+## Cấp quyền quản trị
+
+Quyền admin được lưu ở cột `vai_tro` trong bảng `nguoi_dung`, không suy ra từ email khi đăng nhập:
+
+```bash
+npm run admin:grant -- admin@example.com   # cấp quyền
+npm run admin:revoke -- admin@example.com  # thu hồi quyền
+```
+
+Trên database đã triển khai, chạy migration `database/migrations/004_vai_tro_quan_tri.sql` trước khi dùng lệnh trên.
+
 ## Triển khai lên Vercel
 
 Project đã cấu hình để Vercel build frontend Vite và chạy Express API dưới dạng Function cùng domain. Các đường dẫn `/api/...` vẫn dùng được mà không cần đặt URL API riêng.
 
 1. Tạo một MySQL database có thể truy cập từ Internet (ví dụ dịch vụ MySQL managed). MySQL đang chạy trên máy cá nhân tại `127.0.0.1` không dùng được từ Vercel.
-2. Chạy `database/schema.sql` trên MySQL production trước khi deploy. Vercel Function chỉ kiểm tra kết nối, không tạo database/bảng.
+2. Chạy `database/schema.sql` trên MySQL production trước khi deploy. Nếu database đã tồn tại, chạy lần lượt các file trong `database/migrations/` (001 → 005). Vercel Function chỉ kiểm tra kết nối, không tạo database/bảng.
 3. Đẩy mã nguồn lên GitHub và import repository vào Vercel. Chọn thư mục gốc repository làm **Root Directory**; giữ Build Command `npm run build` và Output Directory `frontend/dist` (đã có trong `vercel.json`).
 4. Trong **Project Settings → Environment Variables**, thêm các biến sau cho Production và Preview nếu cần:
 
    - `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`
-   - `JWT_SECRET`: một chuỗi ngẫu nhiên dài, riêng cho production
+   - `JWT_SECRET`: một chuỗi ngẫu nhiên dài, riêng cho production. **Bắt buộc**: ứng dụng sẽ dừng khởi động nếu production thiếu biến này, không dùng khóa mặc định.
    - `DB_CONNECTION_LIMIT`: thường để `5` hoặc thấp hơn theo giới hạn kết nối của dịch vụ MySQL
+   - `CORS_ORIGINS`: chỉ đặt khi frontend và API khác origin; để trống nếu chạy cùng domain.
+   - `ADMIN_EMAILS`: chỉ dùng cho seed demo ở môi trường phát triển; production cấp quyền bằng `npm run admin:grant`.
 
 5. Deploy lại project. Mở `https://<domain-vercel>/api/health`; phản hồi trạng thái `ok` xác nhận API kết nối MySQL.
 

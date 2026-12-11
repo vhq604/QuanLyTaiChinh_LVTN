@@ -223,7 +223,7 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
     });
 
     const dsNguoiDung = await truyVan(
-      `SELECT id, ho_ten, email, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
+      `SELECT id, ho_ten, email, vai_tro, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
        FROM nguoi_dung WHERE id = ?`,
       [maNguoiDungMoi]
     );
@@ -232,7 +232,7 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
 
     datCookiePhien(res, token);
     res.status(201).json({
-      nguoi_dung: { ...nguoiDung, la_quan_tri: laTaiKhoanQuanTri(nguoiDung.email), quyen_han: await layQuyenHanNguoiDung(nguoiDung.id) },
+      nguoi_dung: { ...nguoiDung, la_quan_tri: laTaiKhoanQuanTri(nguoiDung), quyen_han: await layQuyenHanNguoiDung(nguoiDung.id) },
     });
   } catch (loi) {
     next(loi);
@@ -309,7 +309,7 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
 
     const emailChuan = email.trim().toLowerCase();
     const dsNguoiDung = await truyVan(
-      `SELECT id, ho_ten, email, mat_khau_ma_hoa, bi_khoa, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
+      `SELECT id, ho_ten, email, mat_khau_ma_hoa, bi_khoa, vai_tro, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
        FROM nguoi_dung WHERE email = ?`,
       [emailChuan]
     );
@@ -329,7 +329,7 @@ boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
         id: dong.id,
         ho_ten: dong.ho_ten,
         email: dong.email,
-        la_quan_tri: laTaiKhoanQuanTri(dong.email),
+        la_quan_tri: laTaiKhoanQuanTri(dong),
         anh_dai_dien: dong.anh_dai_dien,
         ngay_chot_luong: dong.ngay_chot_luong,
         quyen_han: await layQuyenHanNguoiDung(dong.id),
@@ -374,14 +374,18 @@ boDinhTuyenXacThuc.put('/profile', yeuCauDangNhap, async (req, res, next) => {
     ]);
 
     const dsCapNhat = await truyVan(
-      `SELECT id, ho_ten, email, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
+      `SELECT id, ho_ten, email, vai_tro, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
        FROM nguoi_dung WHERE id = ?`,
       [req.nguoiDung.id]
     );
     const nguoiDungMoi = dsCapNhat[0];
 
     res.json({
-      nguoi_dung: { ...nguoiDungMoi, quyen_han: await layQuyenHanNguoiDung(nguoiDungMoi.id) },
+      nguoi_dung: {
+        ...nguoiDungMoi,
+        la_quan_tri: laTaiKhoanQuanTri(nguoiDungMoi),
+        quyen_han: await layQuyenHanNguoiDung(nguoiDungMoi.id),
+      },
     });
   } catch (loi) {
     next(loi);

@@ -1,18 +1,23 @@
+import 'dotenv/config';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import { docThoiGianMySQL } from '../utils/tienIchNgay.js';
 
-// Khóa bí mật ký JWT (đọc từ .env hoặc dùng giá trị mặc định cho môi trường phát triển)
-const KHOA_BI_MAT_JWT = process.env.JWT_SECRET || 'khoa_bi_mat_quan_ly_tai_chinh_2026';
+// Khóa bí mật ký JWT. Chỉ cho phép giá trị mặc định ở môi trường phát triển;
+// production thiếu JWT_SECRET sẽ dừng ngay khi nạp module thay vì chạy bằng
+// một khóa công khai có sẵn trong mã nguồn.
+const KHOA_BI_MAT_JWT =
+  process.env.JWT_SECRET ||
+  (process.env.NODE_ENV === 'production' ? '' : 'khoa_phat_trien_chi_dung_cho_local');
+if (!KHOA_BI_MAT_JWT) {
+  throw new Error('Thiếu biến môi trường JWT_SECRET. Không được chạy production với khóa mặc định.');
+}
 const THOI_HAN_TOKEN = '7d';
 
-export function laTaiKhoanQuanTri(email) {
-  const dsEmailQuanTri = (process.env.ADMIN_EMAILS || '')
-    .split(',')
-    .map((giaTri) => giaTri.trim().toLowerCase())
-    .filter(Boolean);
-  return dsEmailQuanTri.includes(String(email || '').trim().toLowerCase());
+// Quyền quản trị đọc từ cột vai_tro trong database, không suy ra từ email.
+export function laTaiKhoanQuanTri(nguoiDung) {
+  return nguoiDung?.vai_tro === 'admin';
 }
 
 // Mã hóa mật khẩu bằng thuật toán bcrypt trước khi lưu vào MySQL
@@ -121,7 +126,7 @@ export async function yeuCauDangNhap(req, res, next) {
     }
 
     const cacDong = await truyVan(
-      `SELECT id, ho_ten, email, bi_khoa, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
+      `SELECT id, ho_ten, email, bi_khoa, vai_tro, anh_dai_dien, COALESCE(ngay_chot_luong, 1) AS ngay_chot_luong
        FROM nguoi_dung WHERE id = ?`,
       [duLieuToken.sub]
     );
@@ -138,7 +143,7 @@ export async function yeuCauDangNhap(req, res, next) {
     // Gắn thông tin người dùng và quyền hạn gói Pro vào request để các route sử dụng
     req.nguoiDung = {
       ...nguoiDung,
-      la_quan_tri: laTaiKhoanQuanTri(nguoiDung.email),
+      la_quan_tri: laTaiKhoanQuanTri(nguoiDung),
       quyen_han: await layQuyenHanNguoiDung(nguoiDung.id),
     };
     next();

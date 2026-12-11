@@ -1,0 +1,266 @@
+%% ERD được đối chiếu trực tiếp với database/schema.sql (20 bảng).
+%% Cập nhật lần cuối: 11/12/2026.
+%% Đây là sơ đồ dùng cho báo cáo; khác với hai file erd_muc_y_niem/erd_muc_luan_ly
+%% (bản nháp theo template, chưa khớp schema).
+erDiagram
+    NGUOI_DUNG ||--o{ TAI_KHOAN_LIEN_KET : "có tài khoản OAuth"
+    NGUOI_DUNG ||--o{ MA_DAT_LAI_MAT_KHAU : "có mã đặt lại"
+    NGUOI_DUNG ||--o{ VI_TIEN : "sở hữu"
+    NGUOI_DUNG ||--o{ DANH_MUC : "tạo"
+    NGUOI_DUNG ||--o{ GIAO_DICH : "ghi nhận"
+    NGUOI_DUNG ||--o{ MAU_GIAO_DICH : "tạo mẫu"
+    NGUOI_DUNG ||--o{ NGAN_SACH : "đặt hạn mức"
+    NGUOI_DUNG ||--o{ MUC_TIEU_TIET_KIEM : "đặt mục tiêu"
+    NGUOI_DUNG ||--o{ DONG_GOP_TIET_KIEM : "đóng góp"
+    NGUOI_DUNG ||--o{ KHOAN_VAY_NO : "quản lý"
+    NGUOI_DUNG ||--o{ THAM_GIA_THU_THACH : "tham gia"
+    NGUOI_DUNG ||--o{ HUY_HIEU_NGUOI_DUNG : "mở khóa"
+    NGUOI_DUNG ||--o{ DON_HANG_GOI_PRO : "mua gói"
+    NGUOI_DUNG ||--o{ LICH_SU_QUANG_CAO : "xem quảng cáo"
+    NGUOI_DUNG ||--o{ CHUYEN_TIEN_VI : "thực hiện chuyển"
+    NGUOI_DUNG ||--o{ NHAT_KY_QUAN_TRI_GOI : "là quản trị viên"
+    NGUOI_DUNG ||--o{ NHAT_KY_QUAN_TRI_GOI : "là đối tượng được điều chỉnh"
+    VI_TIEN ||--o{ CHUYEN_TIEN_VI : "là ví nguồn"
+    VI_TIEN ||--o{ CHUYEN_TIEN_VI : "là ví đích"
+    VI_TIEN ||--o{ GIAO_DICH : "phát sinh"
+    VI_TIEN ||--o{ MAU_GIAO_DICH : "dùng cho mẫu"
+    VI_TIEN ||--o{ MUC_TIEU_TIET_KIEM : "gắn với mục tiêu"
+    VI_TIEN ||--o{ DONG_GOP_TIET_KIEM : "trích từ"
+    VI_TIEN ||--o{ KHOAN_VAY_NO : "gắn với khoản vay"
+    VI_TIEN ||--o{ THANH_TOAN_VAY_NO : "thanh toán từ"
+    DANH_MUC ||--o{ GIAO_DICH : "phân loại"
+    DANH_MUC ||--o{ MAU_GIAO_DICH : "phân loại mẫu"
+    DANH_MUC ||--o{ NGAN_SACH : "được đặt hạn mức"
+    MUC_TIEU_TIET_KIEM ||--o{ DONG_GOP_TIET_KIEM : "nhận đóng góp"
+    KHOAN_VAY_NO ||--o{ THANH_TOAN_VAY_NO : "có đợt thanh toán"
+    HUY_HIEU ||--o{ THU_THACH : "thưởng cho"
+    HUY_HIEU ||--o{ HUY_HIEU_NGUOI_DUNG : "được mở khóa"
+    THU_THACH ||--o{ THAM_GIA_THU_THACH : "có lượt tham gia"
+
+    NGUOI_DUNG {
+        bigint id PK
+        varchar ho_ten
+        varchar email UK
+        varchar mat_khau_ma_hoa
+        tinyint bi_khoa
+        enum vai_tro "user hoặc admin"
+        varchar anh_dai_dien
+        tinyint ngay_chot_luong
+        enum goi_dich_vu "free, pro_monthly, pro_yearly"
+        enum nguon_goi_dich_vu "paid hoặc admin"
+        datetime ngay_het_han_goi
+        datetime ngay_het_han_quang_cao
+        int so_lan_xem_quang_cao
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    TAI_KHOAN_LIEN_KET {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar nha_cung_cap
+        varchar provider_user_id
+        timestamp ngay_tao
+    }
+
+    MA_DAT_LAI_MAT_KHAU {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        char ma_hash UK
+        datetime het_han
+        timestamp ngay_tao
+    }
+
+    VI_TIEN {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar ten_vi
+        enum loai_vi "cash, bank, ewallet, other"
+        decimal so_du_ban_dau
+        decimal so_du_hien_tai
+        varchar mo_ta
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    CHUYEN_TIEN_VI {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi_nguon FK
+        bigint ma_vi_dich FK
+        decimal so_tien
+        date ngay_chuyen
+        varchar ghi_chu
+        timestamp ngay_tao
+    }
+
+    DANH_MUC {
+        bigint id PK
+        bigint ma_nguoi_dung FK "NULL là danh mục hệ thống"
+        varchar ten_danh_muc
+        enum loai_danh_muc "income hoặc expense"
+        varchar bieu_tuong
+        varchar mau_sac
+        tinyint la_mac_dinh
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    GIAO_DICH {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi FK
+        bigint ma_danh_muc FK
+        enum loai_giao_dich "income hoặc expense"
+        decimal so_tien
+        date ngay_giao_dich
+        text ghi_chu
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    MAU_GIAO_DICH {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar ten_mau
+        bigint ma_vi FK
+        bigint ma_danh_muc FK
+        enum loai_giao_dich
+        decimal so_tien
+        varchar ghi_chu
+        timestamp ngay_tao
+    }
+
+    NGAN_SACH {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_danh_muc FK
+        decimal han_muc
+        date ngay_bat_dau
+        date ngay_ket_thuc
+        tinyint nguong_canh_bao
+        enum tinh_chat "variable hoặc fixed"
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    MUC_TIEU_TIET_KIEM {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi FK
+        varchar ten_muc_tieu
+        decimal so_tien_muc_tieu
+        decimal so_tien_hien_tai
+        date han_hoan_thanh
+        enum trang_thai "in_progress, completed, cancelled"
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    DONG_GOP_TIET_KIEM {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_muc_tieu FK
+        bigint ma_vi FK
+        decimal so_tien
+        date ngay_dong_gop
+        varchar ghi_chu
+        timestamp ngay_tao
+    }
+
+    KHOAN_VAY_NO {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi FK
+        enum loai_khoan "lend hoặc borrow"
+        varchar ten_doi_tuong
+        decimal tong_tien
+        decimal da_thanh_toan
+        date ngay_bat_dau
+        date han_thanh_toan
+        enum trang_thai "unpaid, partial, paid"
+        text ghi_chu
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    THANH_TOAN_VAY_NO {
+        bigint id PK
+        bigint ma_khoan_vay_no FK
+        bigint ma_vi FK
+        decimal so_tien
+        date ngay_thanh_toan
+        varchar ghi_chu
+        timestamp ngay_tao
+    }
+
+    HUY_HIEU {
+        bigint id PK
+        varchar ten_huy_hieu
+        text mo_ta
+        varchar bieu_tuong
+        varchar loai_tieu_chi
+        timestamp ngay_tao
+    }
+
+    THU_THACH {
+        bigint id PK
+        varchar ten_thu_thach
+        text mo_ta
+        enum loai_quy_tac
+        decimal gia_tri_muc_tieu
+        int so_ngay_thuc_hien
+        bigint ma_huy_hieu FK
+        timestamp ngay_tao
+    }
+
+    THAM_GIA_THU_THACH {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_thu_thach FK
+        date ngay_bat_dau
+        date ngay_ket_thuc
+        decimal tien_do_hien_tai
+        enum trang_thai "active, completed, failed"
+        timestamp ngay_tao
+        timestamp ngay_cap_nhat
+    }
+
+    HUY_HIEU_NGUOI_DUNG {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_huy_hieu FK
+        timestamp ngay_dat_duoc
+    }
+
+    DON_HANG_GOI_PRO {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar ma_don_hang UK
+        enum ma_goi "pro_monthly hoặc pro_yearly"
+        decimal so_tien
+        enum phuong_thuc_thanh_toan "vnpay, momo, bank_qr"
+        int so_ngay_hieu_luc
+        varchar trang_thai "pending, paid, payment_failed"
+        timestamp ngay_tao
+    }
+
+    LICH_SU_QUANG_CAO {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar tieu_de_quang_cao
+        int so_gio_thuong
+        timestamp ngay_nhan_thuong
+    }
+
+    NHAT_KY_QUAN_TRI_GOI {
+        bigint id PK
+        bigint ma_quan_tri FK
+        bigint ma_nguoi_dung FK
+        varchar goi_cu
+        varchar goi_moi
+        datetime han_cu
+        datetime han_moi
+        varchar ly_do
+        timestamp ngay_tao
+    }

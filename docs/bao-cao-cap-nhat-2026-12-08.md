@@ -1,5 +1,7 @@
 # Báo cáo cập nhật dự án — 08/12/2026
 
+> **Ghi chú lịch sử:** từ 11/12/2026, quyền quản trị được lưu ở cột `vai_tro` thay vì suy ra từ `ADMIN_EMAILS`. Nội dung dưới đây phản ánh trạng thái tại thời điểm 08/12/2026.
+
 ## Tóm tắt
 
 Hôm nay dự án được cập nhật theo hai hướng: cải thiện trải nghiệm và khả năng tiếp cận của giao diện hiện có; xây dựng khu vực quản trị để tra cứu tài khoản và điều chỉnh gói dịch vụ. Người dùng xác nhận đã chạy migration trên TiDB Cloud và push code lên Git.
