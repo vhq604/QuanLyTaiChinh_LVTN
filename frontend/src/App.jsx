@@ -77,6 +77,8 @@ function docTrangTuUrl() {
 function docCheDoCongKhaiTuUrl() {
   if (typeof window === 'undefined') return 'landing';
   const thamSo = new URLSearchParams(window.location.search);
+  if (thamSo.get('auth') === 'reset') return 'reset';
+  if (thamSo.get('auth') === 'forgot') return 'forgot';
   if (thamSo.get('auth_error')) return 'login';
   if (thamSo.get('auth') === 'register') return 'register';
   if (thamSo.get('auth') === 'login') return 'login';
@@ -97,11 +99,14 @@ function taoUrlVoiTrang(maTrang) {
 // Tạo URL đồng bộ với chế độ công khai đang hiển thị
 function taoUrlVoiCheDoCongKhai(cheDoCongKhai) {
   const thamSo = new URLSearchParams(window.location.search);
+  const tokenDatLai = thamSo.get('token');
   thamSo.delete('auth');
   thamSo.delete('auth_error');
-  if (cheDoCongKhai === 'login' || cheDoCongKhai === 'register') {
+  thamSo.delete('token');
+  if (cheDoCongKhai !== 'landing') {
     thamSo.set('auth', cheDoCongKhai);
   }
+  if (cheDoCongKhai === 'reset' && tokenDatLai) thamSo.set('token', tokenDatLai);
   const chuoiThamSo = thamSo.toString();
   return `${window.location.pathname}${chuoiThamSo ? `?${chuoiThamSo}` : ''}`;
 }

@@ -1,5 +1,5 @@
 import express from 'express';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { thucThiTrongGiaoTac, truyVan } from '../config/ketNoiCoSoDuLieu.js';
 import {
   kiemTraMatKhau,
@@ -15,6 +15,27 @@ const boDinhTuyenXacThuc = express.Router();
 const TEN_COOKIE_PHien = 'sid';
 const TUAN_MS = 7 * 24 * 60 * 60 * 1000;
 const TEN_COOKIE_GOOGLE_STATE = 'google_oauth_state';
+const THOI_HAN_DAT_LAI_MS = 30 * 60 * 1000;
+
+function bamMaDatLai(ma) {
+  return createHash('sha256').update(ma).digest('hex');
+}
+
+async function guiEmailDatLai(email, ten, lienKet) {
+  const { RESEND_API_KEY, RESEND_FROM_EMAIL } = process.env;
+  if (!RESEND_API_KEY || !RESEND_FROM_EMAIL) throw new Error('Thiếu cấu hình gửi email đặt lại mật khẩu.');
+  const phanHoi = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      from: RESEND_FROM_EMAIL,
+      to: [email],
+      subject: 'Đặt lại mật khẩu Sổ Tài Chính Cá Nhân',
+      html: `<p>Xin chào ${String(ten).replace(/[&<>"']/g, (kyTu) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[kyTu])},</p><p>Nhấn vào liên kết dưới đây để đặt mật khẩu mới. Liên kết có hiệu lực trong 30 phút và chỉ dùng được một lần.</p><p><a href="${lienKet}">Đặt lại mật khẩu</a></p><p>Nếu bạn không yêu cầu, hãy bỏ qua email này.</p>`,
+    }),
+  });
+  if (!phanHoi.ok) throw new Error(`Resend không gửi được email (HTTP ${phanHoi.status}).`);
+}
 
 function layCookie(req, ten) {
   const cookie = req.headers.cookie;
@@ -219,6 +240,66 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
 });
 
 // API Đăng nhập hệ thống
+boDinhTuyenXacThuc.post('/forgot-password', async (req, res, next) => {
+  try {
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Vui lòng nhập địa chỉ email hợp lệ.' });
+    }
+
+    const dsNguoiDung = await truyVan('SELECT id, ho_ten, email FROM nguoi_dung WHERE email = ? LIMIT 1', [email]);
+    const nguoiDung = dsNguoiDung[0];
+    if (nguoiDung) {
+      const ma = randomBytes(32).toString('base64url');
+      const maHash = bamMaDatLai(ma);
+      await truyVan('DELETE FROM ma_dat_lai_mat_khau WHERE ma_nguoi_dung = ?', [nguoiDung.id]);
+      await truyVan(
+        'INSERT INTO ma_dat_lai_mat_khau (ma_nguoi_dung, ma_hash, het_han) VALUES (?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 MINUTE))',
+        [nguoiDung.id, maHash]
+      );
+      const goc = (process.env.APP_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+      const lienKet = `${goc}/?auth=reset&token=${encodeURIComponent(ma)}`;
+      try {
+        await guiEmailDatLai(nguoiDung.email, nguoiDung.ho_ten, lienKet);
+      } catch (loiEmail) {
+        await truyVan('DELETE FROM ma_dat_lai_mat_khau WHERE ma_hash = ?', [maHash]);
+        throw loiEmail;
+      }
+    }
+    res.json({ message: 'Nếu email này có tài khoản dùng mật khẩu, hướng dẫn đặt lại sẽ được gửi đến hộp thư của bạn.' });
+  } catch (loi) {
+    next(loi);
+  }
+});
+
+boDinhTuyenXacThuc.post('/reset-password', async (req, res, next) => {
+  try {
+    const { token, mat_khau_moi } = req.body ?? {};
+    if (typeof token !== 'string' || token.length < 32 || typeof mat_khau_moi !== 'string' || mat_khau_moi.length < 6) {
+      return res.status(400).json({ error: 'Liên kết không hợp lệ hoặc mật khẩu mới chưa đủ 6 ký tự.' });
+    }
+    const tokenHash = bamMaDatLai(token);
+    const dsToken = await truyVan(
+      'SELECT ma_nguoi_dung FROM ma_dat_lai_mat_khau WHERE ma_hash = ? AND het_han > UTC_TIMESTAMP() LIMIT 1',
+      [tokenHash]
+    );
+    if (!dsToken.length) return res.status(400).json({ error: 'Liên kết đặt lại mật khẩu đã hết hạn hoặc đã được sử dụng.' });
+
+    await thucThiTrongGiaoTac(async (ketNoi) => {
+      const [tokenConHan] = await ketNoi.query(
+        'SELECT ma_nguoi_dung FROM ma_dat_lai_mat_khau WHERE ma_hash = ? AND het_han > UTC_TIMESTAMP() FOR UPDATE', [tokenHash]
+      );
+      if (!tokenConHan.length) return false;
+      await ketNoi.query('UPDATE nguoi_dung SET mat_khau_ma_hoa = ? WHERE id = ?', [maHoaMatKhau(mat_khau_moi), tokenConHan[0].ma_nguoi_dung]);
+      await ketNoi.query('DELETE FROM ma_dat_lai_mat_khau WHERE ma_nguoi_dung = ?', [tokenConHan[0].ma_nguoi_dung]);
+      return true;
+    });
+    res.json({ message: 'Đặt lại mật khẩu thành công. Vui lòng đăng nhập bằng mật khẩu mới.' });
+  } catch (loi) {
+    next(loi);
+  }
+});
+
 boDinhTuyenXacThuc.post('/login', async (req, res, next) => {
   try {
     const { email, mat_khau } = req.body ?? {};
