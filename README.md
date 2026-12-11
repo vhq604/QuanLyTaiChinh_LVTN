@@ -8,6 +8,15 @@
 2. Tạo `.env` theo `.env.example` và điền cấu hình MySQL.
 3. Từ thư mục gốc chạy `npm install`, sau đó `npm run dev`.
 
+## Dữ liệu demo
+
+Sau khi cấu hình `.env` (đặc biệt là `ADMIN_EMAILS`), có thể nạp bộ dữ liệu demo đầy đủ:
+
+- `npm run seed`: chỉ nạp khi tài khoản demo chưa có dữ liệu.
+- `npm run seed:reset`: xóa dữ liệu demo cũ của `demo@taichinh.vn` rồi nạp lại.
+
+Tài khoản chính: `demo@taichinh.vn` / `Demo@123`. Mô tả chi tiết dataset và các tài khoản phụ nằm trong `database/README.md`.
+
 ## Triển khai lên Vercel
 
 Project đã cấu hình để Vercel build frontend Vite và chạy Express API dưới dạng Function cùng domain. Các đường dẫn `/api/...` vẫn dùng được mà không cần đặt URL API riêng.

@@ -27,6 +27,37 @@ Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho 
 - **Cách 1 (Tự động):** Khi chạy Backend (`npm run dev`), hệ thống tự động kết nối MySQL, tạo database `quan_ly_tai_chinh_ca_nhan`, tạo các bảng từ file `schema.sql` và nạp dữ liệu mẫu.
 - **Cách 2 (Thủ công):** Mở **MySQL Workbench** hoặc **phpMyAdmin**, chọn Import / Run SQL Script và chọn file `database/schema.sql`.
 
+## Bộ dữ liệu demo phục vụ bảo vệ đồ án
+
+Dataset được sinh trong `backend/services/duLieuMau.js`, tính lùi từ ngày chạy nên lúc nào cũng có “tháng này / tháng trước”.
+
+### Tài khoản
+| Vai trò | Email | Mật khẩu | Ghi chú |
+| --- | --- | --- | --- |
+| Nhân viên văn phòng (chính) | `demo@taichinh.vn` | `Demo@123` | Chốt lương ngày 5, đang dùng Pro do admin cấp |
+| Quản trị viên | Email đầu tiên trong `ADMIN_EMAILS` | `Admin@123` nếu tài khoản được seed tạo mới | Dùng để demo khóa/mở khóa, cấp gói, xem nhật ký |
+| Tài khoản phụ | `nguoidung.khoa@taichinh.vn` | `Demo@123` | Đang bị khóa sẵn để admin mở khóa trên sân khấu |
+
+### Dữ liệu đã phủ
+- **6 tháng giao dịch** (5 tháng lịch sử + tháng hiện tại), 15–18 giao dịch/tháng; tháng gần nhất cố ý chi cao để biểu đồ có biến động.
+- **3 ví:** Tiền mặt, Vietcombank, MoMo + 7 giao dịch chuyển tiền nội bộ (rút tiền mặt hằng tháng và ATM 500.000đ).
+- **Danh mục:** bộ mặc định + danh mục tự tạo “Chăm sóc thú cưng”.
+- **Mẫu ghi nhanh:** Cà phê sáng, Cơm trưa văn phòng, Đổ xăng xe máy.
+- **5 ngân sách tháng hiện tại:** Ăn uống 80% (cảnh báo), Mua sắm 120% (vượt), Nhà ở 100% (cố định), Di chuyển 40%, Giải trí 60%.
+- **3 mục tiêu tiết kiệm:** đang thực hiện (có 4 lần đóng góp), đã hoàn thành, đã hủy.
+- **4 khoản vay nợ:** cho vay trả một phần, đi vay sắp đến hạn, đi vay quá hạn, đã trả xong.
+- **3 thử thách:** đang tham gia (~60%), đã hoàn thành (kèm huy hiệu), thất bại.
+- **Gói Pro + nhật ký quản trị:** admin cấp Pro thủ công cho tài khoản demo, có ghi log để demo trang quản trị.
+
+### Cách nạp lại
+```bash
+npm run seed          # chỉ nạp khi tài khoản demo chưa có dữ liệu
+npm run seed:reset    # xóa dữ liệu demo cũ của demo@taichinh.vn rồi nạp lại
+```
+`--reset` chỉ xóa dữ liệu tài chính của đúng tài khoản được seed, không đụng tới tài khoản khác. Có thể chỉ định tài khoản khác bằng `npm run seed -- --email user@example.com` (tài khoản phải tồn tại trước).
+
+Dataset được sinh tương đối theo ngày chạy nên có thể dựng lại đúng kịch bản trên máy khác bằng `npm run seed:reset`. Nếu cần tệp CSV giao dịch để nộp kèm, đăng nhập tài khoản demo (đang Pro) và dùng chức năng xuất CSV/XLSX ở màn Thống kê.
+
 ## Cập nhật database đã tồn tại cho khu vực quản trị
 - Trên môi trường local, backend thêm cột nguồn gói và bảng nhật ký quản trị khi khởi tạo schema.
 - Với database triển khai sẵn (ví dụ Vercel/TiDB), chạy một lần `database/migrations/001_quan_tri_goi_dich_vu.sql` trước khi cập nhật backend. Tệp này chỉ dành cho database chưa có cột `nguon_goi_dich_vu`.
