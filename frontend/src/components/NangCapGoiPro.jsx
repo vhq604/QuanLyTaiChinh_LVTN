@@ -319,7 +319,7 @@ export function NangCapGoiPro({ dangHoatDong, quyenHan, khiCapNhatQuyenHan, khiM
                       <div className="font-mono-num font-bold text-slate-900 dark:text-slate-100">
                         {dinhDangTienVND(don.so_tien)}
                       </div>
-                      <div className={`mt-1 ${don.trang_thai === 'paid' ? 'text-emerald-600 dark:text-emerald-400' : don.trang_thai === 'pending' ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                      <div className={`mt-1 ${don.trang_thai === 'paid' ? 'text-emerald-700 dark:text-emerald-400' : don.trang_thai === 'pending' ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400'}`}>
                         {don.trang_thai === 'paid' ? 'Đã thanh toán' : don.trang_thai === 'pending' ? 'Đang chờ thanh toán' : 'Thanh toán thất bại'}
                       </div>
                     </div>

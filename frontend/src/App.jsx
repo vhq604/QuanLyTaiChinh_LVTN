@@ -33,6 +33,7 @@ import {
   layNgayHomNayISO,
 } from './lib/goiApi.js';
 import { DangNhapDangKy } from './components/DangNhapDangKy.jsx';
+import { LogoLockup, LogoMark } from './components/LogoThuongHieu.jsx';
 import { TrangGioiThieu } from './components/TrangGioiThieu.jsx';
 import { TongQuanTrangChu } from './components/TongQuanTrangChu.jsx';
 import { QuanLyGiaoDich } from './components/QuanLyGiaoDich.jsx';
@@ -588,11 +589,9 @@ export default function UngDungChinh() {
       <aside className={`hidden lg:flex ${thuGonSidebar ? 'lg:w-16' : 'lg:w-64'} lg:flex-col lg:fixed lg:inset-y-0 border-r border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-[width] duration-300 ease-in-out overflow-hidden`}>
         <div className={`flex h-16 shrink-0 items-center border-b border-slate-200 dark:border-slate-800 ${thuGonSidebar ? 'justify-center px-2' : 'px-6'}`}>
           {thuGonSidebar ? (
-            <WalletIcon className="h-5 w-5 text-slate-700 dark:text-slate-200" aria-label="Sổ Tài Chính Cá Nhân" />
+            <LogoMark size={26} title="Sổ Tài Chính Cá Nhân" />
           ) : (
-            <span className="text-base font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
-              Sổ Tài Chính Cá Nhân
-            </span>
+            <LogoLockup size={26} chu="text-sm" className="whitespace-nowrap" />
           )}
         </div>
 
@@ -644,7 +643,7 @@ export default function UngDungChinh() {
           <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/70" onClick={() => setMoMenuDienThoai(false)} />
           <div className="relative z-10 flex w-64 flex-col bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800">
             <div className="flex h-16 items-center justify-between px-5 border-b border-slate-200 dark:border-slate-800">
-              <span className="text-base font-bold text-slate-900 dark:text-white">Sổ Tài Chính Cá Nhân</span>
+              <LogoLockup size={26} chu="text-base" />
               <button
                 type="button"
                 onClick={() => setMoMenuDienThoai(false)}
@@ -726,7 +725,7 @@ export default function UngDungChinh() {
                 }}
                 aria-label={`Xem hướng dẫn: ${tieuDeTrang}`}
                 title={`Xem hướng dẫn: ${tieuDeTrang}`}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 shrink-0"
+                className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 shrink-0"
               >
                 <BookOpen className="h-4 w-4" />
               </button>
@@ -771,10 +770,10 @@ export default function UngDungChinh() {
               onClick={moHopThoaiThemNhanh}
               title="Ghi giao dịch nhanh (N hoặc Ctrl+N)"
               aria-label="Ghi giao dịch nhanh, phím tắt N hoặc Ctrl+N"
-              className="h-10 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 text-xs sm:text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
+              className="h-10 inline-flex items-center gap-1.5 rounded-lg bg-slate-900 dark:bg-slate-100 px-3 sm:px-4 text-xs sm:text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white transition-colors whitespace-nowrap shrink-0"
             >
               <Plus className="h-4 w-4" />
-              Ghi giao dịch
+              <span className="hidden sm:inline">Ghi giao dịch</span>
             </button>
           </div>
         </header>

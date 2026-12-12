@@ -10,6 +10,7 @@ import {
   Target,
   WalletCards,
 } from 'lucide-react';
+import { LogoMark } from './LogoThuongHieu.jsx';
 
 const CAC_BUOC_DONG_TIEN = [
   {
@@ -49,7 +50,7 @@ const CAC_DIEM_NOI_BAT = [
     tieuDe: 'Ngân sách chủ động',
     moTa: 'Lập hạn mức theo tháng, xem tiến độ và cảnh báo nguy cơ vượt ngân sách.',
     bieuTuong: BarChart3,
-    mau: 'sky',
+    mau: 'mint',
   },
   {
     tieuDe: 'Mục tiêu có tiến độ',
@@ -65,10 +66,10 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
       <header className="relative z-10 border-b border-white/10">
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4 sm:px-8 lg:px-12">
           <a href="#dau-trang" className="flex min-w-0 items-center gap-3 font-semibold tracking-tight text-white">
-            <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-400 text-slate-950">
-              <WalletCards className="h-5 w-5" aria-hidden="true" />
+            <LogoMark size={40} className="shrink-0" />
+            <span className="truncate text-sm sm:text-base">
+              Sổ Tài Chính <span className="font-normal text-slate-300">Cá Nhân</span>
             </span>
-            <span className="truncate text-sm sm:text-base">Sổ Tài Chính Cá Nhân</span>
           </a>
 
           <nav aria-label="Điều hướng trang giới thiệu" className="hidden items-center gap-8 text-sm text-slate-300 md:flex">
@@ -99,7 +100,7 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
       <section id="dau-trang" className="relative isolate">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
           <div className="absolute -right-32 top-0 h-[34rem] w-[34rem] rounded-full bg-emerald-500/10 blur-3xl" />
-          <div className="absolute -left-40 top-40 h-80 w-80 rounded-full bg-sky-500/10 blur-3xl" />
+          <div className="absolute -left-40 top-40 h-80 w-80 rounded-full bg-amber-500/10 blur-3xl" />
           <div className="landing-grid absolute inset-0 opacity-30" />
         </div>
 
@@ -138,7 +139,7 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
 
           <div className="relative mx-auto w-full max-w-[620px] lg:ml-auto">
             <div aria-hidden="true" className="absolute left-[11%] top-[13%] h-[74%] w-[74%] rounded-full border border-emerald-300/10 landing-orbit" />
-            <div aria-hidden="true" className="absolute left-[18%] top-[20%] h-[60%] w-[60%] rounded-full border border-sky-300/10 landing-orbit landing-orbit-reverse" />
+            <div aria-hidden="true" className="absolute left-[18%] top-[20%] h-[60%] w-[60%] rounded-full border border-emerald-300/10 landing-orbit landing-orbit-reverse" />
 
             <div className="relative grid min-h-[390px] grid-cols-[1fr_40px_1fr] grid-rows-[1fr_42px_1fr] items-center gap-x-2 sm:min-h-[440px] sm:gap-x-4">
               <div className="landing-float rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-2xl shadow-black/25 sm:p-5">
@@ -157,14 +158,14 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
 
               <div className="landing-float landing-delay-1 rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-2xl shadow-black/25 sm:p-5">
                 <div className="flex items-start justify-between gap-2">
-                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-sky-300/10 text-sky-300">
+                  <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-300/10 text-emerald-300">
                     <BarChart3 className="h-5 w-5" aria-hidden="true" />
                   </div>
-                  <span className="rounded-full bg-sky-300/10 px-2 py-1 text-[10px] font-semibold text-sky-200">NGÂN SÁCH</span>
+                  <span className="rounded-full bg-emerald-300/10 px-2 py-1 text-[10px] font-semibold text-emerald-200">NGÂN SÁCH</span>
                 </div>
                 <p className="mt-4 text-xs text-slate-400">Đã chi · Ăn uống</p>
                 <p className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">2.400.000 <span className="text-sm text-slate-400">₫</span></p>
-                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-700"><span className="block h-full w-3/5 rounded-full bg-sky-300" /></div>
+                <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-slate-700"><span className="block h-full w-3/5 rounded-full bg-emerald-300" /></div>
                 <p className="mt-2 text-[11px] text-slate-500">Theo dõi hạn mức danh mục</p>
               </div>
 
@@ -246,8 +247,8 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
             const BieuTuong = diem.bieuTuong;
             const mauTuongUng = diem.mau === 'emerald'
               ? 'bg-emerald-300/10 text-emerald-300'
-              : diem.mau === 'sky'
-                ? 'bg-sky-300/10 text-sky-300'
+              : diem.mau === 'mint'
+                ? 'bg-emerald-300/15 text-emerald-200'
                 : 'bg-amber-300/10 text-amber-300';
             return (
               <article key={diem.tieuDe} className="group rounded-2xl border border-white/10 bg-slate-900/50 p-6 transition duration-300 hover:-translate-y-1 hover:border-white/20 hover:bg-slate-900">

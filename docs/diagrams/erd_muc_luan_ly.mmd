@@ -1,147 +1,122 @@
-%% ERD mức luận lý — bản nháp theo Template_LATN_hoan_chinh.docx
-%% Chưa đối chiếu với schema hoặc mã nguồn hiện tại.
+%% ERD mức luận lý — phiên bản dùng cho Hình 3-2 trong báo cáo.
+%% Tên bảng/cột theo database/schema.sql; phạm vi: 12 thực thể lõi
+%% (đồng bộ với sơ đồ mức ý niệm). Mỗi thực thể chỉ hiển thị PK/FK và
+%% các thuộc tính chính để sơ đồ gọn, dây nối thoáng; cấu trúc đầy đủ
+%% của cả 20 bảng nằm ở Bảng 3.2 và docs/diagrams/erd_tu_schema.mmd.
+%% Nền sáng, nét quan hệ đậm và bảng màu pastel đồng bộ với ERD mức ý niệm.
+%%{init: {"theme":"base", "themeVariables":{"background":"#FFFFFF","primaryColor":"#F8FAFC","primaryTextColor":"#172033","primaryBorderColor":"#64748B","lineColor":"#334155","tertiaryColor":"#FFFFFF","fontFamily":"Arial"}}}%%
 erDiagram
-    USERS {
-        int id PK
-        string full_name
-        string email
-        string password_hash
-        string avatar_url
-        datetime created_at
-        datetime updated_at
+    nguoi_dung {
+        bigint id PK
+        varchar ho_ten
+        varchar email
+        tinyint bi_khoa
+        enum vai_tro "user hoặc admin"
+        varchar goi_dich_vu
     }
-    WALLETS {
-        int id PK
-        int user_id FK
-        string name
-        string wallet_type
-        decimal initial_balance
-        decimal current_balance
-        string description
-        datetime created_at
-        datetime updated_at
+    vi_tien {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar ten_vi
+        decimal so_du_hien_tai
     }
-    CATEGORIES {
-        int id PK
-        int user_id FK
-        string name
-        string type
-        string icon
-        string color
-        boolean is_default
-        datetime created_at
-        datetime updated_at
+    danh_muc {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        varchar ten_danh_muc
+        varchar loai_danh_muc
     }
-    TRANSACTIONS {
-        int id PK
-        int user_id FK
-        int wallet_id FK
-        int category_id FK
-        string type
-        decimal amount
-        date transaction_date
-        string note
-        datetime created_at
-        datetime updated_at
+    giao_dich {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi FK
+        bigint ma_danh_muc FK
+        decimal so_tien
+        date ngay_giao_dich
     }
-    BUDGETS {
-        int id PK
-        int user_id FK
-        int category_id FK
-        decimal limit_amount
-        date start_date
-        date end_date
-        decimal alert_threshold
-        datetime created_at
-        datetime updated_at
+    ngan_sach {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_danh_muc FK
+        decimal han_muc
+        date ngay_bat_dau
+        date ngay_ket_thuc
     }
-    SAVINGS_GOALS {
-        int id PK
-        int user_id FK
-        int wallet_id FK
-        string title
-        decimal target_amount
-        decimal current_amount
-        date deadline
-        string status
-        datetime created_at
-        datetime updated_at
+    muc_tieu_tiet_kiem {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi FK
+        decimal so_tien_muc_tieu
+        decimal so_tien_hien_tai
+        varchar trang_thai
     }
-    LOANS_DEBTS {
-        int id PK
-        int user_id FK
-        int wallet_id FK
-        string type
-        string person_name
-        decimal total_amount
-        decimal paid_amount
-        date start_date
-        date due_date
-        string status
-        string note
-        datetime created_at
-        datetime updated_at
+    khoan_vay_no {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_vi FK
+        decimal tong_tien
+        decimal da_thanh_toan
+        varchar trang_thai
     }
-    LOAN_PAYMENTS {
-        int id PK
-        int loan_debt_id FK
-        int wallet_id FK
-        decimal amount
-        date payment_date
-        string note
-        datetime created_at
+    thanh_toan_vay_no {
+        bigint id PK
+        bigint ma_khoan_vay_no FK
+        bigint ma_vi FK
+        decimal so_tien
+        date ngay_thanh_toan
     }
-    CHALLENGES {
-        int id PK
-        string title
-        string description
-        string rule_type
-        decimal target_value
-        int duration_days
-        int badge_id FK
-        datetime created_at
+    huy_hieu {
+        bigint id PK
+        varchar ten_huy_hieu
+        varchar loai_tieu_chi
     }
-    USER_CHALLENGES {
-        int id PK
-        int user_id FK
-        int challenge_id FK
-        date start_date
-        date end_date
-        decimal current_progress
-        string status
-        datetime created_at
-        datetime updated_at
+    thu_thach {
+        bigint id PK
+        varchar ten_thu_thach
+        varchar loai_quy_tac
+        bigint ma_huy_hieu FK
     }
-    BADGES {
-        int id PK
-        string name
-        string description
-        string icon
-        string criteria_type
-        datetime created_at
+    tham_gia_thu_thach {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_thu_thach FK
+        varchar trang_thai
     }
-    USER_BADGES {
-        int id PK
-        int user_id FK
-        int badge_id FK
-        datetime earned_at
+    huy_hieu_nguoi_dung {
+        bigint id PK
+        bigint ma_nguoi_dung FK
+        bigint ma_huy_hieu FK
+        datetime ngay_dat_duoc
     }
 
-    USERS ||--o{ WALLETS : owns
-    USERS ||--o{ CATEGORIES : owns
-    USERS ||--o{ TRANSACTIONS : records
-    USERS ||--o{ BUDGETS : sets
-    USERS ||--o{ SAVINGS_GOALS : defines
-    USERS ||--o{ LOANS_DEBTS : tracks
-    USERS ||--o{ USER_CHALLENGES : joins
-    USERS ||--o{ USER_BADGES : earns
-    WALLETS ||--o{ TRANSACTIONS : contains
-    CATEGORIES ||--o{ TRANSACTIONS : classifies
-    CATEGORIES ||--o{ BUDGETS : limits
-    WALLETS o|--o{ SAVINGS_GOALS : accumulates_in
-    WALLETS o|--o{ LOANS_DEBTS : associated_with
-    LOANS_DEBTS ||--o{ LOAN_PAYMENTS : has_payments
-    WALLETS o|--o{ LOAN_PAYMENTS : records_payment
-    CHALLENGES ||--o{ USER_CHALLENGES : participation
-    BADGES o|--o{ CHALLENGES : reward
-    BADGES ||--o{ USER_BADGES : awarded_as
+    nguoi_dung ||--o{ vi_tien : "sở hữu"
+    vi_tien ||--o{ giao_dich : "chứa"
+    nguoi_dung ||--o{ danh_muc : "tạo"
+    danh_muc ||--o{ giao_dich : "phân loại"
+    danh_muc ||--o{ ngan_sach : "giới hạn"
+    nguoi_dung ||--o{ ngan_sach : "lập"
+    nguoi_dung ||--o{ muc_tieu_tiet_kiem : "đặt"
+    vi_tien o|--o{ muc_tieu_tiet_kiem : "tích lũy"
+    nguoi_dung ||--o{ khoan_vay_no : "theo dõi"
+    vi_tien o|--o{ khoan_vay_no : "liên kết"
+    khoan_vay_no ||--o{ thanh_toan_vay_no : "có thanh toán"
+    vi_tien o|--o{ thanh_toan_vay_no : "ghi nhận"
+    nguoi_dung ||--o{ tham_gia_thu_thach : "tham gia"
+    thu_thach ||--o{ tham_gia_thu_thach : "tham gia"
+    huy_hieu o|--o{ thu_thach : "phần thưởng"
+    nguoi_dung ||--o{ huy_hieu_nguoi_dung : "đạt được"
+    huy_hieu ||--o{ huy_hieu_nguoi_dung : "trao tặng"
+
+    %% Bảng màu tím pastel đồng bộ, chữ tối và đường nối tương phản cao.
+    style nguoi_dung fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style vi_tien fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style danh_muc fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style giao_dich fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style ngan_sach fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style muc_tieu_tiet_kiem fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style khoan_vay_no fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style thanh_toan_vay_no fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style huy_hieu fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style thu_thach fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style tham_gia_thu_thach fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033
+    style huy_hieu_nguoi_dung fill:#EEF2FF,stroke:#8B5CF6,stroke-width:2px,color:#172033

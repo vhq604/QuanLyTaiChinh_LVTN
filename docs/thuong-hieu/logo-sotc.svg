@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-labelledby="tenMoTa">
+  <title id="tenMoTa">Sổ Tài Chính Cá Nhân</title>
+  <desc>Cuốn sổ có gáy, bên trong là ba cột số cao dần trên nền xanh ngọc.</desc>
+  <rect width="240" height="240" rx="56" fill="#10B981"/>
+  <rect x="50" y="40" width="140" height="160" rx="22" fill="#0F172A"/>
+  <rect x="63" y="66" width="9" height="108" rx="4.5" fill="#10B981"/>
+  <rect x="96" y="126" width="18" height="44" rx="7" fill="#A7F3D0"/>
+  <rect x="124" y="102" width="18" height="68" rx="7" fill="#6EE7B7"/>
+  <rect x="152" y="78" width="18" height="92" rx="7" fill="#ECFDF5"/>
+  <rect x="94" y="174" width="78" height="7" rx="3.5" fill="#10B981"/>
+</svg>

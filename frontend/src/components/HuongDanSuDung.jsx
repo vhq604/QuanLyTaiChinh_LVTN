@@ -146,7 +146,7 @@ export function HuongDanSuDung({
                 value={tuKhoa}
                 onChange={(e) => setTuKhoa(e.target.value)}
                 placeholder="Ví dụ: ngân sách, giao dịch, tiết kiệm"
-                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600"
+                className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-900 dark:text-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
               />
             </div>
             {chuDeHienTai && (
@@ -193,7 +193,7 @@ export function HuongDanSuDung({
           return (
             <div
               key={buoc.soThuTu}
-              className={`rounded-xl border ${buoc.trangDich === chuDeHienTai ? 'border-teal-500 dark:border-teal-400 ring-1 ring-teal-500/20' : 'border-slate-200 dark:border-slate-800'} bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4`}
+              className={`rounded-xl border ${buoc.trangDich === chuDeHienTai ? 'border-emerald-500 dark:border-emerald-400 ring-1 ring-emerald-500/20' : 'border-slate-200 dark:border-slate-800'} bg-white dark:bg-slate-900 p-6 flex flex-col justify-between gap-4`}
             >
               <div>
                 <div className="flex items-center justify-between gap-3">

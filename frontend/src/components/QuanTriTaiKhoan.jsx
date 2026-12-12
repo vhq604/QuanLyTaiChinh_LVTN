@@ -104,8 +104,8 @@ export function QuanTriTaiKhoan() {
   const theTongQuan = [
     { nhan: 'Tổng tài khoản', giaTri: tongQuan?.tong_tai_khoan ?? '—', icon: Users, mau: 'text-slate-700 dark:text-slate-200' },
     { nhan: 'Đang dùng Free', giaTri: tongQuan?.goi_free ?? '—', icon: BadgeCheck, mau: 'text-slate-700 dark:text-slate-200' },
-    { nhan: 'Pro còn hạn', giaTri: tongQuan?.pro_con_han ?? '—', icon: Crown, mau: 'text-amber-600 dark:text-amber-400' },
-    { nhan: 'Pro cấp thủ công', giaTri: tongQuan?.pro_cap_thu_cong ?? '—', icon: ShieldCheck, mau: 'text-teal-700 dark:text-teal-300' },
+    { nhan: 'Pro còn hạn', giaTri: tongQuan?.pro_con_han ?? '—', icon: Crown, mau: 'text-amber-700 dark:text-amber-400' },
+    { nhan: 'Pro cấp thủ công', giaTri: tongQuan?.pro_cap_thu_cong ?? '—', icon: ShieldCheck, mau: 'text-emerald-700 dark:text-emerald-300' },
   ];
 
   return (
@@ -116,7 +116,7 @@ export function QuanTriTaiKhoan() {
             <h2 className="text-lg font-semibold">Quản trị tài khoản & gói dịch vụ</h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">Tra cứu tài khoản và điều chỉnh quyền Pro. Không hiển thị giao dịch, số dư hoặc dữ liệu tài chính riêng tư.</p>
           </div>
-          <button type="button" onClick={() => void taiDuLieu()} disabled={dangTai} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-teal-700">
+          <button type="button" onClick={() => void taiDuLieu()} disabled={dangTai} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm hover:bg-slate-50 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-700">
             <RefreshCw className={`h-4 w-4 ${dangTai ? 'animate-spin' : ''}`} /> Làm mới
           </button>
         </div>
@@ -144,21 +144,21 @@ export function QuanTriTaiKhoan() {
             <label className="relative">
               <span className="sr-only">Tìm theo tên, email hoặc mã tài khoản</span>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-              <input value={tuKhoaNhap} onChange={(e) => setTuKhoaNhap(e.target.value)} placeholder="Tên, email hoặc ID" className="w-56 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 py-2 pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-teal-700" />
+              <input value={tuKhoaNhap} onChange={(e) => setTuKhoaNhap(e.target.value)} placeholder="Tên, email hoặc ID" className="w-56 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 py-2 pl-9 pr-3 text-sm focus-visible:outline-2 focus-visible:outline-emerald-700" />
             </label>
             <label>
               <span className="sr-only">Lọc theo gói</span>
-              <select value={locGoi} onChange={(e) => setLocGoi(e.target.value)} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-teal-700">
+              <select value={locGoi} onChange={(e) => setLocGoi(e.target.value)} className="rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-emerald-700">
                 <option value="all">Tất cả gói</option><option value="free">Free</option><option value="pro_monthly">Pro tháng</option><option value="pro_yearly">Pro năm</option>
               </select>
             </label>
-            <button type="submit" className="rounded-lg bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800">Tìm kiếm</button>
+            <button type="submit" className="rounded-lg bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800">Tìm kiếm</button>
           </form>
         </div>
 
         <label className="block max-w-2xl">
           <span className="mb-1 block text-xs font-medium text-slate-700 dark:text-slate-200">Lý do điều chỉnh gói (bắt buộc, lưu trong nhật ký)</span>
-          <input value={lyDo} onChange={(e) => setLyDo(e.target.value)} maxLength={255} placeholder="Ví dụ: cấp quyền dùng thử theo chương trình hỗ trợ" className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-teal-700" />
+          <input value={lyDo} onChange={(e) => setLyDo(e.target.value)} maxLength={255} placeholder="Ví dụ: cấp quyền dùng thử theo chương trình hỗ trợ" className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-emerald-700" />
         </label>
 
         <div className="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
@@ -174,7 +174,7 @@ export function QuanTriTaiKhoan() {
                   <td className="px-4 py-3"><div>{CAC_GOI.find((g) => g.ma === user.goi_dich_vu)?.ten ?? user.goi_dich_vu}</div><div className="text-xs text-slate-600 dark:text-slate-300">{user.goi_dich_vu !== 'free' && user.ngay_het_han_goi && new Date(String(user.ngay_het_han_goi).replace(' ', 'T') + 'Z') <= new Date() ? 'Đã hết hạn' : user.nguon_goi_dich_vu === 'admin' ? 'Quyền admin cấp' : user.goi_dich_vu === 'free' ? 'Gói miễn phí' : 'Thanh toán'}</div></td>
                   <td className="px-4 py-3 text-xs">{dinhDangNgay(user.ngay_het_han_goi)}</td>
                   <td className="px-4 py-3"><label className="sr-only" htmlFor={`goi-user-${user.id}`}>Gói mới cho {user.email}</label><select id={`goi-user-${user.id}`} value={goiNhap[user.id] ?? user.goi_dich_vu} onChange={(e) => setGoiNhap((cu) => ({ ...cu, [user.id]: e.target.value }))} className="rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1.5 text-xs">{CAC_GOI.map((goi) => <option key={goi.ma} value={goi.ma}>{goi.ten}</option>)}</select></td>
-                  <td className="px-4 py-3"><div className="flex items-center gap-2"><button type="button" disabled={dangCapNhat === user.id || user.la_quan_tri} onClick={() => void capNhatGoi(user)} className="rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-teal-800 disabled:opacity-50">{dangCapNhat === user.id ? 'Đang lưu…' : 'Cập nhật'}</button>{!user.la_quan_tri && <button type="button" disabled={dangCapNhat === user.id} onClick={() => void capNhatTrangThai(user)} title={user.bi_khoa ? 'Mở khóa tài khoản' : 'Khóa tài khoản'} className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50 ${user.bi_khoa ? 'border-emerald-300 text-emerald-800 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/50' : 'border-rose-300 text-rose-800 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-950/50'}`}>{user.bi_khoa ? <UnlockKeyhole className="h-3.5 w-3.5" /> : <LockKeyhole className="h-3.5 w-3.5" />}{user.bi_khoa ? 'Mở khóa' : 'Khóa'}</button>}</div></td>
+                  <td className="px-4 py-3"><div className="flex items-center gap-2"><button type="button" disabled={dangCapNhat === user.id || user.la_quan_tri} onClick={() => void capNhatGoi(user)} className="rounded-md bg-emerald-700 px-3 py-1.5 text-xs font-medium text-white hover:bg-emerald-800 disabled:opacity-50">{dangCapNhat === user.id ? 'Đang lưu…' : 'Cập nhật'}</button>{!user.la_quan_tri && <button type="button" disabled={dangCapNhat === user.id} onClick={() => void capNhatTrangThai(user)} title={user.bi_khoa ? 'Mở khóa tài khoản' : 'Khóa tài khoản'} className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-xs font-medium disabled:opacity-50 ${user.bi_khoa ? 'border-emerald-300 text-emerald-800 hover:bg-emerald-50 dark:border-emerald-800 dark:text-emerald-200 dark:hover:bg-emerald-950/50' : 'border-rose-300 text-rose-800 hover:bg-rose-50 dark:border-rose-800 dark:text-rose-200 dark:hover:bg-rose-950/50'}`}>{user.bi_khoa ? <UnlockKeyhole className="h-3.5 w-3.5" /> : <LockKeyhole className="h-3.5 w-3.5" />}{user.bi_khoa ? 'Mở khóa' : 'Khóa'}</button>}</div></td>
                 </tr>
               ))}
               {!dangTai && dsNguoiDung.length === 0 && <tr><td colSpan="6" className="px-4 py-8 text-center text-sm text-slate-600 dark:text-slate-300">Không tìm thấy tài khoản phù hợp.</td></tr>}

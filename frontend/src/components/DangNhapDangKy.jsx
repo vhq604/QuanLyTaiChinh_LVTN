@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, Moon, Sun } from 'lucide-react';
 import { goiApi } from '../lib/goiApi.js';
+import { LogoLockup } from './LogoThuongHieu.jsx';
 
 // Màn hình Đăng nhập & Đăng ký tài khoản
 export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBanDau = 'login', khiDoiCheDo, khiQuayLaiTrangChu }) {
@@ -85,20 +86,22 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
   }
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-teal-50 via-slate-50 to-emerald-100 dark:from-slate-950 dark:via-slate-950 dark:to-teal-950/60 flex flex-col items-center justify-center px-4 py-10 transition-colors">
-      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-teal-200/40 blur-3xl dark:bg-teal-800/20" />
+    <div className="relative min-h-screen overflow-hidden bg-gradient-to-br from-emerald-50 via-slate-50 to-emerald-100 dark:from-slate-950 dark:via-slate-950 dark:to-emerald-950/60 flex flex-col items-center justify-center px-4 py-10 transition-colors">
+      <div aria-hidden="true" className="pointer-events-none absolute -top-32 -right-24 h-96 w-96 rounded-full bg-emerald-200/40 blur-3xl dark:bg-emerald-800/20" />
       <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-24 h-96 w-96 rounded-full bg-emerald-200/40 blur-3xl dark:bg-emerald-900/20" />
       <div className="relative w-full max-w-md">
         <header className="mb-6 flex items-center justify-between px-1">
-          <button type="button" onClick={khiQuayLaiTrangChu} className="text-left text-lg font-bold tracking-tight text-teal-900 dark:text-teal-100">Sổ Tài Chính Cá Nhân</button>
+          <button type="button" onClick={khiQuayLaiTrangChu} className="text-left" aria-label="Sổ Tài Chính Cá Nhân — về trang chủ">
+            <LogoLockup size={30} chu="text-lg" className="gap-2" />
+          </button>
           {khiDoiCheDoToi && (
-            <button type="button" onClick={khiDoiCheDoToi} className="inline-flex items-center gap-1.5 rounded-lg border border-teal-200 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800">
+            <button type="button" onClick={khiDoiCheDoToi} className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-white/70 px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-white dark:border-slate-700 dark:bg-slate-900/70 dark:text-slate-200 dark:hover:bg-slate-800">
               {cheDoToi ? <Sun className="h-3.5 w-3.5 text-amber-400" /> : <Moon className="h-3.5 w-3.5" />}
               {cheDoToi ? 'Sáng' : 'Tối'}
             </button>
           )}
         </header>
-        <div className="w-full rounded-2xl border border-white/80 bg-white/90 p-7 shadow-xl shadow-teal-900/10 backdrop-blur sm:p-8 dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-black/20">
+        <div className="w-full rounded-2xl border border-white/80 bg-white/90 p-7 shadow-xl shadow-emerald-900/10 backdrop-blur sm:p-8 dark:border-slate-800 dark:bg-slate-900/95 dark:shadow-black/20">
           {(cheDo === 'login' || cheDo === 'register') && <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800 rounded-lg mb-6">
             <button
               type="button"
@@ -136,7 +139,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
               {loi}
             </div>
           )}
-          {thongBao && <div className="mt-4 rounded-lg border border-teal-200 dark:border-teal-900 bg-teal-50 dark:bg-teal-950/50 px-4 py-3 text-sm text-teal-800 dark:text-teal-200">{thongBao}</div>}
+          {thongBao && <div className="mt-4 rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">{thongBao}</div>}
 
           <form onSubmit={xuLyGuiBieuMau} className="mt-6 space-y-4">
             {(cheDo === 'register') && (
@@ -178,7 +181,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
               />
               {cheDo === 'login' && (
                 <div className="mt-2 text-right">
-                  <button type="button" onClick={() => doiCheDo('forgot')} className="text-sm font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300 dark:hover:text-teal-200">
+                  <button type="button" onClick={() => doiCheDo('forgot')} className="text-sm font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-300 dark:hover:text-emerald-200">
                     Quên mật khẩu?
                   </button>
                 </div>
@@ -231,7 +234,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
             </a>
           </div>}
 
-          {(cheDo === 'forgot' || cheDo === 'reset') && <button type="button" onClick={() => doiCheDo('login')} className="mt-5 w-full text-center text-sm font-medium text-teal-700 hover:text-teal-800 dark:text-teal-300">Quay lại đăng nhập</button>}
+          {(cheDo === 'forgot' || cheDo === 'reset') && <button type="button" onClick={() => doiCheDo('login')} className="mt-5 w-full text-center text-sm font-medium text-emerald-700 hover:text-emerald-800 dark:text-emerald-300">Quay lại đăng nhập</button>}
 
           {(cheDo === 'login' || cheDo === 'register') && <div className="mt-6 border-t border-slate-200 dark:border-slate-800 pt-5">
             <div>
