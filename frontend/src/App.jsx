@@ -25,7 +25,6 @@ import {
 import {
   datMaXacThuc,
   docSoTienVND,
-  dinhDangSoNhapVND,
   dinhDangTienVND,
   goiApi,
   layKhoangBayNgayGanNhat,
@@ -35,6 +34,7 @@ import {
 import { DangNhapDangKy } from './components/DangNhapDangKy.jsx';
 import { LogoLockup, LogoMark } from './components/LogoThuongHieu.jsx';
 import { TrangGioiThieu } from './components/TrangGioiThieu.jsx';
+import { SoTienInput } from './components/SoTienInput.jsx';
 import { TongQuanTrangChu } from './components/TongQuanTrangChu.jsx';
 import { QuanLyGiaoDich } from './components/QuanLyGiaoDich.jsx';
 import { QuanLyViVaDanhMuc } from './components/QuanLyViVaDanhMuc.jsx';
@@ -1041,16 +1041,12 @@ export default function UngDungChinh() {
 
               <div>
                 <label htmlFor="so-tien-giao-dich-nhanh" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền (VNĐ)</label>
-                <input
+                <SoTienInput
                   id="so-tien-giao-dich-nhanh"
-                  type="text"
-                  inputMode="numeric"
                   required
                   value={soTienNhanh}
-                  onChange={(e) => setSoTienNhanh(e.target.value)}
-                  onFocus={() => setSoTienNhanh(String(docSoTienVND(soTienNhanh) || ''))}
-                  onBlur={() => setSoTienNhanh(dinhDangSoNhapVND(soTienNhanh))}
-                  placeholder="Ví dụ: 120000"
+                  onChange={setSoTienNhanh}
+                  placeholder="Ví dụ: 120.000"
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
               </div>

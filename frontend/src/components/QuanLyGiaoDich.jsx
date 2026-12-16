@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, Crown, Lock, Pencil, PlayCircle, Plus, Searc
 import {
   dinhDangNgayVN,
   docSoTienVND,
-  dinhDangSoNhapVND,
   dinhDangTienVND,
   goiApi,
   laLoiYeuCauNangCap,
@@ -12,6 +11,7 @@ import {
   layKhoangQuyHienTai,
   layNgayHomNayISO,
 } from '../lib/goiApi.js';
+import { SoTienInput } from './SoTienInput.jsx';
 
 // Màn hình Quản lý Giao dịch Thu nhập & Chi tiêu
 export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan, khiDuLieuThayDoi, khiMoNangCap, khiMoQuangCao }) {
@@ -637,16 +637,12 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
 
               <div>
                 <label htmlFor="so-tien-giao-dich" className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền (VNĐ)</label>
-                <input
+                <SoTienInput
                   id="so-tien-giao-dich"
-                  type="text"
-                  inputMode="numeric"
                   required
                   value={soTien}
-                  onChange={(e) => setSoTien(e.target.value)}
-                  onFocus={() => setSoTien(String(docSoTienVND(soTien) || ''))}
-                  onBlur={() => setSoTien(dinhDangSoNhapVND(soTien))}
-                  placeholder="Ví dụ: 150000"
+                  onChange={setSoTien}
+                  placeholder="Ví dụ: 150.000"
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
               </div>

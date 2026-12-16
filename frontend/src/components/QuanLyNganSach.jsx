@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Crown, Lock, Pencil, PlayCircle, Plus, Trash2, X } from 'lucide-react';
 import { dinhDangNgayVN, dinhDangTienVND, goiApi, laLoiYeuCauNangCap, layKhoangKyLuong } from '../lib/goiApi.js';
 import { ChiBaoTrangThaiDuBao } from './TongQuanTrangChu.jsx';
+import { SoTienInput } from './SoTienInput.jsx';
 
 const DANH_MUC_CHI_CO_DINH = new Set(['Nhà ở & Sinh hoạt', 'Hóa đơn & Tiện ích']);
 
@@ -425,13 +426,10 @@ export function QuanLyNganSach({
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Hạn mức ngân sách (VNĐ)</label>
-                <input
-                  type="number"
+                <SoTienInput
                   required
-                  min={1}
-                  step="any"
                   value={hanMuc}
-                  onChange={(e) => setHanMuc(e.target.value)}
+                  onChange={setHanMuc}
                   placeholder="Ví dụ: 3000000"
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />

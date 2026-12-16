@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { CheckCircle2, Clock, Coins, HandCoins, Plus, Trash2, X } from 'lucide-react';
 import { dinhDangNgayVN, dinhDangTienVND, goiApi, layNgayHomNayISO } from '../lib/goiApi.js';
+import { SoTienInput } from './SoTienInput.jsx';
 
 // Màn hình Quản lý Mục tiêu Tiết kiệm & Khoản Vay/Nợ
 export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
@@ -487,22 +488,18 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền mục tiêu</label>
-                  <input
-                    type="number"
+                  <SoTienInput
                     required
-                    min={1}
                     value={soTienMucTieu}
-                    onChange={(e) => setSoTienMucTieu(e.target.value)}
+                    onChange={setSoTienMucTieu}
                     className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Đã có sẵn</label>
-                  <input
-                    type="number"
-                    min={0}
+                  <SoTienInput
                     value={soTienDaCo}
-                    onChange={(e) => setSoTienDaCo(e.target.value)}
+                    onChange={setSoTienDaCo}
                     className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                   />
                 </div>
@@ -568,12 +565,10 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
             <form onSubmit={xuLyNapTichLuy} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số tiền nạp thêm (VNĐ)</label>
-                <input
-                  type="number"
+                <SoTienInput
                   required
-                  min={1}
                   value={soTienNap}
-                  onChange={(e) => setSoTienNap(e.target.value)}
+                  onChange={setSoTienNap}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
               </div>
@@ -669,12 +664,10 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
               </div>
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tổng số tiền (VNĐ)</label>
-                <input
-                  type="number"
+                <SoTienInput
                   required
-                  min={1}
                   value={tongTienVay}
-                  onChange={(e) => setTongTienVay(e.target.value)}
+                  onChange={setTongTienVay}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
               </div>
@@ -745,13 +738,10 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                   Số tiền thanh toán (Còn lại: {dinhDangTienVND(khoanDangTra.tong_tien - khoanDangTra.da_thanh_toan)})
                 </label>
-                <input
-                  type="number"
+                <SoTienInput
                   required
-                  min={1}
-                  max={khoanDangTra.tong_tien - khoanDangTra.da_thanh_toan}
                   value={soTienTra}
-                  onChange={(e) => setSoTienTra(e.target.value)}
+                  onChange={setSoTienTra}
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
               </div>

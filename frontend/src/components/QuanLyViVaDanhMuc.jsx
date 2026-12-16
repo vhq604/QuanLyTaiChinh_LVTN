@@ -18,6 +18,7 @@ import {
   laLoiYeuCauNangCap,
   layNgayHomNayISO,
 } from '../lib/goiApi.js';
+import { SoTienInput } from './SoTienInput.jsx';
 
 const NHAN_LOAI_VI = {
   cash: 'Tiền mặt',
@@ -635,14 +636,11 @@ export function QuanLyViVaDanhMuc({
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                     Số tiền chuyển (VNĐ)
                   </label>
-                  <input
-                    type="number"
+                  <SoTienInput
                     required
-                    min={1}
-                    step="any"
                     value={soTienChuyen}
-                    onChange={(e) => setSoTienChuyen(e.target.value)}
-                    placeholder="VD: 500000"
+                    onChange={setSoTienChuyen}
+                    placeholder="VD: 500.000"
                     className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                   />
                 </div>
@@ -738,12 +736,9 @@ export function QuanLyViVaDanhMuc({
               {!viDangSua && (
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Số dư ban đầu (VNĐ)</label>
-                  <input
-                    type="number"
-                    min={0}
-                    step="any"
+                  <SoTienInput
                     value={soDuBanDau}
-                    onChange={(e) => setSoDuBanDau(e.target.value)}
+                    onChange={setSoDuBanDau}
                     className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                   />
                 </div>

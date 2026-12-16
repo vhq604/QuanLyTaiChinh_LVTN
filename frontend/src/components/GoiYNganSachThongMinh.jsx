@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, Crown, Lock, PlayCircle, X } from 'lucide-react';
 import { dinhDangTienVND, goiApi, laLoiYeuCauNangCap, layKhoangKyLuong } from '../lib/goiApi.js';
 import { BieuDoTronCoCau } from './BieuDo.jsx';
+import { SoTienInput } from './SoTienInput.jsx';
 
 const DANH_MUC_CO_DINH = new Set(['Nhà ở & Sinh hoạt', 'Hóa đơn & Tiện ích']);
 
@@ -259,14 +260,11 @@ export function GoiYNganSachThongMinh({
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Thu nhập tháng cơ sở (VNĐ)
             </label>
-            <input
-              type="number"
-              min={0}
-              step={100000}
+            <SoTienInput
               value={nhapThuNhap}
-              onChange={(e) => {
+              onChange={(value) => {
                 xoaGoiYHienTai();
-                setNhapThuNhap(e.target.value);
+                setNhapThuNhap(value);
               }}
               disabled={dangTinh}
               placeholder="Nhập mức thu nhập tháng..."
@@ -401,13 +399,10 @@ export function GoiYNganSachThongMinh({
                           <label className="block text-[11px] text-slate-500 dark:text-slate-400 mb-1">
                             Số tiền áp dụng (VNĐ)
                           </label>
-                          <input
-                            type="number"
-                            min={0}
-                            step={50000}
+                          <SoTienInput
                             value={soTienTuyChinh[g.ma_nhom] ?? g.so_tien}
-                            onChange={(e) =>
-                              setSoTienTuyChinh((truoc) => ({ ...truoc, [g.ma_nhom]: Number(e.target.value) }))
+                            onChange={(value) =>
+                              setSoTienTuyChinh((truoc) => ({ ...truoc, [g.ma_nhom]: Number(value || 0) }))
                             }
                             className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                           />
@@ -450,16 +445,13 @@ export function GoiYNganSachThongMinh({
                                   <span className="min-w-0 flex-1 truncate text-xs text-slate-700 dark:text-slate-300">
                                     {danhMuc?.ten_danh_muc ?? 'Danh mục'}
                                   </span>
-                                  <input
-                                    type="number"
-                                    min={0}
-                                    step={50000}
+                                  <SoTienInput
                                     aria-label={`Hạn mức ${danhMuc?.ten_danh_muc ?? 'danh mục'}`}
                                     value={muc.so_tien}
-                                    onChange={(e) => setPhanBoDanhMuc((prev) => ({
+                                    onChange={(value) => setPhanBoDanhMuc((prev) => ({
                                       ...prev,
                                       [g.ma_nhom]: (prev[g.ma_nhom] ?? []).map((item) => item.ma_danh_muc === muc.ma_danh_muc
-                                        ? { ...item, so_tien: Number(e.target.value) }
+                                        ? { ...item, so_tien: Number(value || 0) }
                                         : item),
                                     }))}
                                     className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-right text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
