@@ -246,7 +246,7 @@ export function QuanLyNganSach({
                   <button
                     type="button"
                     onClick={() => moHopThoaiSua(b)}
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                    className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                     title="Chỉnh sửa"
                   >
                     <Pencil className="h-4 w-4" />
@@ -254,7 +254,7 @@ export function QuanLyNganSach({
                   <button
                     type="button"
                     onClick={() => xuLyXoaNganSach(b)}
-                    className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
+                    className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                     title="Xóa"
                   >
                     <Trash2 className="h-4 w-4" />
@@ -354,7 +354,7 @@ export function QuanLyNganSach({
               <button
                 type="button"
                 onClick={() => setMoHopThoai(false)}
-                className="rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-5 w-5" />
               </button>

@@ -230,7 +230,7 @@ MySQL là database quan hệ: dữ liệu chia thành bảng; mỗi hàng là m�
 Ví dụ:
 
 - `nguoi_dung`: tài khoản.
-- `vi_tien`: các nguồn tiền của tài khoản.
+- `vi_tien`: các ví tiền của tài khoản.
 - `danh_muc`: nhóm thu nhập/chi tiêu.
 - `giao_dich`: khoản thu hoặc chi, liên kết đến người dùng, ví và danh mục.
 - `ngan_sach`, `muc_tieu_tiet_kiem`, `khoan_vay_no`: các phần nghiệp vụ khác.
@@ -334,7 +334,7 @@ Không đặt mật khẩu database, khóa ký JWT hoặc secret OAuth/VNPay và
 ## 9. Nghiệp vụ chính được thể hiện trong mã nguồn
 
 - Quản lý tài khoản: đăng ký, đăng nhập, đăng xuất, cập nhật hồ sơ và đổi mật khẩu.
-- Quản lý ví/nguồn tiền, danh mục và lịch sử chuyển tiền nội bộ.
+- Quản lý ví/ví tiền, danh mục và lịch sử chuyển tiền nội bộ.
 - Quản lý giao dịch thu/chi, lọc theo ngày/loại/ví/danh mục, tìm kiếm và phân trang.
 - Quản lý hạn mức ngân sách, gợi ý phân bổ và theo dõi chi tiêu.
 - Quản lý mục tiêu tiết kiệm, khoản vay/nợ và các đợt thanh toán.

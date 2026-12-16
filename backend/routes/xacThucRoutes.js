@@ -140,7 +140,7 @@ boDinhTuyenXacThuc.get('/google/callback', async (req, res, next) => {
         await taoDanhMucMacDinhChoNguoiDung(uid, ketNoi);
         await ketNoi.query(
           `INSERT INTO vi_tien (ma_nguoi_dung, ten_vi, loai_vi, so_du_ban_dau, so_du_hien_tai, mo_ta)
-           VALUES (?, 'Tiền mặt', 'cash', 0, 0, 'Nguồn tiền mặc định khởi tạo khi đăng ký')`, [uid]
+           VALUES (?, 'Tiền mặt', 'cash', 0, 0, 'Ví tiền mặc định khởi tạo khi đăng ký')`, [uid]
         );
         await taoMauGhiNhanhMacDinh(uid, ketNoi);
       }
@@ -211,11 +211,11 @@ boDinhTuyenXacThuc.post('/register', async (req, res, next) => {
       );
       const uid = kq.insertId;
 
-      // Khởi tạo danh mục mặc định, nguồn tiền mặt và mẫu ghi nhanh cho người dùng mới
+      // Khởi tạo danh mục mặc định, ví tiền mặt và mẫu ghi nhanh cho người dùng mới
       await taoDanhMucMacDinhChoNguoiDung(uid, ketNoi);
       await ketNoi.query(
         `INSERT INTO vi_tien (ma_nguoi_dung, ten_vi, loai_vi, so_du_ban_dau, so_du_hien_tai, mo_ta)
-         VALUES (?, 'Tiền mặt', 'cash', 0, 0, 'Nguồn tiền mặc định khởi tạo khi đăng ký')`,
+         VALUES (?, 'Tiền mặt', 'cash', 0, 0, 'Ví tiền mặc định khởi tạo khi đăng ký')`,
         [uid]
       );
       await taoMauGhiNhanhMacDinh(uid, ketNoi);

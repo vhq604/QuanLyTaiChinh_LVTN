@@ -23,12 +23,12 @@ const NHAN_LOAI_VI = {
   cash: 'Tiền mặt',
   bank: 'Tài khoản ngân hàng',
   ewallet: 'Tài khoản thanh toán điện tử',
-  other: 'Nguồn tiền khác',
+  other: 'Ví tiền khác',
 };
 
 const MAU_SAC_MAC_DINH = ['#0F766E', '#16A34A', '#2563EB', '#EA580C', '#D97706', '#7C3AED', '#DB2777', '#DC2626'];
 
-// Màn hình Quản lý Nguồn tiền, Chuyển tiền nội bộ & Danh mục Thu/Chi
+// Màn hình Quản lý Ví tiền, Chuyển tiền nội bộ & Danh mục Thu/Chi
 export function QuanLyViVaDanhMuc({
   dangHoatDong,
   dsVi,
@@ -41,7 +41,7 @@ export function QuanLyViVaDanhMuc({
   const [loi, setLoi] = useState(null);
   const [nhacNangCap, setNhacNangCap] = useState(null);
 
-  // Chuyển tiền nội bộ giữa các nguồn tiền
+  // Chuyển tiền nội bộ giữa các ví tiền
   const [dsChuyenVi, setDsChuyenVi] = useState([]);
   const [dangTaiChuyenVi, setDangTaiChuyenVi] = useState(true);
   const [moHopThoaiChuyen, setMoHopThoaiChuyen] = useState(false);
@@ -53,7 +53,7 @@ export function QuanLyViVaDanhMuc({
   const [loiChuyen, setLoiChuyen] = useState(null);
   const [dangGuiChuyen, setDangGuiChuyen] = useState(false);
 
-  // Hộp thoại nguồn tiền
+  // Hộp thoại ví tiền
   const [moHopThoaiVi, setMoHopThoaiVi] = useState(false);
   const [viDangSua, setViDangSua] = useState(null);
   const [tenVi, setTenVi] = useState('');
@@ -90,7 +90,7 @@ export function QuanLyViVaDanhMuc({
 
   function moChuyenTienVi() {
     if (dsVi.length < 2) {
-      setLoi('Bạn cần ít nhất 2 nguồn tiền để thực hiện điều chuyển nội bộ.');
+      setLoi('Bạn cần ít nhất 2 ví tiền để thực hiện điều chuyển nội bộ.');
       return;
     }
     setLoi(null);
@@ -110,7 +110,7 @@ export function QuanLyViVaDanhMuc({
     setLoiChuyen(null);
     const soTienSo = Number(soTienChuyen);
     if (maViNguon === maViDich) {
-      setLoiChuyen('Nguồn tiền chuyển đi và nguồn tiền nhận phải khác nhau.');
+      setLoiChuyen('Ví tiền chuyển đi và ví tiền nhận phải khác nhau.');
       return;
     }
     if (!Number.isFinite(soTienSo) || soTienSo <= 0) {
@@ -119,7 +119,7 @@ export function QuanLyViVaDanhMuc({
     }
     const viNguonObj = dsVi.find((w) => w.id === maViNguon);
     if (viNguonObj && soTienSo > viNguonObj.so_du_hien_tai) {
-      setLoiChuyen(`Số dư nguồn tiền "${viNguonObj.ten_vi}" không đủ (${dinhDangTienVND(viNguonObj.so_du_hien_tai)}).`);
+      setLoiChuyen(`Số dư ví tiền "${viNguonObj.ten_vi}" không đủ (${dinhDangTienVND(viNguonObj.so_du_hien_tai)}).`);
       return;
     }
 
@@ -139,7 +139,7 @@ export function QuanLyViVaDanhMuc({
       await taiLichSuChuyenVi();
       khiDuLieuThayDoi(ketQua.message);
     } catch (err) {
-      setLoiChuyen(err instanceof Error ? err.message : 'Không thể chuyển tiền giữa các nguồn tiền.');
+      setLoiChuyen(err instanceof Error ? err.message : 'Không thể chuyển tiền giữa các ví tiền.');
     } finally {
       setDangGuiChuyen(false);
     }
@@ -159,7 +159,7 @@ export function QuanLyViVaDanhMuc({
   function moTaoViMoi() {
     if (daChamGioiHanVi) {
       setNhacNangCap(
-        `Gói Cơ bản giới hạn tối đa ${toiDaVi} nguồn tiền. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).`
+        `Gói Cơ bản giới hạn tối đa ${toiDaVi} ví tiền. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).`
       );
       return;
     }
@@ -193,7 +193,7 @@ export function QuanLyViVaDanhMuc({
           body: JSON.stringify({ ten_vi: tenVi, loai_vi: loaiVi, mo_ta: moTaVi }),
         });
         setMoHopThoaiVi(false);
-        khiDuLieuThayDoi('Đã cập nhật thông tin nguồn tiền.');
+        khiDuLieuThayDoi('Đã cập nhật thông tin ví tiền.');
       } else {
         await goiApi('/api/wallets', {
           method: 'POST',
@@ -205,26 +205,26 @@ export function QuanLyViVaDanhMuc({
           }),
         });
         setMoHopThoaiVi(false);
-        khiDuLieuThayDoi('Đã thêm nguồn tiền mới.');
+        khiDuLieuThayDoi('Đã thêm ví tiền mới.');
       }
     } catch (err) {
       if (laLoiYeuCauNangCap(err)) {
         setMoHopThoaiVi(false);
-        setNhacNangCap(err instanceof Error ? err.message : 'Cần nâng cấp Pro để tạo thêm nguồn tiền.');
+        setNhacNangCap(err instanceof Error ? err.message : 'Cần nâng cấp Pro để tạo thêm ví tiền.');
       } else {
-        setLoi(err instanceof Error ? err.message : 'Không thể lưu nguồn tiền.');
+        setLoi(err instanceof Error ? err.message : 'Không thể lưu ví tiền.');
       }
     }
   }
 
   async function xuLyXoaVi(vi) {
-    if (!window.confirm(`Xóa nguồn tiền “${vi.ten_vi}”? Chỉ xóa được nguồn tiền không có giao dịch hoặc điều chuyển liên kết.`)) return;
+    if (!window.confirm(`Xóa ví tiền “${vi.ten_vi}”? Chỉ xóa được ví tiền không có giao dịch hoặc điều chuyển liên kết.`)) return;
     setLoi(null);
     try {
       await goiApi(`/api/wallets/${vi.id}`, { method: 'DELETE' });
-      khiDuLieuThayDoi('Đã xóa nguồn tiền.');
+      khiDuLieuThayDoi('Đã xóa ví tiền.');
     } catch (err) {
-      setLoi(err instanceof Error ? err.message : 'Không thể xóa nguồn tiền.');
+      setLoi(err instanceof Error ? err.message : 'Không thể xóa ví tiền.');
     }
   }
 
@@ -326,17 +326,17 @@ export function QuanLyViVaDanhMuc({
         </div>
       )}
 
-      {/* Danh sách Nguồn tiền */}
+      {/* Danh sách Ví tiền */}
       <section className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Danh sách nguồn tiền</h2>
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Danh sách ví tiền</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Tổng số dư các nguồn tiền:{' '}
+              Tổng số dư các ví tiền:{' '}
               <strong className="font-mono-num text-slate-900 dark:text-slate-100">{dinhDangTienVND(tongSoDu)}</strong>
               {' · '}
               <span className="font-mono-num">
-                {quyenHan.la_pro ? `${dsVi.length} nguồn tiền (Không giới hạn Pro)` : `Đang dùng ${dsVi.length}/${toiDaVi} nguồn tiền`}
+                {quyenHan.la_pro ? `${dsVi.length} ví tiền (Không giới hạn Pro)` : `Đang dùng ${dsVi.length}/${toiDaVi} ví tiền`}
               </span>
             </p>
           </div>
@@ -347,7 +347,7 @@ export function QuanLyViVaDanhMuc({
               className="inline-flex items-center gap-2 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-sm font-medium text-slate-800 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap shrink-0"
             >
               <ArrowLeftRight className="h-4 w-4" />
-              Chuyển tiền giữa các nguồn tiền
+              Chuyển tiền giữa các ví tiền
             </button>
             <button
               type="button"
@@ -355,7 +355,7 @@ export function QuanLyViVaDanhMuc({
               className="inline-flex items-center gap-2 rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white whitespace-nowrap shrink-0"
             >
               {daChamGioiHanVi ? <Lock className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-              Thêm nguồn tiền mới
+              Thêm ví tiền mới
             </button>
           </div>
         </div>
@@ -378,16 +378,16 @@ export function QuanLyViVaDanhMuc({
                     <button
                       type="button"
                       onClick={() => moSuaVi(v)}
-                      className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
-                      title="Sửa nguồn tiền"
+                      className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                      title="Sửa ví tiền"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => xuLyXoaVi(v)}
-                      className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
-                      title="Xóa nguồn tiền"
+                      className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
+                      title="Xóa ví tiền"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
@@ -405,13 +405,13 @@ export function QuanLyViVaDanhMuc({
         </div>
       </section>
 
-      {/* Lịch sử chuyển tiền nội bộ giữa các nguồn tiền */}
+      {/* Lịch sử chuyển tiền nội bộ giữa các ví tiền */}
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden">
         <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Lịch sử chuyển tiền nội bộ giữa các nguồn tiền</h2>
+            <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Lịch sử chuyển tiền nội bộ giữa các ví tiền</h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Chuyển tiền giữa các nguồn tiền chỉ điều chuyển số dư thực tế, không ghi nhận thành Thu nhập hoặc Chi tiêu để tránh sai lệch báo cáo.
+              Chuyển tiền giữa các ví tiền chỉ điều chuyển số dư thực tế, không ghi nhận thành Thu nhập hoặc Chi tiêu để tránh sai lệch báo cáo.
             </p>
           </div>
           <button
@@ -431,7 +431,7 @@ export function QuanLyViVaDanhMuc({
           </div>
         ) : dsChuyenVi.length === 0 ? (
           <div className="py-10 text-center text-xs text-slate-500 dark:text-slate-400">
-            Chưa có lệnh chuyển tiền nội bộ nào giữa các nguồn tiền.
+            Chưa có lệnh chuyển tiền nội bộ nào giữa các ví tiền.
           </div>
         ) : (
           <div className="overflow-x-auto">
@@ -453,7 +453,7 @@ export function QuanLyViVaDanhMuc({
                     </td>
                     <td className="px-6 py-3 text-xs font-medium text-slate-900 dark:text-slate-100 whitespace-nowrap">
                       <span>{ct.ten_vi_nguon}</span>
-                      <span className="mx-2 text-slate-400">→</span>
+                      <span className="mx-2 text-slate-500 dark:text-slate-400">→</span>
                       <span>{ct.ten_vi_dich}</span>
                     </td>
                     <td className="px-6 py-3 text-xs text-slate-500 dark:text-slate-400 max-w-xs truncate">
@@ -541,7 +541,7 @@ export function QuanLyViVaDanhMuc({
                 <button
                   type="button"
                   onClick={() => moSuaDanhMuc(dm)}
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
+                  className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white"
                   title="Sửa danh mục"
                 >
                   <Pencil className="h-3.5 w-3.5" />
@@ -549,7 +549,7 @@ export function QuanLyViVaDanhMuc({
                 <button
                   type="button"
                   onClick={() => xuLyXoaDanhMuc(dm)}
-                  className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
+                  className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                   title="Xóa danh mục"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -560,16 +560,16 @@ export function QuanLyViVaDanhMuc({
         </div>
       </section>
 
-      {/* Hộp thoại Chuyển tiền giữa các nguồn tiền */}
+      {/* Hộp thoại Chuyển tiền giữa các ví tiền */}
       {moHopThoaiChuyen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/70 p-4">
           <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Chuyển tiền giữa các nguồn tiền</h3>
+              <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Chuyển tiền giữa các ví tiền</h3>
               <button
                 type="button"
                 onClick={() => setMoHopThoaiChuyen(false)}
-                className="rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -582,7 +582,7 @@ export function QuanLyViVaDanhMuc({
             <form onSubmit={xuLyChuyenTienVi} className="space-y-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Nguồn tiền chuyển đi
+                  Ví tiền chuyển đi
                 </label>
                 <select
                   required
@@ -612,7 +612,7 @@ export function QuanLyViVaDanhMuc({
 
               <div>
                 <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                  Nguồn tiền nhận
+                  Ví tiền nhận
                 </label>
                 <select
                   required
@@ -670,7 +670,7 @@ export function QuanLyViVaDanhMuc({
               </div>
 
               <div className="rounded-lg bg-slate-50 dark:bg-slate-800/50 px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">
-                Tổng tài sản trong các nguồn tiền của bạn giữ nguyên; giao dịch này không làm tăng tổng chi hay tổng thu.
+                Tổng tài sản trong các ví tiền của bạn giữ nguyên; giao dịch này không làm tăng tổng chi hay tổng thu.
               </div>
 
               <div className="flex justify-end gap-2 pt-1">
@@ -694,25 +694,25 @@ export function QuanLyViVaDanhMuc({
         </div>
       )}
 
-      {/* Hộp thoại Thêm / Sửa nguồn tiền */}
+      {/* Hộp thoại Thêm / Sửa ví tiền */}
       {moHopThoaiVi && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 dark:bg-black/70 p-4">
           <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-                {viDangSua ? 'Chỉnh sửa nguồn tiền' : 'Thêm nguồn tiền mới'}
+                {viDangSua ? 'Chỉnh sửa ví tiền' : 'Thêm ví tiền mới'}
               </h3>
               <button
                 type="button"
                 onClick={() => setMoHopThoaiVi(false)}
-                className="rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <form onSubmit={xuLyLuuVi} className="space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tên nguồn tiền</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Tên ví tiền</label>
                 <input
                   type="text"
                   required
@@ -723,7 +723,7 @@ export function QuanLyViVaDanhMuc({
                 />
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Loại nguồn tiền</label>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Loại ví tiền</label>
                 <select
                   value={loaiVi}
                   onChange={(e) => setLoaiVi(e.target.value)}
@@ -732,7 +732,7 @@ export function QuanLyViVaDanhMuc({
                   <option value="cash">Tiền mặt</option>
                   <option value="bank">Tài khoản ngân hàng</option>
                   <option value="ewallet">Tài khoản thanh toán điện tử</option>
-                  <option value="other">Nguồn tiền khác</option>
+                  <option value="other">Ví tiền khác</option>
                 </select>
               </div>
               {!viDangSua && (
@@ -754,7 +754,7 @@ export function QuanLyViVaDanhMuc({
                   type="text"
                   value={moTaVi}
                   onChange={(e) => setMoTaVi(e.target.value)}
-                  placeholder="Mục đích sử dụng nguồn tiền..."
+                  placeholder="Mục đích sử dụng ví tiền..."
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
               </div>
@@ -770,7 +770,7 @@ export function QuanLyViVaDanhMuc({
                   type="submit"
                   className="rounded-lg bg-slate-900 dark:bg-slate-100 px-4 py-2 text-sm font-medium text-white dark:text-slate-900 hover:bg-slate-800 dark:hover:bg-white"
                 >
-                  Lưu nguồn tiền
+                  Lưu ví tiền
                 </button>
               </div>
             </form>
@@ -789,7 +789,7 @@ export function QuanLyViVaDanhMuc({
               <button
                 type="button"
                 onClick={() => setMoHopThoaiDanhMuc(false)}
-                className="rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-5 w-5" />
               </button>

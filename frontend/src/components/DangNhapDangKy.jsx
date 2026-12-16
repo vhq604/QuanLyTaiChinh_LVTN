@@ -131,7 +131,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
             {{ login: 'Đăng nhập tài khoản', register: 'Tạo tài khoản mới', forgot: 'Khôi phục mật khẩu', reset: 'Đặt mật khẩu mới' }[cheDo]}
           </h2>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            {{ login: 'Nhập thông tin tài khoản để tiếp tục theo dõi tài chính.', register: 'Khởi tạo nguồn tiền và danh mục thu chi mặc định hoàn toàn miễn phí.', forgot: 'Nhập email đã đăng ký. Nếu email có tài khoản, chúng tôi sẽ gửi liên kết khôi phục.', reset: 'Liên kết có hiệu lực trong 30 phút và chỉ sử dụng được một lần.' }[cheDo]}
+            {{ login: 'Nhập thông tin tài khoản để tiếp tục theo dõi tài chính.', register: 'Khởi tạo ví tiền và danh mục thu chi mặc định hoàn toàn miễn phí.', forgot: 'Nhập email đã đăng ký. Nếu email có tài khoản, chúng tôi sẽ gửi liên kết khôi phục.', reset: 'Liên kết có hiệu lực trong 30 phút và chỉ sử dụng được một lần.' }[cheDo]}
           </p>
 
           {loi && (
@@ -256,7 +256,7 @@ export function DangNhapDangKy({ khiThanhCong, cheDoToi, khiDoiCheDoToi, cheDoBa
                     <strong className="text-slate-900 dark:text-slate-100">1. Tạo tài khoản:</strong> Đăng ký tài khoản cá nhân để bắt đầu sử dụng ứng dụng.
                   </li>
                   <li>
-                    <strong className="text-slate-900 dark:text-slate-100">2. Thiết lập nguồn tiền & ghi thu chi:</strong> Khai báo số dư nguồn tiền và ghi nhận giao dịch để tự động đồng bộ.
+                    <strong className="text-slate-900 dark:text-slate-100">2. Thiết lập ví tiền & ghi thu chi:</strong> Khai báo số dư ví tiền và ghi nhận giao dịch để tự động đồng bộ.
                   </li>
                   <li>
                     <strong className="text-slate-900 dark:text-slate-100">3. Lập ngân sách thông minh:</strong> Chọn gợi ý 50/30/20 hoặc 6 chiếc lọ để tạo hạn mức nhanh.

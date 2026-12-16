@@ -15,14 +15,14 @@ import { LogoMark } from './LogoThuongHieu.jsx';
 const CAC_BUOC_DONG_TIEN = [
   {
     so: '01',
-    tieuDe: 'Tạo nguồn tiền',
-    moTa: 'Khai báo tiền mặt, tài khoản ngân hàng hoặc nguồn tiền bạn đang sử dụng.',
+    tieuDe: 'Tạo ví tiền',
+    moTa: 'Khai báo tiền mặt, tài khoản ngân hàng hoặc ví tiền bạn đang sử dụng.',
     bieuTuong: WalletCards,
   },
   {
     so: '02',
     tieuDe: 'Ghi nhận thu chi',
-    moTa: 'Lưu lại giao dịch theo nguồn tiền và danh mục phù hợp.',
+    moTa: 'Lưu lại giao dịch theo ví tiền và danh mục phù hợp.',
     bieuTuong: CircleDollarSign,
   },
   {
@@ -42,7 +42,7 @@ const CAC_BUOC_DONG_TIEN = [
 const CAC_DIEM_NOI_BAT = [
   {
     tieuDe: 'Dòng tiền rõ ràng',
-    moTa: 'Theo dõi nhiều nguồn tiền, lịch sử thu chi và danh mục trong một nơi.',
+    moTa: 'Theo dõi nhiều ví tiền, lịch sử thu chi và danh mục trong một nơi.',
     bieuTuong: Layers3,
     mau: 'emerald',
   },
@@ -132,7 +132,7 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
               </a>
             </div>
             <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400">
-              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Bắt đầu với nguồn tiền của bạn</span>
+              <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Bắt đầu với ví tiền của bạn</span>
               <span className="inline-flex items-center gap-1.5"><Check className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" /> Theo dõi theo cách bạn cần</span>
             </div>
           </div>
@@ -149,7 +149,7 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
                   </div>
                   <span className="rounded-full bg-emerald-300/10 px-2 py-1 text-[10px] font-semibold text-emerald-200">THU NHẬP</span>
                 </div>
-                <p className="mt-4 text-xs text-slate-400">Nguồn tiền · Tài khoản ngân hàng</p>
+                <p className="mt-4 text-xs text-slate-400">Ví tiền · Tài khoản ngân hàng</p>
                 <p className="mt-1 text-xl font-semibold tracking-tight text-white sm:text-2xl">18.500.000 <span className="text-sm text-slate-400">₫</span></p>
                 <p className="mt-2 text-[11px] text-slate-500">Ghi nhận khoản thu của bạn</p>
               </div>
@@ -170,7 +170,7 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
               </div>
 
               <div className="col-span-3 flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-slate-500 sm:gap-5">
-                <span>Nguồn tiền</span><span className="h-px w-8 bg-emerald-300/40 sm:w-14" /><span>Kế hoạch</span><span className="h-px w-8 bg-emerald-300/40 sm:w-14" /><span>Mục tiêu</span>
+                <span>Ví tiền</span><span className="h-px w-8 bg-emerald-300/40 sm:w-14" /><span>Kế hoạch</span><span className="h-px w-8 bg-emerald-300/40 sm:w-14" /><span>Mục tiêu</span>
               </div>
 
               <div className="landing-float landing-delay-2 col-start-1 rounded-2xl border border-white/10 bg-slate-900/95 p-4 shadow-2xl shadow-black/25 sm:p-5">
@@ -269,7 +269,7 @@ export function TrangGioiThieu({ khiMoXacThuc }) {
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[.2em] text-emerald-300">BƯỚC ĐẦU TIÊN BẮT ĐẦU TỪ BẠN</p>
               <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">Bắt đầu nhìn rõ hành trình tài chính của mình.</h2>
-              <p className="mt-3 text-sm text-slate-400">Tạo tài khoản để thiết lập nguồn tiền và ghi nhận giao dịch đầu tiên.</p>
+              <p className="mt-3 text-sm text-slate-400">Tạo tài khoản để thiết lập ví tiền và ghi nhận giao dịch đầu tiên.</p>
             </div>
             <button type="button" onClick={() => khiMoXacThuc('register')} className="group inline-flex min-h-12 shrink-0 items-center gap-3 rounded-xl bg-emerald-400 px-5 text-sm font-semibold text-slate-950 transition hover:bg-emerald-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-300">
               Bắt đầu miễn phí <ArrowUpRight className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />

@@ -53,7 +53,7 @@ import { QuanTriTaiKhoan } from './components/QuanTriTaiKhoan.jsx';
 const MUC_DIEU_HUONG = [
   { id: 'tong-quan', nhan: 'Tổng quan', bieuTuong: LayoutDashboard },
   { id: 'giao-dich', nhan: 'Giao dịch', bieuTuong: ArrowLeftRight },
-  { id: 'vi-va-danh-muc', nhan: 'Nguồn tiền & Danh mục', bieuTuong: WalletIcon },
+  { id: 'vi-va-danh-muc', nhan: 'Ví tiền & Danh mục', bieuTuong: WalletIcon },
   { id: 'ngan-sach', nhan: 'Ngân sách', bieuTuong: Target },
   { id: 'goi-y-thong-minh', nhan: 'Gợi ý thông minh', bieuTuong: Sparkles },
   { id: 'tiet-kiem-vay-no', nhan: 'Tiết kiệm & Vay nợ', bieuTuong: PiggyBank },
@@ -715,7 +715,7 @@ export default function UngDungChinh() {
             <div className="text-sm text-slate-500 dark:text-slate-400 hidden sm:block whitespace-nowrap">
               Tài chính cá nhân /
             </div>
-            <h1 className="text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{tieuDeTrang}</h1>
+            <h1 className="text-[15px] sm:text-base font-semibold text-slate-900 dark:text-slate-100 truncate">{tieuDeTrang}</h1>
             {tabHienTai !== 'huong-dan' && (
               <button
                 type="button"
@@ -725,7 +725,7 @@ export default function UngDungChinh() {
                 }}
                 aria-label={`Xem hướng dẫn: ${tieuDeTrang}`}
                 title={`Xem hướng dẫn: ${tieuDeTrang}`}
-                className="h-9 w-9 inline-flex items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 shrink-0"
+                className="hidden sm:inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 shrink-0"
               >
                 <BookOpen className="h-4 w-4" />
               </button>
@@ -960,7 +960,7 @@ export default function UngDungChinh() {
                 type="button"
                 onClick={() => setMoThemNhanh(false)}
                 aria-label="Đóng hộp thoại ghi giao dịch"
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+                className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-5 w-5" />
               </button>
@@ -996,7 +996,7 @@ export default function UngDungChinh() {
                           onClick={() => xuLyXoaMauNhanh(mau)}
                           aria-label={`Xóa mẫu ${mau.ten_mau}`}
                           title="Xóa mẫu"
-                          className="pr-1.5 pl-0.5 text-slate-400 hover:text-rose-600"
+                          className="pr-1.5 pl-0.5 text-slate-500 dark:text-slate-400 hover:text-rose-600"
                         >
                           <X className="h-3 w-3" />
                         </button>
@@ -1057,7 +1057,7 @@ export default function UngDungChinh() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví tiền</label>
                   <select
                     required
                     value={viNhanh}

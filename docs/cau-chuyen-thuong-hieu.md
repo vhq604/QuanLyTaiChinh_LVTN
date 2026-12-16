@@ -5,7 +5,7 @@
 **Ngày soạn:** 12/12/2026
 **Mục đích:** Tài liệu nền cho phần giới thiệu sản phẩm trong báo cáo, cho trang giới thiệu, favicon, thẻ chia sẻ và mọi ấn phẩm của dự án.
 
-> Nguyên tắc chung: mọi câu chữ dưới đây đều bám vào thứ ứng dụng **thực sự làm được** — ghi nhận thu chi theo nhiều nguồn tiền, lập ngân sách có dự báo, theo dõi tiết kiệm và vay nợ, xem xu hướng, tra cứu tỷ giá. Không hứa đầu tư sinh lời, không hứa "tự do tài chính".
+> Nguyên tắc chung: mọi câu chữ dưới đây đều bám vào thứ ứng dụng **thực sự làm được** — ghi nhận thu chi theo nhiều ví tiền, lập ngân sách có dự báo, theo dõi tiết kiệm và vay nợ, xem xu hướng, tra cứu tỷ giá. Không hứa đầu tư sinh lời, không hứa "tự do tài chính".
 
 ---
 
@@ -17,7 +17,7 @@ Ba trụ cột định vị:
 
 | Trụ cột | Nội dung | Bằng chứng trong sản phẩm |
 |---|---|---|
-| **Ghi** | Ghi lại dòng tiền nhanh, đúng, không ma sát | Ghi nhanh giao dịch, mẫu ghi nhanh, nhiều nguồn tiền & danh mục |
+| **Ghi** | Ghi lại dòng tiền nhanh, đúng, không ma sát | Ghi nhanh giao dịch, mẫu ghi nhanh, nhiều ví tiền & danh mục |
 | **Hiểu** | Biến con số rời rạc thành nhận định | Thống kê & xu hướng, gợi ý ngân sách, dự báo cuối kỳ |
 | **Tiến** | Luôn có bước tiếp theo | Ngân sách, mục tiêu tiết kiệm, khoản vay, thử thách & huy hiệu |
 
@@ -75,8 +75,8 @@ Lời hứa này được cụ thể hóa thành bốn bước — cũng là b�
 
 | Bước | Tên bước | Người dùng làm gì | Sản phẩm trả lại điều gì |
 |---|---|---|---|
-| 01 | **Tạo nguồn tiền** | Khai báo tiền mặt, tài khoản ngân hàng, ví điện tử đang dùng | Một bức tranh tổng về số tiền đang có |
-| 02 | **Ghi nhận thu chi** | Ghi giao dịch theo nguồn tiền và danh mục, hoặc dùng mẫu ghi nhanh | Lịch sử dòng tiền đáng tin, nhập trong vài giây |
+| 01 | **Tạo ví tiền** | Khai báo tiền mặt, tài khoản ngân hàng, ví điện tử đang dùng | Một bức tranh tổng về số tiền đang có |
+| 02 | **Ghi nhận thu chi** | Ghi giao dịch theo ví tiền và danh mục, hoặc dùng mẫu ghi nhanh | Lịch sử dòng tiền đáng tin, nhập trong vài giây |
 | 03 | **Theo dõi ngân sách** | Đặt hạn mức theo tháng, nhận gợi ý hạn mức từ dữ liệu cũ | Mức đã chi, hạn mức còn lại, dự báo cuối kỳ, cảnh báo sớm |
 | 04 | **Tiến tới mục tiêu** | Theo dõi tiết kiệm, khoản vay, xu hướng, tỷ giá | Tiến độ tích lũy và quyết định cho tháng sau |
 
@@ -88,8 +88,8 @@ Cấu trúc "01 → 04" này dùng lại được cho slide bảo vệ, cho ph�
 |---|---|
 | **Tagline chính** | Biết tiền đi đâu. Chủ động kế hoạch tiếp theo. |
 | Tiêu đề trang (SEO) | Sổ Tài Chính Cá Nhân — Quản lý chi tiêu & Ngân sách thông minh |
-| Một dòng mô tả | Ghi nhận thu chi, theo dõi nguồn tiền, ngân sách và mục tiêu tài chính trên một hành trình rõ ràng. |
-| Nút hành động chính | Bắt đầu với nguồn tiền của bạn |
+| Một dòng mô tả | Ghi nhận thu chi, theo dõi ví tiền, ngân sách và mục tiêu tài chính trên một hành trình rõ ràng. |
+| Nút hành động chính | Bắt đầu với ví tiền của bạn |
 | Câu chốt cuối trang | Bắt đầu nhìn rõ hành trình tài chính của mình. |
 | Câu dùng trong báo cáo | Cuốn sổ ghi tiền của người Việt thời số. |
 
@@ -228,6 +228,7 @@ Số liệu đo trên chính các mã màu đang dùng:
 | `#BE123C` trên `#F8FAFC` | 6.01:1 | AA — chữ chi tiêu trên nền sáng |
 | `#047857` trên `#F8FAFC` | 5.24:1 | AA — chữ xanh trên nền sáng |
 | `#047857` trên `#F8FAFC` | 5.24:1 | AA — vòng focus bàn phím |
+| `#64748B` trên `#F8FAFC` | 4.55:1 | AA — chữ phụ, nhãn bảng, ghi chú |
 | `#E11D48` trên `#F8FAFC` | 4.49:1 | **Chỉ đạt cho chữ lớn** — dùng `#BE123C` cho chữ thường |
 | `#059669` trên `#F8FAFC` | 3.60:1 | Không dùng cho chữ; chỉ dùng cho khối màu |
 
@@ -256,7 +257,7 @@ Ba nguyên tắc viết:
 
 | Nên dùng | Tránh dùng |
 |---|---|
-| nguồn tiền, ví | tài khoản tài chính |
+| ví tiền, ví | tài khoản tài chính |
 | ghi nhận, ghi nhanh | nhập liệu, khai báo |
 | hạn mức, còn lại | quota, budget limit |
 | dự báo cuối kỳ | dự phóng ngân sách |
@@ -285,7 +286,7 @@ Xưng hô: gọi người dùng là **"bạn"**, gọi sản phẩm là **"Sổ"
 
 > **Sổ Tài Chính Cá Nhân** ra đời từ một quan sát đơn giản: trong mỗi gia đình Việt Nam từng có một cuốn sổ ghi tiền, và cuốn sổ ấy luôn hiệu quả — không phải vì nó thông minh, mà vì nó được mở ra đều đặn. Khi bước vào đời sống tài chính hiện đại, thu nhập đến từ nhiều nguồn và chi tiêu trải qua nhiều ví, thói quen ấy mất chỗ dựa. Số liệu không thiếu, nhưng nằm rải rác trong ứng dụng ngân hàng, ví điện tử và các tệp bảng tính, không nơi nào trả lời được câu hỏi mà người dùng thực sự cần: tháng này mình còn bao nhiêu, và nên làm gì tiếp theo.
 >
-> Sản phẩm được xây quanh một insight: người dùng không cần bị quản lý chi tiêu, họ cần được nhìn rõ dòng tiền của mình. Vì vậy ứng dụng tập trung vào bốn bước liền mạch — khai báo nguồn tiền, ghi nhận thu chi, theo dõi ngân sách có dự báo cuối kỳ, và tiến tới mục tiêu tiết kiệm — thay vì trình bày một bảng số liệu phức tạp. Tên gọi "Sổ Tài Chính Cá Nhân" kế thừa thói quen ghi chép truyền thống, đồng thời nhấn mạnh rằng dữ liệu tài chính thuộc về chính người dùng.
+> Sản phẩm được xây quanh một insight: người dùng không cần bị quản lý chi tiêu, họ cần được nhìn rõ dòng tiền của mình. Vì vậy ứng dụng tập trung vào bốn bước liền mạch — khai báo ví tiền, ghi nhận thu chi, theo dõi ngân sách có dự báo cuối kỳ, và tiến tới mục tiêu tiết kiệm — thay vì trình bày một bảng số liệu phức tạp. Tên gọi "Sổ Tài Chính Cá Nhân" kế thừa thói quen ghi chép truyền thống, đồng thời nhấn mạnh rằng dữ liệu tài chính thuộc về chính người dùng.
 >
 > Nhận diện của sản phẩm kể lại câu chuyện đó bằng hình và màu. Dấu hiệu là một cuốn sổ mở với ba cột số cao dần bên trong — cuốn sổ không chỉ ghi, mà còn biết đọc mình. Màu chủ đạo là xanh ngọc, màu của sổ cái và của sự sinh trưởng, đủ đậm để giữ được tương phản 7,95:1 trên nền tối. Màu mực giữ vai trò của con số, vì trong một ứng dụng tài chính, số tiền phải là thứ rõ nhất trên màn hình. Hổ phách dành cho mục tiêu và cảnh báo mềm, hồng đậm dành cho khoản chi và dư nợ. Mỗi màu chỉ xuất hiện khi nó mang một thông tin, và không trạng thái nào chỉ dựa vào màu để truyền đạt.
 >
@@ -307,7 +308,7 @@ Xưng hô: gọi người dùng là **"bạn"**, gọi sản phẩm là **"Sổ"
 | **Màu nền** | Giấy `#F8FAFC` / Mực Đêm `#020617` |
 | **Màu nhấn** | Đồng `#F59E0B` (mục tiêu), Hồng Đậm `#BE123C` (chi ra) |
 | **Font** | Plus Jakarta Sans + JetBrains Mono cho số |
-| **Bốn bước** | Nguồn tiền → Ghi nhận → Ngân sách → Mục tiêu |
+| **Bốn bước** | Ví tiền → Ghi nhận → Ngân sách → Mục tiêu |
 
 ---
 
@@ -325,8 +326,12 @@ Bộ nhận diện không chỉ nằm trong tài liệu. Những thay đổi đ�
 | Màu | `frontend/src/index.css` | Token màu thương hiệu (`--mau-so`, `--mau-muc`, `--mau-dong`, `--mau-chi`), vòng focus đổi sang `#047857`, màu bôi chọn văn bản |
 | Đồng bộ màu | `DangNhapDangKy.jsx`, `QuanTriTaiKhoan.jsx`, `HuongDanSuDung.jsx`, `TrangGioiThieu.jsx` | Bỏ toàn bộ sắc teal/sky còn sót, đưa về xanh ngọc – mực – hổ phách |
 | Tương phản chữ | `NangCapGoiPro.jsx`, `QuanTriTaiKhoan.jsx` | Nhãn trạng thái từ bậc 600 lên 700 để đạt AA |
-| Giao diện điện thoại | `frontend/src/App.jsx` | Nút "Ghi giao dịch" thu về icon dưới 640 px, trả lại chỗ cho tiêu đề trang |
+| Giao diện điện thoại | `frontend/src/App.jsx` | Nút "Ghi giao dịch" thu về icon dưới 640 px và nút hướng dẫn ẩn dưới 640 px, trả lại chỗ cho tiêu đề trang; tiêu đề co về 15 px trên điện thoại |
+| Chữ phụ | 12 tệp trong `frontend/src` | Toàn bộ `text-slate-400` trên nền sáng đổi sang `text-slate-500` (giữ `dark:text-slate-400` cho nền tối); riêng trang giới thiệu nền tối giữ nguyên |
+| Chữ số | `frontend/src/index.css` | `font-variant-numeric: tabular-nums` toàn cục để mọi con số thẳng cột, kể cả chỗ chưa dùng `.font-mono-num` |
 
-Ảnh kiểm chứng: `ui-landing.png`, `ui-auth.png`, `ui-dashboard.png`, `ui-dashboard-dark.png`, `ui-mobile.png` trong cùng thư mục.
+| Báo cáo LVTN | `LVTN_VuHuynhQui_QuanLyTaiChinhCaNhan_nhan-dien-cap-nhat.docx` | Thêm §3.3.15, Bảng 3.15, Hình 3-41/3-42; thay 11 ảnh giao diện bằng bản chụp mới |
 
-Việc còn lại (chưa làm, cần cân nhắc vì ảnh hưởng toàn bộ giao diện): chữ phụ `text-slate-400` hiện chỉ đạt 2.45:1 trên nền giấy; nếu muốn đạt AA toàn bộ, đổi sang `text-slate-500` (4.55:1) ở các nhãn phụ trên nền sáng và giữ `slate-400` cho nền tối.
+Ảnh kiểm chứng trong cùng thư mục: `ui-landing.png`, `ui-auth.png`, `ui-dashboard.png`, `ui-dashboard-dark.png`, `ui-giao-dich.png`, `ui-mobile.png`, `ui-mobile-danh-muc.png`, `ui-mobile-thong-ke.png`.
+
+Trạng thái tương phản sau khi hoàn tất: mọi cặp màu dùng cho chữ trong giao diện đều đạt AA trở lên; trang giới thiệu (nền tối cố định) dùng `slate-400` trên `slate-950` đạt 7.87:1.

@@ -311,7 +311,7 @@ function taoKeHoachThang(homNay, soThangLui, cauHinh) {
   return ds;
 }
 
-// Nạp dữ liệu giao dịch, nguồn tiền, ngân sách, tiết kiệm, vay nợ mẫu cho tài khoản demo
+// Nạp dữ liệu giao dịch, ví tiền, ngân sách, tiết kiệm, vay nợ mẫu cho tài khoản demo
 async function napDuLieuMauChoTaiKhoan(maNguoiDung, ketNoi) {
   const homNay = layNgayHomNayVN();
   const khoangThang = layKhoangKyLuongVN(1, homNay);

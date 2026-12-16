@@ -195,12 +195,12 @@ export function ThuThachVaHuyHieu({ dangHoatDong, khiHienThongBao }) {
                 <div className="flex items-center justify-between mb-3">
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-lg ${
-                      daMo ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500'
+                      daMo ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-500'
                     }`}
                   >
                     {daMo ? <Award className="h-5 w-5" /> : <Lock className="h-5 w-5" />}
                   </div>
-                  <span className={`text-xs font-medium ${daMo ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'}`}>
+                  <span className={`text-xs font-medium ${daMo ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-500 dark:text-slate-500'}`}>
                     {daMo ? 'Đã đạt' : 'Chưa mở khóa'}
                   </span>
                 </div>

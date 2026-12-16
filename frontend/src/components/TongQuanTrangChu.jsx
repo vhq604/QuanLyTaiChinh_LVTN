@@ -85,15 +85,15 @@ export function TongQuanTrangChu({
 
   const cacBuocKhoiDau = [
     {
-      tieuDe: '1. Khai báo nguồn tiền & số dư',
-      moTa: 'Thêm nguồn tiền mặt hoặc ngân hàng với số dư ban đầu.',
+      tieuDe: '1. Khai báo ví tiền & số dư',
+      moTa: 'Thêm ví tiền mặt hoặc ngân hàng với số dư ban đầu.',
       hoanThanh: daCoVi,
-      nhanNut: 'Mở Nguồn tiền',
+      nhanNut: 'Mở Ví tiền',
       khiNhan: () => khiChuyenTrang('vi-va-danh-muc'),
     },
     {
       tieuDe: '2. Ghi giao dịch đầu tiên',
-      moTa: 'Lưu khoản thu nhập hoặc chi tiêu để tự động cập nhật số dư nguồn tiền.',
+      moTa: 'Lưu khoản thu nhập hoặc chi tiêu để tự động cập nhật số dư ví tiền.',
       hoanThanh: daCoGiaoDich,
       nhanNut: 'Ghi ngay',
       khiNhan: khiMoThemNhanh,
@@ -159,7 +159,7 @@ export function TongQuanTrangChu({
                 type="button"
                 onClick={khiAnHuongDanMoi}
                 title="Ẩn hướng dẫn nhanh"
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
+                className="rounded-lg p-1.5 text-slate-500 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-700 dark:hover:text-slate-200"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -178,7 +178,7 @@ export function TongQuanTrangChu({
                     {buoc.hoanThanh ? (
                       <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     ) : (
-                      <Circle className="h-4 w-4 text-slate-400 dark:text-slate-600 shrink-0" />
+                      <Circle className="h-4 w-4 text-slate-500 dark:text-slate-600 shrink-0" />
                     )}
                   </div>
                   <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">{buoc.moTa}</p>
@@ -202,13 +202,13 @@ export function TongQuanTrangChu({
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
             <span>Tài sản ròng (Net Worth)</span>
-            <Scale className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+            <Scale className="h-4 w-4 text-slate-500 dark:text-slate-500" />
           </div>
           <div className="font-mono-num mt-2.5 text-2xl font-bold text-slate-900 dark:text-slate-100">
             {dinhDangTienVND(taiSanRong?.tai_san_rong ?? tongSoDuVi)}
           </div>
           <div className="mt-1.5 text-xs text-slate-500 dark:text-slate-400 font-mono-num">
-            Nguồn tiền {dinhDangTienVND(tongSoDuVi)} · Tiết kiệm {dinhDangTienVND(taiSanRong?.tong_tiet_kiem ?? 0)}
+            Ví tiền {dinhDangTienVND(tongSoDuVi)} · Tiết kiệm {dinhDangTienVND(taiSanRong?.tong_tiet_kiem ?? 0)}
             {taiSanRong && (taiSanRong.tong_cho_vay > 0 || taiSanRong.tong_di_vay > 0)
               ? ` · Nợ ròng ${dinhDangTienVND(taiSanRong.tong_cho_vay - taiSanRong.tong_di_vay)}`
               : ''}
@@ -217,14 +217,14 @@ export function TongQuanTrangChu({
 
         <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
-            <span>Tổng số dư nguồn tiền khả dụng</span>
-            <WalletIcon className="h-4 w-4 text-slate-400 dark:text-slate-500" />
+            <span>Tổng số dư ví tiền khả dụng</span>
+            <WalletIcon className="h-4 w-4 text-slate-500 dark:text-slate-500" />
           </div>
           <div className="font-mono-num mt-2.5 text-2xl font-bold text-slate-900 dark:text-slate-100">
             {dinhDangTienVND(tongSoDuVi)}
           </div>
           <div className="mt-1.5 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span>{dsVi.length} nguồn tiền đang hoạt động</span>
+            <span>{dsVi.length} ví tiền đang hoạt động</span>
             <button
               type="button"
               onClick={() => khiChuyenTrang('vi-va-danh-muc')}
@@ -426,7 +426,7 @@ export function TongQuanTrangChu({
                 <tr>
                   <th className="px-6 py-3">Ngày</th>
                   <th className="px-6 py-3">Danh mục & Ghi chú</th>
-                  <th className="px-6 py-3">Nguồn tiền</th>
+                  <th className="px-6 py-3">Ví tiền</th>
                   <th className="px-6 py-3 text-right">Số tiền</th>
                 </tr>
               </thead>

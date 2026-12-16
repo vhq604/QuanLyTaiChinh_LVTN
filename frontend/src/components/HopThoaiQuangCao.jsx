@@ -98,7 +98,7 @@ export function HopThoaiQuangCao({ dangMo, khiDong, khiMoKhoaThanhCong }) {
           <button
             type="button"
             onClick={khiDong}
-            className="rounded-md p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
+            className="rounded-md p-1 text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
             aria-label="Đóng"
           >
             <X className="h-5 w-5" />

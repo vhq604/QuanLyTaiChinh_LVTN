@@ -27,7 +27,7 @@ export function dinhDangNgayExcel(ngay) {
 
 export function taoNoiDungExcel(dsDong) {
   const cot = ['A', 'B', 'C', 'D', 'E', 'F'];
-  const tieuDe = ['Ngày giao dịch', 'Loại', 'Nguồn tiền', 'Danh mục', 'Số tiền (VNĐ)', 'Ghi chú'];
+  const tieuDe = ['Ngày giao dịch', 'Loại', 'Ví tiền', 'Danh mục', 'Số tiền (VNĐ)', 'Ghi chú'];
   const serialNgay = (ngay) => {
     const khop = String(ngay ?? '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
     if (!khop) return '';

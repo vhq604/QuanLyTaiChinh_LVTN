@@ -256,13 +256,13 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                       <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">{g.ten_muc_tieu}</h3>
                       <div className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Hạn mục tiêu: {dinhDangNgayVN(g.han_hoan_thanh)}
-                        {g.ten_vi ? ` · Nguồn tiền liên kết: ${g.ten_vi}` : ''}
+                        {g.ten_vi ? ` · Ví tiền liên kết: ${g.ten_vi}` : ''}
                       </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => xuLyXoaMucTieu(g)}
-                      className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
+                      className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                       title="Xóa mục tiêu"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -381,7 +381,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                       <button
                         type="button"
                         onClick={() => xuLyXoaKhoanVayNo(l)}
-                        className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
+                        className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 hover:text-rose-700 dark:hover:text-rose-400"
                         title="Xóa"
                       >
                         <Trash2 className="h-4 w-4" />
@@ -419,7 +419,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                       <div className="font-mono-num">
                         <span className="text-slate-500 dark:text-slate-400">Còn lại: </span>
                         <strong className="text-slate-900 dark:text-slate-100">{dinhDangTienVND(conLai)}</strong>
-                        <span className="text-slate-400 dark:text-slate-500"> / {dinhDangTienVND(l.tong_tien)}</span>
+                        <span className="text-slate-500 dark:text-slate-500"> / {dinhDangTienVND(l.tong_tien)}</span>
                       </div>
                       {l.trang_thai !== 'paid' && (
                         <button
@@ -468,7 +468,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
           <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Tạo mục tiêu tiết kiệm</h3>
-              <button type="button" onClick={() => setMoHopThoaiMucTieu(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+              <button type="button" onClick={() => setMoHopThoaiMucTieu(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -518,7 +518,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền liên kết</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví tiền liên kết</label>
                   <select
                     value={viLienKet}
                     onChange={(e) => setViLienKet(e.target.value)}
@@ -561,7 +561,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 Nạp tích lũy: {mucTieuDangNap.ten_muc_tieu}
               </h3>
-              <button type="button" onClick={() => setMucTieuDangNap(null)} className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+              <button type="button" onClick={() => setMucTieuDangNap(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -583,11 +583,11 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                   checked={truTienVi}
                   onChange={(e) => setTruTienVi(e.target.checked)}
                 />
-                Trừ số tiền này từ nguồn tiền chuyển đi bên dưới
+                Trừ số tiền này từ ví tiền chuyển đi bên dưới
               </label>
               {truTienVi && (
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Nguồn tiền chuyển đi</label>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Ví tiền chuyển đi</label>
                   <select
                     value={viNguonNap}
                     onChange={(e) => setViNguonNap(e.target.value)}
@@ -627,7 +627,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
           <div className="w-full max-w-md rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Thêm khoản vay / cho vay</h3>
-              <button type="button" onClick={() => setMoHopThoaiVayNo(false)} className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+              <button type="button" onClick={() => setMoHopThoaiVayNo(false)} className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -736,7 +736,7 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
               <h3 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                 {khoanDangTra.loai_khoan === 'lend' ? 'Thu hồi tiền' : 'Thanh toán nợ'}: {khoanDangTra.ten_doi_tuong}
               </h3>
-              <button type="button" onClick={() => setKhoanDangTra(null)} className="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
+              <button type="button" onClick={() => setKhoanDangTra(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
                 <X className="h-5 w-5" />
               </button>
             </div>
@@ -772,8 +772,8 @@ export function TietKiemVaVayNo({ dangHoatDong, dsVi, khiDuLieuThayDoi }) {
                   onChange={(e) => setCapNhatVi(e.target.checked)}
                 />
                 {khoanDangTra.loai_khoan === 'lend'
-                  ? 'Cộng tiền thu hồi vào nguồn tiền bên dưới'
-                  : 'Trừ tiền thanh toán từ nguồn tiền bên dưới'}
+                  ? 'Cộng tiền thu hồi vào ví tiền bên dưới'
+                  : 'Trừ tiền thanh toán từ ví tiền bên dưới'}
               </label>
               {capNhatVi && (
                 <div>

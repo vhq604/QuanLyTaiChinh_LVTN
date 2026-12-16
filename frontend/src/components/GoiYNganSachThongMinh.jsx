@@ -471,7 +471,7 @@ export function GoiYNganSachThongMinh({
                                       ...prev,
                                       [g.ma_nhom]: (prev[g.ma_nhom] ?? []).filter((item) => item.ma_danh_muc !== muc.ma_danh_muc),
                                     }))}
-                                    className="rounded-md p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                                    className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
                                   >
                                     <X className="h-4 w-4" />
                                   </button>

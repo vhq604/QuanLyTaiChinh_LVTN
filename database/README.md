@@ -6,10 +6,10 @@ Thư mục này chứa kịch bản khởi tạo cơ sở dữ liệu MySQL cho 
 1. `nguoi_dung`: Tài khoản người dùng, trạng thái khóa, vai trò, thông tin đăng nhập, chu kỳ lương và gói dịch vụ.
 2. `tai_khoan_lien_ket`: Liên kết tài khoản nội bộ với tài khoản Google (OAuth).
 3. `ma_dat_lai_mat_khau`: Hash mã khôi phục, tài khoản sở hữu và thời hạn sử dụng.
-4. `vi_tien`: Các nguồn tiền (tiền mặt, ngân hàng, thanh toán điện tử) và số dư hiện tại.
-5. `chuyen_tien_vi`: Lịch sử chuyển tiền nội bộ giữa các nguồn tiền.
+4. `vi_tien`: Các ví tiền (tiền mặt, ngân hàng, thanh toán điện tử) và số dư hiện tại.
+5. `chuyen_tien_vi`: Lịch sử chuyển tiền nội bộ giữa các ví tiền.
 6. `danh_muc`: Danh mục thu nhập và chi tiêu.
-7. `giao_dich`: Lịch sử giao dịch thu, chi gắn với nguồn tiền và danh mục.
+7. `giao_dich`: Lịch sử giao dịch thu, chi gắn với ví tiền và danh mục.
 8. `mau_giao_dich`: Mẫu ghi nhanh giao dịch 1 chạm.
 9. `ngan_sach`: Hạn mức ngân sách theo danh mục và chu kỳ thời gian.
 10. `muc_tieu_tiet_kiem`: Các mục tiêu tích lũy tài chính.

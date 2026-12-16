@@ -139,14 +139,14 @@ export function CaiDatTaiKhoan({
       <section className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 flex flex-wrap items-center justify-between gap-4">
         <div className="space-y-1 min-w-0">
           <div className="flex items-center gap-2">
-            <Crown className={`h-4 w-4 shrink-0 ${nguoiDung.quyen_han.la_pro ? 'text-amber-500' : 'text-slate-400'}`} />
+            <Crown className={`h-4 w-4 shrink-0 ${nguoiDung.quyen_han.la_pro ? 'text-amber-500' : 'text-slate-500 dark:text-slate-400'}`} />
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">Gói dịch vụ & Quảng cáo</h2>
           </div>
           <div className="text-sm font-medium text-slate-800 dark:text-slate-200">{nguoiDung.quyen_han.ten_goi}</div>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {nguoiDung.quyen_han.la_pro
-              ? `${nguoiDung.quyen_han.nguon_quyen === 'admin' ? 'Quyền Pro do quản trị viên cấp' : 'Hiệu lực đến ' + dinhDangHanVN(hanHieuLuc)} · Không giới hạn nguồn tiền, ngân sách, 6 chiếc lọ, xuất CSV và tắt quảng cáo.`
-              : 'Giới hạn 3 nguồn tiền, 6 ngân sách. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).'}
+              ? `${nguoiDung.quyen_han.nguon_quyen === 'admin' ? 'Quyền Pro do quản trị viên cấp' : 'Hiệu lực đến ' + dinhDangHanVN(hanHieuLuc)} · Không giới hạn ví tiền, ngân sách, 6 chiếc lọ, xuất CSV và tắt quảng cáo.`
+              : 'Giới hạn 3 ví tiền, 6 ngân sách. Nâng cấp Pro hoặc xem video minh họa để mở khóa Pro 6 giờ (tối đa 3 lượt/ngày).'}
           </p>
         </div>
 
