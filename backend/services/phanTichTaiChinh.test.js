@@ -81,6 +81,19 @@ describe('dự báo ngân sách', () => {
     });
   });
 
+  it('giữ trạng thái ổn định khi đã dùng trên 80% cuối kỳ nhưng tốc độ TB/ngày vẫn dưới định mức', () => {
+    giaLapDuLieu({
+      // Hạn mức 1.000.000 cho 31 ngày (~32.258/ngày). Ngày 28 chi 850.000 -> TB 30.357/ngày, dự kiến cuối kỳ ~941.071 <= 1.000.000
+      chiTieu: [{ ma_danh_muc: 10, ngay_giao_dich: '2026-12-20', so_tien: 850000 }],
+    });
+
+    return tinhDuBaoNganSach(1, '2026-12-28').then(([ketQua]) => {
+      expect(ketQua.phan_tram_su_dung).toBe(85);
+      expect(ketQua.du_kien_cuoi_ky).toBeLessThanOrEqual(1000000);
+      expect(ketQua.trang_thai_du_bao).toBe('safe');
+    });
+  });
+
   it('trả mảng rỗng khi người dùng chưa có ngân sách', () => {
     giaLapDuLieu({ nganSach: [] });
     return expect(tinhDuBaoNganSach(1, '2026-12-10')).resolves.toEqual([]);

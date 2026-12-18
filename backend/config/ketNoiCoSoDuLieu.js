@@ -100,6 +100,16 @@ export async function khoiTaoCoSoDuLieu() {
         "ALTER TABLE nguoi_dung ADD COLUMN vai_tro ENUM('user', 'admin') NOT NULL DEFAULT 'user' AFTER bi_khoa"
       );
     }
+    const [cotPhiPhatSinh] = await ketNoiTam.query(
+      `SELECT 1 FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'giao_dich' AND COLUMN_NAME = 'phi_phat_sinh'`,
+      [CAU_HINH_MYSQL.database]
+    );
+    if (cotPhiPhatSinh.length === 0) {
+      await ketNoiTam.query(
+        'ALTER TABLE giao_dich ADD COLUMN phi_phat_sinh DECIMAL(15,2) NOT NULL DEFAULT 0.00 AFTER so_tien, ADD COLUMN ly_do_phat_sinh VARCHAR(255) DEFAULT NULL AFTER phi_phat_sinh'
+      );
+    }
     await ketNoiTam.query(`
       CREATE TABLE IF NOT EXISTS nhat_ky_quan_tri_goi (
         id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

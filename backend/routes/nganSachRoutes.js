@@ -6,10 +6,21 @@ import { congTruNgayVN, laNgayHopLe, layKhoangKyLuongVN, layNgayHomNayVN } from 
 
 const boDinhTuyenNganSach = express.Router();
 
+async function layTongSoDuVi(maNguoiDung) {
+  const [dong] = await truyVan(
+    `SELECT COALESCE(SUM(so_du_hien_tai), 0) AS tong_so_du FROM vi_tien WHERE ma_nguoi_dung = ?`,
+    [maNguoiDung]
+  );
+  return Number(dong?.tong_so_du ?? 0);
+}
+
 boDinhTuyenNganSach.get('/', yeuCauDangNhap, async (req, res, next) => {
   try {
-    const dsNganSach = await tinhDuBaoNganSach(req.nguoiDung.id);
-    res.json({ ds_ngan_sach: dsNganSach });
+    const [dsNganSach, tongSoDuVi] = await Promise.all([
+      tinhDuBaoNganSach(req.nguoiDung.id),
+      layTongSoDuVi(req.nguoiDung.id),
+    ]);
+    res.json({ ds_ngan_sach: dsNganSach, tong_so_du_vi: tongSoDuVi });
   } catch (loi) {
     next(loi);
   }
@@ -64,8 +75,11 @@ boDinhTuyenNganSach.post('/', yeuCauDangNhap, async (req, res, next) => {
       [req.nguoiDung.id, dmId, hanMucSo, ngay_bat_dau, ngay_ket_thuc, Math.min(100, Math.max(10, Math.round(nguongSo))), tinhChatHopLe]
     );
 
-    const dsNganSach = await tinhDuBaoNganSach(req.nguoiDung.id);
-    res.status(201).json({ ds_ngan_sach: dsNganSach });
+    const [dsNganSach, tongSoDuVi] = await Promise.all([
+      tinhDuBaoNganSach(req.nguoiDung.id),
+      layTongSoDuVi(req.nguoiDung.id),
+    ]);
+    res.status(201).json({ ds_ngan_sach: dsNganSach, tong_so_du_vi: tongSoDuVi });
   } catch (loi) {
     next(loi);
   }
@@ -116,8 +130,11 @@ boDinhTuyenNganSach.put('/:id', yeuCauDangNhap, async (req, res, next) => {
       ]
     );
 
-    const dsNganSach = await tinhDuBaoNganSach(req.nguoiDung.id);
-    res.json({ ds_ngan_sach: dsNganSach });
+    const [dsNganSach, tongSoDuVi] = await Promise.all([
+      tinhDuBaoNganSach(req.nguoiDung.id),
+      layTongSoDuVi(req.nguoiDung.id),
+    ]);
+    res.json({ ds_ngan_sach: dsNganSach, tong_so_du_vi: tongSoDuVi });
   } catch (loi) {
     next(loi);
   }
@@ -183,7 +200,16 @@ boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, 
       });
     }
 
-    const { phan_bo_chi, phan_bo_tiet_kiem, ngay_bat_dau, ngay_ket_thuc } = req.body ?? {};
+    const {
+      phan_bo_chi,
+      phan_bo_tiet_kiem,
+      ngay_bat_dau,
+      ngay_ket_thuc,
+      che_do_ap_dung,
+      cong_don_ky_truoc,
+    } = req.body ?? {};
+    const cheDoApDung = che_do_ap_dung === 'ghi_de' ? 'ghi_de' : 'cong_don';
+    const congDonKyTruoc = cong_don_ky_truoc !== false;
     const coNganSach = Array.isArray(phan_bo_chi) && phan_bo_chi.length > 0;
     const coTietKiem = Array.isArray(phan_bo_tiet_kiem) && phan_bo_tiet_kiem.length > 0;
 
@@ -244,20 +270,43 @@ boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, 
               : 'variable';
 
           const [daCo] = await ketNoi.query(
-            `SELECT id FROM ngan_sach WHERE ma_nguoi_dung = ? AND ma_danh_muc = ? AND NOT (ngay_ket_thuc < ? OR ngay_bat_dau > ?) LIMIT 1`,
+            `SELECT id, han_muc FROM ngan_sach WHERE ma_nguoi_dung = ? AND ma_danh_muc = ? AND NOT (ngay_ket_thuc < ? OR ngay_bat_dau > ?) LIMIT 1`,
             [req.nguoiDung.id, dmId, ngay_bat_dau, ngay_ket_thuc]
           );
 
           if (daCo.length > 0) {
+            const hanMucMoi = cheDoApDung === 'cong_don' ? Number(daCo[0].han_muc) + soTien : soTien;
             await ketNoi.query(
               `UPDATE ngan_sach SET han_muc = ?, ngay_bat_dau = ?, ngay_ket_thuc = ?, tinh_chat = ? WHERE id = ?`,
-              [soTien, ngay_bat_dau, ngay_ket_thuc, tinhChatSuyDien, daCo[0].id]
+              [hanMucMoi, ngay_bat_dau, ngay_ket_thuc, tinhChatSuyDien, daCo[0].id]
             );
           } else {
+            let hanMucKhoiTao = soTien;
+            if (congDonKyTruoc) {
+              const [kyTruoc] = await ketNoi.query(
+                `SELECT id, han_muc, ngay_bat_dau, ngay_ket_thuc
+                 FROM ngan_sach
+                 WHERE ma_nguoi_dung = ? AND ma_danh_muc = ? AND ngay_ket_thuc < ?
+                 ORDER BY ngay_ket_thuc DESC, id DESC
+                 LIMIT 1`,
+                [req.nguoiDung.id, dmId, ngay_bat_dau]
+              );
+              if (kyTruoc.length > 0) {
+                const [kqChiCu] = await ketNoi.query(
+                  `SELECT COALESCE(SUM(so_tien), 0) AS da_chi
+                   FROM giao_dich
+                   WHERE ma_nguoi_dung = ? AND ma_danh_muc = ? AND loai_giao_dich = 'expense'
+                     AND ngay_giao_dich >= ? AND ngay_giao_dich <= ?`,
+                  [req.nguoiDung.id, dmId, kyTruoc[0].ngay_bat_dau, kyTruoc[0].ngay_ket_thuc]
+                );
+                const duKyTruoc = Number(kyTruoc[0].han_muc) - Number(kqChiCu[0].da_chi);
+                hanMucKhoiTao = Math.max(0, soTien + duKyTruoc);
+              }
+            }
             await ketNoi.query(
               `INSERT INTO ngan_sach (ma_nguoi_dung, ma_danh_muc, han_muc, ngay_bat_dau, ngay_ket_thuc, nguong_canh_bao, tinh_chat)
                VALUES (?, ?, ?, ?, ?, 80, ?)`,
-              [req.nguoiDung.id, dmId, soTien, ngay_bat_dau, ngay_ket_thuc, tinhChatSuyDien]
+              [req.nguoiDung.id, dmId, hanMucKhoiTao, ngay_bat_dau, ngay_ket_thuc, tinhChatSuyDien]
             );
           }
           soNganSachApDung++;
@@ -320,11 +369,128 @@ boDinhTuyenNganSach.post('/apply-suggestions', yeuCauDangNhap, async (req, res, 
       return res.status(400).json({ error: 'Không có khoản phân bổ hợp lệ nào được áp dụng.' });
     }
 
-    const dsNganSach = await tinhDuBaoNganSach(req.nguoiDung.id);
+    const [dsNganSach, tongSoDuVi] = await Promise.all([
+      tinhDuBaoNganSach(req.nguoiDung.id),
+      layTongSoDuVi(req.nguoiDung.id),
+    ]);
     const moTaKq = [];
     if (soNganSachApDung > 0) moTaKq.push(`${soNganSachApDung} ngân sách chi tiêu`);
     if (soTietKiemApDung > 0) moTaKq.push(`${soTietKiemApDung} khoản trích lập tiết kiệm`);
-    res.json({ message: `Đã áp dụng ${moTaKq.join(' và ')} từ gợi ý thông minh.`, ds_ngan_sach: dsNganSach });
+    res.json({
+      message: `Đã áp dụng ${moTaKq.join(' và ')} từ gợi ý thông minh.`,
+      ds_ngan_sach: dsNganSach,
+      tong_so_du_vi: tongSoDuVi,
+    });
+  } catch (loi) {
+    next(loi);
+  }
+});
+
+// API Cập nhật / Điều chỉnh nhanh số tiền của một ngân sách (cộng thêm, giảm bớt hoặc đặt lại ngân sách hiện tại)
+boDinhTuyenNganSach.patch('/:id/adjust', yeuCauDangNhap, async (req, res, next) => {
+  try {
+    const maNs = Number(req.params.id);
+    const { loai_dieu_chinh, so_tien } = req.body ?? {};
+    const soTien = Number(so_tien);
+
+    if (!['add', 'subtract', 'set_remaining'].includes(loai_dieu_chinh)) {
+      return res.status(400).json({ error: 'Loại điều chỉnh ngân sách không hợp lệ.' });
+    }
+    if (!Number.isFinite(soTien) || (loai_dieu_chinh !== 'set_remaining' && soTien <= 0)) {
+      return res.status(400).json({ error: 'Số tiền điều chỉnh không hợp lệ.' });
+    }
+
+    await thucThiTrongGiaoTac(async (ketNoi) => {
+      const [dsNs] = await ketNoi.query(
+        `SELECT id, ma_danh_muc, han_muc, ngay_bat_dau, ngay_ket_thuc
+         FROM ngan_sach WHERE id = ? AND ma_nguoi_dung = ? FOR UPDATE`,
+        [maNs, req.nguoiDung.id]
+      );
+      if (dsNs.length === 0) {
+        const err = new Error('Không tìm thấy ngân sách.');
+        err.statusCode = 404;
+        throw err;
+      }
+      const ns = dsNs[0];
+      let hanMucMoi = Number(ns.han_muc);
+
+      if (loai_dieu_chinh === 'add') {
+        hanMucMoi += soTien;
+      } else if (loai_dieu_chinh === 'subtract') {
+        hanMucMoi = Math.max(0, hanMucMoi - soTien);
+      } else {
+        const [kqChi] = await ketNoi.query(
+          `SELECT COALESCE(SUM(so_tien), 0) AS da_chi
+           FROM giao_dich
+           WHERE ma_nguoi_dung = ? AND ma_danh_muc = ? AND loai_giao_dich = 'expense'
+             AND ngay_giao_dich >= ? AND ngay_giao_dich <= ?`,
+          [req.nguoiDung.id, ns.ma_danh_muc, ns.ngay_bat_dau, ns.ngay_ket_thuc]
+        );
+        hanMucMoi = Number(kqChi[0].da_chi) + soTien;
+      }
+
+      await ketNoi.query(`UPDATE ngan_sach SET han_muc = ? WHERE id = ? AND ma_nguoi_dung = ?`, [
+        hanMucMoi,
+        maNs,
+        req.nguoiDung.id,
+      ]);
+    });
+
+    const [dsNganSach, tongSoDuVi] = await Promise.all([
+      tinhDuBaoNganSach(req.nguoiDung.id),
+      layTongSoDuVi(req.nguoiDung.id),
+    ]);
+    res.json({ message: 'Đã cập nhật số tiền ngân sách.', ds_ngan_sach: dsNganSach, tong_so_du_vi: tongSoDuVi });
+  } catch (loi) {
+    next(loi);
+  }
+});
+
+// API Phân bổ / Chuyển ngân sách từ một danh mục sang danh mục khác
+boDinhTuyenNganSach.post('/reallocate', yeuCauDangNhap, async (req, res, next) => {
+  try {
+    const tuId = Number(req.body?.tu_ngan_sach_id);
+    const denId = Number(req.body?.den_ngan_sach_id);
+    const soTien = Number(req.body?.so_tien);
+
+    if (!tuId || !denId || tuId === denId) {
+      return res.status(400).json({ error: 'Vui lòng chọn hai ngân sách khác nhau để phân bổ lại.' });
+    }
+    if (!Number.isFinite(soTien) || soTien <= 0) {
+      return res.status(400).json({ error: 'Số tiền chuyển phân bổ phải lớn hơn 0.' });
+    }
+
+    await thucThiTrongGiaoTac(async (ketNoi) => {
+      const dsId = [tuId, denId].sort((a, b) => a - b);
+      const [dongKhoa] = await ketNoi.query(
+        `SELECT id, han_muc FROM ngan_sach WHERE ma_nguoi_dung = ? AND id IN (?, ?) FOR UPDATE`,
+        [req.nguoiDung.id, dsId[0], dsId[1]]
+      );
+      if (dongKhoa.length < 2) {
+        const err = new Error('Không tìm thấy ngân sách nguồn hoặc đích.');
+        err.statusCode = 404;
+        throw err;
+      }
+      const nsNguon = dongKhoa.find((r) => Number(r.id) === tuId);
+      const nsDich = dongKhoa.find((r) => Number(r.id) === denId);
+
+      await ketNoi.query(`UPDATE ngan_sach SET han_muc = ? WHERE id = ? AND ma_nguoi_dung = ?`, [
+        Number(nsNguon.han_muc) - soTien,
+        tuId,
+        req.nguoiDung.id,
+      ]);
+      await ketNoi.query(`UPDATE ngan_sach SET han_muc = ? WHERE id = ? AND ma_nguoi_dung = ?`, [
+        Number(nsDich.han_muc) + soTien,
+        denId,
+        req.nguoiDung.id,
+      ]);
+    });
+
+    const [dsNganSach, tongSoDuVi] = await Promise.all([
+      tinhDuBaoNganSach(req.nguoiDung.id),
+      layTongSoDuVi(req.nguoiDung.id),
+    ]);
+    res.json({ message: 'Đã phân bổ lại ngân sách giữa hai danh mục.', ds_ngan_sach: dsNganSach, tong_so_du_vi: tongSoDuVi });
   } catch (loi) {
     next(loi);
   }

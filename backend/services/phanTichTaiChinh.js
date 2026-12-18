@@ -122,7 +122,7 @@ export async function tinhDuBaoNganSach(maNguoiDung, ngayHienTaiGhiDe = null) {
     const khuyenNghiMoiNgay = soNgayConLai > 0 ? Math.max(0, conLai / soNgayConLai) : 0;
 
     let trangThai = 'safe';
-    let nhanTrangThai = 'Trong tầm kiểm soát';
+    let nhanTrangThai = 'Ổn định (trong tầm kiểm soát)';
 
     if (daChi > ns.han_muc) {
       trangThai = 'exceeded';
@@ -130,9 +130,6 @@ export async function tinhDuBaoNganSach(maNguoiDung, ngayHienTaiGhiDe = null) {
     } else if (duKienCuoiKy > ns.han_muc) {
       trangThai = 'forecast_exceed';
       nhanTrangThai = 'Nguy cơ vượt ngân sách';
-    } else if (phanTramSuDung >= ns.nguong_canh_bao) {
-      trangThai = 'warning';
-      nhanTrangThai = 'Sắp chạm ngưỡng cảnh báo';
     }
 
     return {

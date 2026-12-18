@@ -160,9 +160,9 @@ boDinhTuyenGiaoDich.get('/transactions', yeuCauDangNhap, async (req, res, next) 
       thamSo.push(Number(categoryId));
     }
     if (typeof search === 'string' && search.trim()) {
-      dieuKienWhere += ` AND (LOWER(COALESCE(gd.ghi_chu, '')) LIKE LOWER(?) OR LOWER(dm.ten_danh_muc) LIKE LOWER(?) OR LOWER(v.ten_vi) LIKE LOWER(?))`;
+      dieuKienWhere += ` AND (LOWER(COALESCE(gd.ghi_chu, '')) LIKE LOWER(?) OR LOWER(COALESCE(gd.ly_do_phat_sinh, '')) LIKE LOWER(?) OR LOWER(dm.ten_danh_muc) LIKE LOWER(?) OR LOWER(v.ten_vi) LIKE LOWER(?))`;
       const tuKhoa = `%${search.trim()}%`;
-      thamSo.push(tuKhoa, tuKhoa, tuKhoa);
+      thamSo.push(tuKhoa, tuKhoa, tuKhoa, tuKhoa);
     }
 
     const dsTong = await truyVan(
@@ -215,16 +215,27 @@ boDinhTuyenGiaoDich.get('/transactions', yeuCauDangNhap, async (req, res, next) 
 
 boDinhTuyenGiaoDich.post('/transactions', yeuCauDangNhap, async (req, res, next) => {
   try {
-    const { ma_vi, ma_danh_muc, loai_giao_dich, so_tien, ngay_giao_dich, ghi_chu } = req.body ?? {};
+    const { ma_vi, ma_danh_muc, loai_giao_dich, so_tien, phi_phat_sinh, ly_do_phat_sinh, ngay_giao_dich, ghi_chu } = req.body ?? {};
     const viId = Number(ma_vi);
     const dmId = Number(ma_danh_muc);
     const soTienGd = Number(so_tien);
+    const phiPhatSinhSo = phi_phat_sinh === undefined || phi_phat_sinh === null || phi_phat_sinh === '' ? 0 : Number(phi_phat_sinh);
+    const lyDoPhatSinh =
+      phiPhatSinhSo > 0 && typeof ly_do_phat_sinh === 'string' && ly_do_phat_sinh.trim()
+        ? ly_do_phat_sinh.trim().slice(0, 255)
+        : null;
 
     if (loai_giao_dich !== 'income' && loai_giao_dich !== 'expense') {
       return res.status(400).json({ error: 'Loại giao dịch không hợp lệ.' });
     }
     if (!Number.isFinite(soTienGd) || soTienGd <= 0) {
       return res.status(400).json({ error: 'Số tiền giao dịch phải lớn hơn 0.' });
+    }
+    if (!Number.isFinite(phiPhatSinhSo) || phiPhatSinhSo < 0) {
+      return res.status(400).json({ error: 'Phí phát sinh không hợp lệ.' });
+    }
+    if (phiPhatSinhSo > soTienGd) {
+      return res.status(400).json({ error: 'Phí phát sinh không được vượt quá tổng số tiền giao dịch.' });
     }
     if (!laNgayHopLe(ngay_giao_dich)) {
       return res.status(400).json({ error: 'Ngày giao dịch không hợp lệ.' });
@@ -251,9 +262,19 @@ boDinhTuyenGiaoDich.post('/transactions', yeuCauDangNhap, async (req, res, next)
       }
 
       const [kq] = await ketNoi.query(
-        `INSERT INTO giao_dich (ma_nguoi_dung, ma_vi, ma_danh_muc, loai_giao_dich, so_tien, ngay_giao_dich, ghi_chu)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [req.nguoiDung.id, viId, dmId, loai_giao_dich, soTienGd, ngay_giao_dich, typeof ghi_chu === 'string' ? ghi_chu.trim() : null]
+        `INSERT INTO giao_dich (ma_nguoi_dung, ma_vi, ma_danh_muc, loai_giao_dich, so_tien, phi_phat_sinh, ly_do_phat_sinh, ngay_giao_dich, ghi_chu)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [
+          req.nguoiDung.id,
+          viId,
+          dmId,
+          loai_giao_dich,
+          soTienGd,
+          phiPhatSinhSo,
+          lyDoPhatSinh,
+          ngay_giao_dich,
+          typeof ghi_chu === 'string' ? ghi_chu.trim() : null,
+        ]
       );
 
       const bienDong = loai_giao_dich === 'income' ? soTienGd : -soTienGd;
@@ -284,10 +305,15 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
       return res.status(400).json({ error: 'Mã giao dịch không hợp lệ.' });
     }
 
-    const { ma_vi, ma_danh_muc, loai_giao_dich, so_tien, ngay_giao_dich, ghi_chu } = req.body ?? {};
+    const { ma_vi, ma_danh_muc, loai_giao_dich, so_tien, phi_phat_sinh, ly_do_phat_sinh, ngay_giao_dich, ghi_chu } = req.body ?? {};
     const viMoiId = Number(ma_vi);
     const dmMoiId = Number(ma_danh_muc);
     const soTienMoi = Number(so_tien);
+    const phiPhatSinhMoi = phi_phat_sinh === undefined || phi_phat_sinh === null || phi_phat_sinh === '' ? 0 : Number(phi_phat_sinh);
+    const lyDoPhatSinhMoi =
+      phiPhatSinhMoi > 0 && typeof ly_do_phat_sinh === 'string' && ly_do_phat_sinh.trim()
+        ? ly_do_phat_sinh.trim().slice(0, 255)
+        : null;
 
     if (loai_giao_dich !== 'income' && loai_giao_dich !== 'expense') {
       return res.status(400).json({ error: 'Loại giao dịch không hợp lệ.' });
@@ -297,6 +323,12 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
     }
     if (!Number.isFinite(soTienMoi) || soTienMoi <= 0) {
       return res.status(400).json({ error: 'Số tiền giao dịch phải lớn hơn 0.' });
+    }
+    if (!Number.isFinite(phiPhatSinhMoi) || phiPhatSinhMoi < 0) {
+      return res.status(400).json({ error: 'Phí phát sinh không hợp lệ.' });
+    }
+    if (phiPhatSinhMoi > soTienMoi) {
+      return res.status(400).json({ error: 'Phí phát sinh không được vượt quá tổng số tiền giao dịch.' });
     }
     if (!laNgayHopLe(ngay_giao_dich)) {
       return res.status(400).json({ error: 'Ngày giao dịch không hợp lệ.' });
@@ -361,13 +393,15 @@ boDinhTuyenGiaoDich.put('/transactions/:id', yeuCauDangNhap, async (req, res, ne
       await ketNoi.query(`UPDATE vi_tien SET so_du_hien_tai = so_du_hien_tai + ? WHERE id = ?`, [bienDongMoi, viMoiId]);
       await ketNoi.query(
         `UPDATE giao_dich
-         SET ma_vi = ?, ma_danh_muc = ?, loai_giao_dich = ?, so_tien = ?, ngay_giao_dich = ?, ghi_chu = ?
+         SET ma_vi = ?, ma_danh_muc = ?, loai_giao_dich = ?, so_tien = ?, phi_phat_sinh = ?, ly_do_phat_sinh = ?, ngay_giao_dich = ?, ghi_chu = ?
          WHERE id = ? AND ma_nguoi_dung = ?`,
         [
           viMoiId,
           dmMoiId,
           loai_giao_dich,
           soTienMoi,
+          phiPhatSinhMoi,
+          lyDoPhatSinhMoi,
           ngay_giao_dich,
           typeof ghi_chu === 'string' ? ghi_chu.trim() : null,
           maGd,

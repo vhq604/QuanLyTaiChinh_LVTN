@@ -558,7 +558,13 @@ export default function UngDungChinh() {
 
   if (!nguoiDung) {
     if (cheDoCongKhai === 'landing') {
-      return <TrangGioiThieu khiMoXacThuc={doiCheDoCongKhai} />;
+      return (
+        <TrangGioiThieu
+          khiMoXacThuc={doiCheDoCongKhai}
+          cheDoToi={cheDoToi}
+          khiDoiCheDoToi={() => setCheDoToi((truoc) => !truoc)}
+        />
+      );
     }
     return (
       <DangNhapDangKy

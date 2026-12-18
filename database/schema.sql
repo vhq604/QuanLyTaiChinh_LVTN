@@ -105,6 +105,8 @@ CREATE TABLE IF NOT EXISTS giao_dich (
     ma_danh_muc BIGINT UNSIGNED NOT NULL,
     loai_giao_dich ENUM('income', 'expense') NOT NULL,
     so_tien DECIMAL(15,2) NOT NULL,
+    phi_phat_sinh DECIMAL(15,2) NOT NULL DEFAULT 0.00,
+    ly_do_phat_sinh VARCHAR(255) DEFAULT NULL,
     ngay_giao_dich DATE NOT NULL,
     ghi_chu TEXT DEFAULT NULL,
     ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -21,6 +21,9 @@ export function GoiYNganSachThongMinh({
   const [nhapThuNhap, setNhapThuNhap] = useState(thuNhapMacDinh > 0 ? String(thuNhapMacDinh) : '4500000');
   const [dsNhom, setDsNhom] = useState([]);
   const [dsMucTieu, setDsMucTieu] = useState([]);
+  const [dsNganSachHienTai, setDsNganSachHienTai] = useState([]);
+  const [tongSoDuVi, setTongSoDuVi] = useState(0);
+  const [cheDoApDung, setCheDoApDung] = useState('cong_don');
   const [phanBoDanhMuc, setPhanBoDanhMuc] = useState({});
   const [dichTietKiem, setDichTietKiem] = useState({});
   const [soTienTuyChinh, setSoTienTuyChinh] = useState({});
@@ -42,12 +45,30 @@ export function GoiYNganSachThongMinh({
 
   const taiMucTieuTietKiem = useCallback(async () => {
     try {
-      const ketQua = await goiApi('/api/savings-goals');
-      setDsMucTieu(ketQua.ds_muc_tieu.filter((g) => g.trang_thai === 'in_progress'));
+      const [kqMucTieu, kqNganSach] = await Promise.all([
+        goiApi('/api/savings-goals'),
+        goiApi('/api/budgets'),
+      ]);
+      setDsMucTieu(kqMucTieu.ds_muc_tieu.filter((g) => g.trang_thai === 'in_progress'));
+      setDsNganSachHienTai(kqNganSach.ds_ngan_sach ?? []);
+      setTongSoDuVi(Number(kqNganSach.tong_so_du_vi ?? 0));
     } catch {
       // Không bắt buộc; có thể tạo mục tiêu mới
     }
   }, []);
+
+  const daCoNganSach = dsNganSachHienTai.length > 0;
+  const tongNganSachHienTai = dsNganSachHienTai.reduce((sum, ns) => sum + Number(ns.con_lai || 0), 0);
+  const tienChuaPhanBo = tongSoDuVi - tongNganSachHienTai;
+  const banDoNganSachTheoDanhMuc = useMemo(() => {
+    const map = new Map();
+    for (const ns of dsNganSachHienTai) {
+      if (!map.has(ns.ma_danh_muc)) {
+        map.set(ns.ma_danh_muc, ns);
+      }
+    }
+    return map;
+  }, [dsNganSachHienTai]);
 
   useEffect(() => {
     if (dangHoatDong) void taiMucTieuTietKiem();
@@ -173,6 +194,8 @@ export function GoiYNganSachThongMinh({
           phuong_phap: phuongPhap,
           ngay_bat_dau: kyLuong.ngay_bat_dau,
           ngay_ket_thuc: kyLuong.ngay_ket_thuc,
+          che_do_ap_dung: daCoNganSach ? cheDoApDung : 'cong_don',
+          cong_don_ky_truoc: true,
         }),
       });
       khiApDungThanhCong(ketQua.message);
@@ -203,7 +226,9 @@ export function GoiYNganSachThongMinh({
     ? 'Đang áp dụng...'
     : phuongPhap === '6_jars' && !quyenHan.la_pro
       ? 'Mở khóa để áp dụng (Pro)'
-      : 'Áp dụng ngân sách & tiết kiệm';
+      : daCoNganSach
+        ? 'Cập nhật ngân sách & tiết kiệm'
+        : 'Áp dụng ngân sách & tiết kiệm';
 
   return (
     <div className="space-y-6">
@@ -211,10 +236,12 @@ export function GoiYNganSachThongMinh({
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
-              Gợi ý phân bổ ngân sách thông minh
+              {daCoNganSach ? 'Cập nhật & Phân bổ ngân sách' : 'Gợi ý phân bổ ngân sách thông minh'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Tự động tách bạch nhóm chi tiêu (chia đều nhiều danh mục) và nhóm tích lũy (trích lập Mục tiêu tiết kiệm).
+              {daCoNganSach
+                ? 'Phân bổ thêm thu nhập vào các ngân sách hiện có (cộng dồn phần còn lại) hoặc đặt lại kế hoạch mới.'
+                : 'Tự động tách bạch nhóm chi tiêu (chia đều nhiều danh mục) và nhóm tích lũy (trích lập Mục tiêu tiết kiệm).'}
             </p>
           </div>
 
@@ -284,7 +311,48 @@ export function GoiYNganSachThongMinh({
               Dùng thu nhập kỳ này ({dinhDangTienVND(thuNhapMacDinh)})
             </button>
           )}
+          {daCoNganSach && tienChuaPhanBo > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                if (nhapThuNhap !== String(tienChuaPhanBo)) xoaGoiYHienTai();
+                setNhapThuNhap(String(tienChuaPhanBo));
+              }}
+              disabled={dangTinh}
+              className="rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/40 px-3.5 py-2 text-xs font-medium text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/40 whitespace-nowrap shrink-0"
+            >
+              Dùng tiền chưa phân bổ ({dinhDangTienVND(tienChuaPhanBo)})
+            </button>
+          )}
         </div>
+
+        {daCoNganSach && (
+          <div className="flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/50 p-2.5 text-xs">
+            <span className="font-medium text-slate-700 dark:text-slate-300 mr-1">Chế độ cập nhật:</span>
+            <button
+              type="button"
+              onClick={() => setCheDoApDung('cong_don')}
+              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                cheDoApDung === 'cong_don'
+                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              Cộng thêm vào ngân sách hiện tại
+            </button>
+            <button
+              type="button"
+              onClick={() => setCheDoApDung('ghi_de')}
+              className={`rounded-md px-3 py-1.5 font-medium transition-colors ${
+                cheDoApDung === 'ghi_de'
+                  ? 'bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
+              }`}
+            >
+              Đặt lại hạn mức mới (ghi đè)
+            </button>
+          </div>
+        )}
 
         {dangTinh && (
           <p role="status" aria-live="polite" className="text-xs text-slate-500 dark:text-slate-400">
@@ -440,33 +508,50 @@ export function GoiYNganSachThongMinh({
                             </div>
                             {(phanBoDanhMuc[g.ma_nhom] ?? []).map((muc) => {
                               const danhMuc = danhMucChi.find((c) => c.id === muc.ma_danh_muc);
+                              const nsHienTai = banDoNganSachTheoDanhMuc.get(muc.ma_danh_muc);
+                              const duKienSauCapNhat =
+                                nsHienTai && cheDoApDung === 'cong_don'
+                                  ? Number(nsHienTai.con_lai) + Number(muc.so_tien || 0)
+                                  : null;
                               return (
-                                <div key={muc.ma_danh_muc} className="flex items-center gap-2">
-                                  <span className="min-w-0 flex-1 truncate text-xs text-slate-700 dark:text-slate-300">
-                                    {danhMuc?.ten_danh_muc ?? 'Danh mục'}
-                                  </span>
-                                  <SoTienInput
-                                    aria-label={`Hạn mức ${danhMuc?.ten_danh_muc ?? 'danh mục'}`}
-                                    value={muc.so_tien}
-                                    onChange={(value) => setPhanBoDanhMuc((prev) => ({
-                                      ...prev,
-                                      [g.ma_nhom]: (prev[g.ma_nhom] ?? []).map((item) => item.ma_danh_muc === muc.ma_danh_muc
-                                        ? { ...item, so_tien: Number(value || 0) }
-                                        : item),
-                                    }))}
-                                    className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-right text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
-                                  />
-                                  <button
-                                    type="button"
-                                    aria-label={`Xóa ${danhMuc?.ten_danh_muc ?? 'danh mục'}`}
-                                    onClick={() => setPhanBoDanhMuc((prev) => ({
-                                      ...prev,
-                                      [g.ma_nhom]: (prev[g.ma_nhom] ?? []).filter((item) => item.ma_danh_muc !== muc.ma_danh_muc),
-                                    }))}
-                                    className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
-                                  >
-                                    <X className="h-4 w-4" />
-                                  </button>
+                                <div key={muc.ma_danh_muc} className="space-y-1">
+                                  <div className="flex items-center gap-2">
+                                    <span className="min-w-0 flex-1 truncate text-xs text-slate-700 dark:text-slate-300">
+                                      {danhMuc?.ten_danh_muc ?? 'Danh mục'}
+                                    </span>
+                                    <SoTienInput
+                                      aria-label={`Hạn mức ${danhMuc?.ten_danh_muc ?? 'danh mục'}`}
+                                      value={muc.so_tien}
+                                      onChange={(value) => setPhanBoDanhMuc((prev) => ({
+                                        ...prev,
+                                        [g.ma_nhom]: (prev[g.ma_nhom] ?? []).map((item) => item.ma_danh_muc === muc.ma_danh_muc
+                                          ? { ...item, so_tien: Number(value || 0) }
+                                          : item),
+                                      }))}
+                                      className="w-36 rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-right text-sm font-mono-num text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                                    />
+                                    <button
+                                      type="button"
+                                      aria-label={`Xóa ${danhMuc?.ten_danh_muc ?? 'danh mục'}`}
+                                      onClick={() => setPhanBoDanhMuc((prev) => ({
+                                        ...prev,
+                                        [g.ma_nhom]: (prev[g.ma_nhom] ?? []).filter((item) => item.ma_danh_muc !== muc.ma_danh_muc),
+                                      }))}
+                                      className="rounded-md p-1.5 text-slate-500 dark:text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-950/40"
+                                    >
+                                      <X className="h-4 w-4" />
+                                    </button>
+                                  </div>
+                                  {nsHienTai && (
+                                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono-num">
+                                      Hiện tại: {dinhDangTienVND(nsHienTai.con_lai)} · Đã chi: {dinhDangTienVND(nsHienTai.da_chi)}
+                                      {duKienSauCapNhat !== null && (
+                                        <span className="text-emerald-700 dark:text-emerald-400 font-medium">
+                                          {' '}→ Mới: {dinhDangTienVND(duKienSauCapNhat)}
+                                        </span>
+                                      )}
+                                    </div>
+                                  )}
                                 </div>
                               );
                             })}

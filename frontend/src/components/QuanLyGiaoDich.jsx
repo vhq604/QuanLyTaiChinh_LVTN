@@ -45,6 +45,8 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
   const [maVi, setMaVi] = useState(dsVi[0]?.id ?? 0);
   const [maDanhMuc, setMaDanhMuc] = useState(0);
   const [soTien, setSoTien] = useState('');
+  const [phiPhatSinh, setPhiPhatSinh] = useState('');
+  const [lyDoPhatSinh, setLyDoPhatSinh] = useState('');
   const [ngayGd, setNgayGd] = useState(layNgayHomNayISO());
   const [ghiChu, setGhiChu] = useState('');
   const [luuThanhMau, setLuuThanhMau] = useState(false);
@@ -111,6 +113,8 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
     const dmDau = dsDanhMuc.find((c) => c.loai_danh_muc === 'expense');
     setMaDanhMuc(dmDau?.id ?? 0);
     setSoTien('');
+    setPhiPhatSinh('');
+    setLyDoPhatSinh('');
     setNgayGd(layNgayHomNayISO());
     setGhiChu('');
     setLuuThanhMau(false);
@@ -134,6 +138,8 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
     setMaVi(gd.ma_vi);
     setMaDanhMuc(gd.ma_danh_muc);
     setSoTien(String(gd.so_tien));
+    setPhiPhatSinh(Number(gd.phi_phat_sinh) > 0 ? String(gd.phi_phat_sinh) : '');
+    setLyDoPhatSinh(gd.ly_do_phat_sinh || '');
     setNgayGd(gd.ngay_giao_dich);
     setGhiChu(gd.ghi_chu || '');
     setLuuThanhMau(false);
@@ -156,6 +162,15 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
       setLoiForm('Số tiền phải lớn hơn 0.');
       return;
     }
+    const phiPhatSinhSo = phiPhatSinh.trim() === '' ? 0 : docSoTienVND(phiPhatSinh);
+    if (!Number.isFinite(phiPhatSinhSo) || phiPhatSinhSo < 0) {
+      setLoiForm('Phí phát sinh không hợp lệ.');
+      return;
+    }
+    if (phiPhatSinhSo > soTienSo) {
+      setLoiForm('Phí phát sinh không được vượt quá tổng số tiền giao dịch.');
+      return;
+    }
     if (!giaoDichDangSua && luuThanhMau && !tenMau.trim()) {
       setLoiForm('Vui lòng nhập tên gợi nhớ cho mẫu ghi nhanh.');
       return;
@@ -168,6 +183,8 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
         ma_danh_muc: maDanhMuc,
         loai_giao_dich: loaiGd,
         so_tien: soTienSo,
+        phi_phat_sinh: phiPhatSinhSo,
+        ly_do_phat_sinh: phiPhatSinhSo > 0 ? lyDoPhatSinh.trim() : null,
         ngay_giao_dich: ngayGd,
         ghi_chu: ghiChu,
       };
@@ -484,7 +501,15 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
                         </span>
                       </td>
                       <td className="px-6 py-3 text-xs text-slate-600 dark:text-slate-400 whitespace-nowrap">{gd.ten_vi}</td>
-                      <td className="px-6 py-3 text-xs text-slate-600 dark:text-slate-400 max-w-xs truncate">{gd.ghi_chu || '—'}</td>
+                      <td className="px-6 py-3 text-xs text-slate-600 dark:text-slate-400 max-w-xs">
+                        <div className="truncate">{gd.ghi_chu || '—'}</div>
+                        {Number(gd.phi_phat_sinh) > 0 && (
+                          <div className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-400 truncate">
+                            Phí phát sinh ({dinhDangTienVND(gd.phi_phat_sinh)})
+                            {gd.ly_do_phat_sinh ? `, lý do: ${gd.ly_do_phat_sinh}` : ''}
+                          </div>
+                        )}
+                      </td>
                       <td
                         className={`px-6 py-3 text-right font-mono-num font-semibold whitespace-nowrap ${
                           gd.loai_giao_dich === 'income' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'
@@ -700,6 +725,32 @@ export function QuanLyGiaoDich({ dangHoatDong, dsVi, dsDanhMuc, dsMau, quyenHan,
                   placeholder="Mô tả ngắn khoản thu chi..."
                   className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3.5 py-2 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-950/40 p-3">
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Phí phát sinh (nếu có)
+                  </label>
+                  <SoTienInput
+                    value={phiPhatSinh}
+                    onChange={setPhiPhatSinh}
+                    placeholder="0"
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                    Lý do phát sinh
+                  </label>
+                  <input
+                    type="text"
+                    value={lyDoPhatSinh}
+                    onChange={(e) => setLyDoPhatSinh(e.target.value)}
+                    placeholder="VD: Vì đang giảm giá / cần chi / phát sinh..."
+                    className="w-full rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-1.5 text-sm text-slate-900 dark:text-slate-100 focus:border-slate-900 dark:focus:border-slate-400 focus:outline-none"
+                  />
+                </div>
               </div>
 
               {!giaoDichDangSua && (
